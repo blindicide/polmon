@@ -31,7 +31,8 @@ exe = EXE(
     name="polmon-client",
     debug=False,
     bootloader_ignore_signals=False,
-    strip=False,
+    # Strip debug symbols: the hosted runners' Python ships libpython with debug info (~20 MB).
+    strip=True,
     upx=False,
     console=True,
 )
@@ -39,7 +40,7 @@ COLLECT(
     exe,
     analysis.binaries,
     analysis.datas,
-    strip=False,
+    strip=True,
     upx=False,
     name=f"polmon-{__version__}-linux-x64",
 )
