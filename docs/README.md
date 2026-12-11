@@ -1,5 +1,8 @@
 # Documentation index
 
+**[POLYGON-MONITOR v1.0.0 technical and research specification](SPECIFICATION.md)**
+— requirements, milestones, acceptance criteria and [VPS/laptop/CI handoff](SPECIFICATION.md#appendix-a-development-split-headless-vps-laptop-and-ci).
+
 Start with the repository [README](../README.md) (Russian: [README.ru](../README.ru.md)).
 Root documents cover the project as a whole:
 [ARCHITECTURE](../ARCHITECTURE.md), [DEVELOPMENT](../DEVELOPMENT.md),
