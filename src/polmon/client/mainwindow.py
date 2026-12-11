@@ -49,6 +49,7 @@ from polmon.client.language import apply_language
 from polmon.client.local_backend import LocalBackendError, LocalBackendManager
 from polmon.client.locales import AUTONYMS
 from polmon.client.pages import Context, Page
+from polmon.client.pages.analytics import AnalyticsPage, OptimizerPage
 from polmon.client.pages.benchmarks import BenchmarksPage
 from polmon.client.pages.console import ConsolePage
 from polmon.client.pages.dashboard import DashboardPage
@@ -98,6 +99,8 @@ PAGES = (
     ReportsPage,
     BenchmarksPage,
     VMPage,
+    AnalyticsPage,
+    OptimizerPage,
 )
 PAGE_SHORTCUTS = {
     "dashboard": "Ctrl+1",

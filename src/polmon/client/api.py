@@ -313,6 +313,12 @@ class ApiClient:
     def resources(self) -> dict[str, object]:
         return self._dict("GET", "/v1/resources")
 
+    def resource_history(self) -> dict[str, object]:
+        return self._dict("GET", "/v1/resources/history")
+
+    def fidelity_plan(self, document: dict) -> dict[str, object]:
+        return self._dict("POST", "/v1/fidelity/plan", document)
+
     def run_experiment(
         self, experiment_id: str, topology_id: str, scenario_source: str, *, wait: bool = True
     ) -> dict[str, object]:

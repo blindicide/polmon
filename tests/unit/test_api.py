@@ -187,6 +187,12 @@ cleanup_policy: never
     assert document["status"] == "succeeded"
     assert document["topology"]["id"] == topology_id
     assert document["scenario"]["id"] == "report-ping"
+    html = client.get("/v1/experiments/repeat-one/report/html")
+    assert html.headers["content-type"].startswith("text/html")
+    assert "repeat-one" in html.text and "report-ping" in html.text
+    csv = client.get("/v1/experiments/repeat-one/report/csv")
+    assert csv.headers["content-type"].startswith("text/csv")
+    assert "report-ping" in csv.text and "expected_vs_actual" in csv.text
     assert document["expected_vs_actual"][0]["matched"] is True
     outcomes = [(item["role"], item["outcome"]) for item in document["expected_vs_actual"]]
     assert outcomes == [("success_requirement", "met"), ("failure_trigger", "not_triggered")]

@@ -1,0 +1,125 @@
+{
+  "allocation": {
+    "exact/heuristic": {
+      "feasible/feasible": 74,
+      "feasible/no_solution_found": 7,
+      "infeasible/infeasible": 2,
+      "infeasible/no_solution_found": 17
+    },
+    "inputs": "synthetic costs, not host measurements",
+    "relative_excess": {
+      "bootstrap_mean_ci95": [
+        0.0,
+        0.001963416344439321
+      ],
+      "bootstrap_seed": 51001,
+      "maximum": 0.04843093649616992,
+      "mean": 0.000654472114813107,
+      "median": 0.0,
+      "minimum": 0.0,
+      "n": 74,
+      "p95": 0.0,
+      "p99": 0.013076352853965686,
+      "stdev": 0.005629982009831613
+    },
+    "seed": 51001
+  },
+  "prediction": {
+    "errors": {
+      "bias": 2872.9755102040945,
+      "largest_shortfall": 10439.534693877562,
+      "mae": 13310.110204081657,
+      "n": 10,
+      "overestimates": 5,
+      "rmse": 13616.64529049028,
+      "underestimates": 5
+    },
+    "errors_with_margin": {
+      "bias": 4794.5,
+      "largest_shortfall": 8518,
+      "mae": 13310.1,
+      "n": 10,
+      "overestimates": 5,
+      "rmse": 14147.296536794584,
+      "underestimates": 5
+    },
+    "profile": {
+      "coefficients": {
+        "l0": 2657.753469387755
+      },
+      "fixed": 2441.118367346935,
+      "margin": 1921.0448979591893,
+      "metric": "python_heap_deployed_bytes"
+    },
+    "sha256": "85fc12283b47af8ab3de7308d167203ac30ebefa43c940ec92c4cbdaa282cff1",
+    "source": "benchmarks/results/l0-20260926T135041Z.json",
+    "source_version": "0.1.2",
+    "test": [
+      {
+        "endpoints": 100,
+        "measured": 278652,
+        "prediction": 268216.46530612244,
+        "with_margin": 270138
+      },
+      {
+        "endpoints": 100,
+        "measured": 278656,
+        "prediction": 268216.46530612244,
+        "with_margin": 270138
+      },
+      {
+        "endpoints": 100,
+        "measured": 278648,
+        "prediction": 268216.46530612244,
+        "with_margin": 270138
+      },
+      {
+        "endpoints": 100,
+        "measured": 278656,
+        "prediction": 268216.46530612244,
+        "with_margin": 270138
+      },
+      {
+        "endpoints": 100,
+        "measured": 278656,
+        "prediction": 268216.46530612244,
+        "with_margin": 270138
+      },
+      {
+        "endpoints": 250,
+        "measured": 650694,
+        "prediction": 666879.4857142858,
+        "with_margin": 668801
+      },
+      {
+        "endpoints": 250,
+        "measured": 650698,
+        "prediction": 666879.4857142858,
+        "with_margin": 668801
+      },
+      {
+        "endpoints": 250,
+        "measured": 650698,
+        "prediction": 666879.4857142858,
+        "with_margin": 668801
+      },
+      {
+        "endpoints": 250,
+        "measured": 650698,
+        "prediction": 666879.4857142858,
+        "with_margin": 668801
+      },
+      {
+        "endpoints": 250,
+        "measured": 650694,
+        "prediction": 666879.4857142858,
+        "with_margin": 668801
+      }
+    ],
+    "train_sizes": [
+      10,
+      25,
+      50
+    ]
+  }
+}

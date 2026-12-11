@@ -8,10 +8,11 @@ from typing import Literal
 from uuid import uuid4
 
 import yaml
-from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
+from PySide6.QtCore import QIODevice, QPointF, QRectF, QSaveFile, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QColor,
     QFontMetrics,
+    QImage,
     QKeySequence,
     QPainter,
     QPainterPath,
@@ -22,8 +23,10 @@ from PySide6.QtGui import (
     QUndoStack,
     QWheelEvent,
 )
+from PySide6.QtSvg import QSvgGenerator
 from PySide6.QtWidgets import (
     QApplication,
+    QFileDialog,
     QGraphicsItem,
     QGraphicsLineItem,
     QGraphicsRectItem,
@@ -531,6 +534,7 @@ class TopologyStudio(QWidget):
         for key, kind in (
             ("studio.palette.l0", "l0"),
             ("studio.palette.l1", "l1"),
+            ("studio.palette.l2", "l2"),
             ("studio.palette.hub", "hub"),
         ):
             action = add_menu.addAction(tr(key))
@@ -560,6 +564,10 @@ class TopologyStudio(QWidget):
         self.snap_action.setCheckable(True)
         self.snap_action.setChecked(True)
         self.actions.append((self.snap_action, "studio.snap"))
+        for kind, key in (("png", "studio.export.png"), ("svg", "studio.export.svg")):
+            action = edit_menu.addAction(tr(key))
+            action.triggered.connect(lambda checked=False, fmt=kind: self._export(fmt))
+            self.actions.append((action, key))
         edit_button.setMenu(edit_menu)
         self.translated.append((edit_button, "studio.edit"))
         tools.addWidget(edit_button)
@@ -645,6 +653,44 @@ class TopologyStudio(QWidget):
         if scale > 1.35:
             self.view.scale(1.35 / scale, 1.35 / scale)
         self.view.centerOn(bounds.center())
+
+    def _export(self, kind: str) -> None:
+        path, _ = QFileDialog.getSaveFileName(
+            self, tr(f"studio.export.{kind}"), f"topology.{kind}", f"*.{kind}"
+        )
+        if path and not self.export_diagram(path, kind):
+            self._set_hint("studio.error.export")
+
+    def export_diagram(self, path: str, kind: str) -> bool:
+        """Экспорт всей сцены с ограничением памяти, независимо от масштаба окна."""
+        if not self.items or kind not in {"svg", "png"}:
+            return False
+        bounds = self.scene.itemsBoundingRect().adjusted(-24, -24, 24, 24)
+        scale = min(2, 4096 / max(bounds.width(), bounds.height()))
+        size = QSize(max(1, round(bounds.width() * scale)), max(1, round(bounds.height() * scale)))
+        output = QSaveFile(path)
+        if not output.open(QIODevice.OpenModeFlag.WriteOnly):
+            return False
+        if kind == "svg":
+            device = QSvgGenerator()
+            device.setOutputDevice(output)
+            device.setSize(size)
+            device.setViewBox(QRectF(0, 0, size.width(), size.height()))
+        else:
+            device = QImage(size, QImage.Format.Format_RGB32)
+        painter = QPainter(device)
+        if not painter.isActive():
+            return False
+        try:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            target = QRectF(0, 0, size.width(), size.height())
+            painter.fillRect(target, QColor("#1d2832"))
+            self.scene.render(painter, target, bounds)
+        finally:
+            painter.end()
+        if kind == "png" and not device.save(output, "PNG"):
+            return False
+        return output.commit()
 
     def _add(self, kind: str) -> None:
         self.cancel_link()

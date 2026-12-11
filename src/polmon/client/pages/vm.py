@@ -1,4 +1,4 @@
-"""Виртуальные машины L1: образ гостя, готовность хоста и пробный запуск двух гостей на KVM."""
+"""Экспериментальные прогоны KVM с явным выбором топологии L2."""
 
 from __future__ import annotations
 
@@ -118,6 +118,14 @@ class VMPage(Page):
         lab = Card("vm.lab", hint="vm.lab.hint", name="vmLab")
         self.job_badge = StatusBadge()
         lab.add_action(self.job_badge)
+        self.lab_topology = QComboBox()
+        self.lab_topology.setObjectName("vmTopology")
+        self.lab_topology.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
+        )
+        self.lab_topology.setMinimumContentsLength(18)
+        lab.add(self.lab_topology)
+        self.session.topologies_changed.connect(self._topologies)
         self.mode = QComboBox()
         self.mode.setObjectName("vmMode")
         self.mode.setSizeAdjustPolicy(
@@ -254,7 +262,25 @@ class VMPage(Page):
 
     # -- отображение --------------------------------------------------------------------------
 
+    def _topologies(self) -> None:
+        selected = self.lab_topology.currentData()
+        self.lab_topology.clear()
+        self.lab_topology.addItem(tr("vm.demo"), None)
+        for item in self.session.backend_topologies:
+            resources = item.get("resources")
+            if isinstance(resources, dict) and resources.get("l2_virtual_machines"):
+                name = str(item["topology_id"])
+                self.lab_topology.addItem(name, name)
+        if selected is not None:
+            self.lab_topology.setCurrentIndex(self.lab_topology.findData(selected))
+        self.refresh_actions()
+
     def retranslate(self) -> None:
+        self.lab_topology.setAccessibleName(tr("column.topology"))
+        if not self.lab_topology.count():
+            self._topologies()
+            self.lab_topology.currentIndexChanged.connect(self.refresh_actions)
+        self.lab_topology.setItemText(0, tr("vm.demo"))
         self.job_detail.setText(str(self.job_line))
         if not self.session.connected:
             self.view.show_empty(Msg("common.offline"), Msg("common.offline_hint"))
@@ -392,8 +418,17 @@ class VMPage(Page):
     def start(self, action: str) -> None:
         request: dict[str, object] = {"action": action, "mode": str(self.mode.currentData())}
         client = self.session.client()
+        selected = self.lab_topology.currentData() if action == "run" else None
 
         def work(token: CancelToken, report) -> dict[str, object]:  # noqa: ANN001
+            if selected:
+                topology = client.topology(selected)["topology"]
+                if not any(n.get("class") == "l2" for n in topology["nodes"]):
+                    raise ApiClientError(
+                        "vm.mixed_unsupported", message_code="vm.mixed_unsupported"
+                    )
+                request["topology"] = topology
+                token.raise_if_cancelled()
             job = client.start_vm_job(request)
             job_id = str(job["job_id"])
             report(ProgressUpdate(0, 0, Msg("vm.progress.starting"), payload=job))
@@ -532,8 +567,10 @@ class VMPage(Page):
         usable = self.usable
         present = self._image_present()
         self.refresh_button.setEnabled(connected)
+        self.lab_topology.setEnabled(idle)
         self.run_button.setEnabled(
             idle and usable and present and self._mode_ready(self.mode.currentData())
+            and self.lab_topology.currentIndex() >= 0
         )
         self.recover_button.setEnabled(idle and bool(self._section("status").get("available")))
         self.cancel_button.setEnabled(running)

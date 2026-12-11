@@ -52,7 +52,11 @@ def experiment_markdown(report: dict[str, object]) -> str:
         + tr(
             "reportview.comparison",
             role=tr(f"condition.role.{item.get('role')}"),
-            check=f"`{item.get('action')}.{item.get('field')} == {item.get('expected')}`",
+            check=(
+                f"`{item.get('action')}.{item.get('field')}"
+                f"{': ' if isinstance(item.get('expected'), dict) else ' == '}"
+                f"{item.get('expected')}`"
+            ),
             actual=_code(item.get("actual")),
             outcome=status_label(str(item.get("outcome", "")).replace(" ", "_")),
         )

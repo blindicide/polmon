@@ -16,6 +16,7 @@ from pathlib import Path
 from threading import Event, Thread
 
 from polmon.topology import load_topology
+from polmon.topology.models import NodeClass, Topology
 from polmon.version import __version__
 from polmon_l1_vm.backend import VMBackend, readiness
 from polmon_l1_vm.host import alive
@@ -64,12 +65,16 @@ def _manifest(path: Path) -> ImageManifest:
     return ImageManifest.model_validate_json(path.read_text(encoding="utf-8"))
 
 
-def _backend(args: argparse.Namespace) -> VMBackend:
+def _backend(args: argparse.Namespace, topology: Topology) -> VMBackend:
     backend, extra = VMBackend, {}
-    if args.vm_node:
+    explicit = [node.id for node in topology.nodes if node.node_class == NodeClass.L2]
+    if explicit and args.vm_node:
+        raise VMError("vm.mixed_unsupported")
+    selection = explicit if explicit and len(explicit) < len(topology.nodes) else args.vm_node
+    if selection:
         from polmon_l1_vm.mixed import MixedBackend
 
-        backend, extra = MixedBackend, {"vm_nodes": args.vm_node}
+        backend, extra = MixedBackend, {"vm_nodes": selection}
     return backend(
         base=args.image,
         manifest=_manifest(args.manifest),
@@ -82,13 +87,15 @@ def _backend(args: argparse.Namespace) -> VMBackend:
 def _run(args: argparse.Namespace) -> dict:
     """Создаёт гостей, ждёт готовности, снимает измерения и всегда всё удаляет."""
     topology = load_topology(args.topology)
-    vm = _backend(args)
+    vm = _backend(args, topology)
     started = time.monotonic()
     try:
         vm.create(topology)
         vm.start()
         vm.wait_ready()
         report = {
+            "guest_fidelity": "l2",
+            "integration_verified": False,
             "ready_seconds": round(time.monotonic() - started, 1),
             "probes": {
                 node.id: [
@@ -107,7 +114,7 @@ def _run(args: argparse.Namespace) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Дополнение: узлы L1 на виртуальных машинах KVM")
+    parser = argparse.ArgumentParser(description="Виртуальные машины L2 (KVM, экспериментально)")
     parser.add_argument("--version", action="version", version=f"polmon {__version__}")
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("readiness")
@@ -197,8 +204,8 @@ def main(argv: list[str] | None = None) -> int:
             with _parent_guard(args.parent_pid, args.parent_start):
                 result = _run(args)
         else:
-            backend = _backend(args)
-            result = backend.plan(load_topology(args.topology))
+            topology = load_topology(args.topology)
+            result = _backend(args, topology).plan(topology)
         print(json.dumps(result, default=list))
         return 0
     except Exception as error:

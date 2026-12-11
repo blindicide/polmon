@@ -183,8 +183,13 @@ class VMBackend(ExecutionBackend):
             raise VMError("vm.node_limit")
         if not 1 <= len(topology.networks) <= 4:
             raise VMError("vm.network_limit")
+        # Старые документы только из L1 читаются лишь в явно выбранном дополнении.
+        guest_class = (
+            NodeClass.L2 if any(n.node_class == NodeClass.L2 for n in topology.nodes)
+            else NodeClass.L1
+        )
         for node in topology.nodes:
-            if node.node_class != NodeClass.L1:
+            if node.node_class != guest_class:
                 raise VMError("vm.l1_only")
             if not 1 <= len(node.interfaces) <= 4:
                 raise VMError("vm.interface_limit")
@@ -207,6 +212,9 @@ class VMBackend(ExecutionBackend):
         self.validate(topology)
         return {
             "runtime_implemented": True,
+            "guest_fidelity": "l2",
+            "legacy_selection": all(n.node_class == NodeClass.L1 for n in topology.nodes),
+            "integration_verified": False,
             "estimated_memory_mb": len(topology.nodes) * (self.limits.memory_mb + 64),
             "host_memory_reserve_mb": self.limits.memory_reserve_mb,
             "storage": "reviewed read-only base; exclusive per-node QCOW2 overlays",

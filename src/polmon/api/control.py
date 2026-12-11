@@ -9,6 +9,7 @@ import os
 import re
 import secrets
 import shutil
+import sqlite3
 import time
 from collections.abc import Callable
 from dataclasses import asdict, replace
@@ -134,6 +135,7 @@ class ControlPlane:
         self.active_experiments: dict[str, ScenarioEngine] = {}
         self.limits = limits or ResourceLimits()
         self.analytics = ResourceAnalytics(
+            database=self.data_directory / "resource-history.sqlite3",
             interval_seconds=self.limits.analytics_interval_seconds,
             retention=self.limits.analytics_retention,
             max_bytes=self.limits.analytics_max_bytes,
@@ -1408,6 +1410,10 @@ class ControlPlane:
             if len(subjects) <= self.analytics.max_subjects:
                 try:
                     self.analytics.sample(subjects)
+                except sqlite3.Error:
+                    result = self.analytics.export(limit=limit)
+                    result["sample_error"] = "analytics.storage_unavailable"
+                    return result
                 except ValueError:
                     result = self.analytics.export(limit=limit)
                     result['sample_error'] = 'analytics.sample_budget'

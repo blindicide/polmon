@@ -3,8 +3,13 @@
 `GET /v1/resources/history?limit=120` samples registered deployment services and the
 shared control process, then returns JSON history. It uses the existing API auth
 policy. Poll at the configured interval; polling faster does not collect faster.
-No request means no new samples, and there is no background worker or database.
-Export the response to retain evidence across backend restarts. Existing
+No request means no new samples. The backend keeps its bounded window in
+`resource-history.sqlite3` under the data directory. Each insert and eviction is
+one transaction. On restart the configured limits apply immediately and the first
+new sample marks a gap; process rates never bridge clock or process restarts.
+Export evidence before eviction. SQLite pages and rollback journals are additional
+to the encoded payload budget. A write failure reports `analytics.storage_unavailable`
+and returns the last committed window. Existing
 `/v1/resources` and experiment snapshot formats remain unchanged.
 
 `ResourceLimits.analytics_interval_seconds` defaults to 2 (range 0.25–3600),

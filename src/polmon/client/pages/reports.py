@@ -14,7 +14,7 @@ from polmon.client.formatting import (
     format_datetime,
     format_duration,
 )
-from polmon.client.i18n import Msg, bind, tr
+from polmon.client.i18n import Msg, bind, language, tr
 from polmon.client.pages import Context, Page
 from polmon.client.pages.scenarios import experiment_errors
 from polmon.client.reportview import experiment_markdown
@@ -30,6 +30,7 @@ from polmon.client.widgets import (
     label,
     make_table,
 )
+from polmon.core.report_export import report_csv, report_html
 
 
 class ReportsPage(Page):
@@ -85,6 +86,12 @@ class ReportsPage(Page):
         self.save_markdown.clicked.connect(lambda: self._save("md"))
         header.addWidget(self.save_json)
         header.addWidget(self.save_markdown)
+        self.save_html = button("files.html", name="saveHtml")
+        self.save_csv = button("files.csv", name="saveCsv")
+        self.save_html.clicked.connect(lambda: self._save("html"))
+        self.save_csv.clicked.connect(lambda: self._save("csv"))
+        self.header_actions.addWidget(self.save_html)
+        self.header_actions.addWidget(self.save_csv)
         report_card.body.addLayout(header)
         self.meta = label(name="muted", wrap=True)
         self.meta.setObjectName("reportMeta")
@@ -362,7 +369,14 @@ class ReportsPage(Page):
     def _save(self, kind: str) -> None:
         if self.report is None or self.experiment_id is None:
             return
-        if kind == "json":
+        if kind in {"csv", "html"}:
+            path = self.context.ask_save(
+                self, "reports.save.dialog", f"{self.experiment_id}.{kind}", kind
+            )
+            content = (
+                report_csv(self.report) if kind == "csv" else report_html(self.report, language())
+            )
+        elif kind == "json":
             path = self.context.ask_save(
                 self, "reports.save.dialog", f"{self.experiment_id}.json", "json"
             )
@@ -384,6 +398,8 @@ class ReportsPage(Page):
     def refresh_actions(self) -> None:
         self.refresh_button.setEnabled(self.session.connected)
         self.save_json.setEnabled(self.report is not None)
+        self.save_html.setEnabled(self.report is not None)
+        self.save_csv.setEnabled(self.report is not None)
         self.save_markdown.setEnabled(bool(self.markdown))
 
     def activated(self, argument: object = None) -> None:

@@ -146,3 +146,29 @@ def test_process_walk_caps_pending_children_and_task_enumeration(tmp_path):
 def test_process_metrics_are_unavailable_without_posix_counters(monkeypatch):
     monkeypatch.delattr(os, "sysconf", raising=False)
     assert process_sample(os.getpid()) is None
+
+
+def test_persistent_window_shrinks_and_never_uses_an_old_clock(tmp_path):
+    database = tmp_path / "resources.db"
+    first = ResourceAnalytics(database=database)
+    for now in (100, 103, 106):
+        first.sample([subject()], now=now)
+    second = ResourceAnalytics(database=database, retention=2)
+    assert second.export()["samples"] == first.export()["samples"][-2:]
+    assert second.sample([subject()], now=1)
+    result = ResourceAnalytics(database=database).export()
+    assert result["dropped_samples"] == 2
+    assert [s["sequence"] for s in result["samples"]] == [3, 4]
+    assert result["samples"][-1]["sampling_gap"]
+    assert result["samples"][-1]["nodes"][0]["cpu_percent"] is None
+
+
+def test_history_survives_control_plane_restart(tmp_path):
+    for iteration in range(2):
+        plane = ControlPlane(tmp_path, l0_only=True)
+        try:
+            samples = plane.resource_history()["samples"]
+            assert len(samples) == iteration + 1
+            assert samples[-1]["sampling_gap"] is bool(iteration)
+        finally:
+            plane.close()

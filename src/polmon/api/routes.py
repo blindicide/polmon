@@ -12,6 +12,8 @@ from pydantic import BaseModel, Field
 from polmon.api.benchmarks import RESULT_NAME, BenchmarkRequest
 from polmon.api.control import ControlPlane
 from polmon.api.vm import VMRequest
+from polmon.core.report_export import report_csv, report_html
+from polmon.research.fidelity import CAPABILITIES, PlanRequest, plan
 from polmon.telemetry.store import EXPERIMENT_ID
 from polmon.topology.models import IDENTIFIER
 from polmon.version import __version__
@@ -63,6 +65,19 @@ def health(request: Request) -> dict[str, object]:
         "status": "ok",
         "capabilities": control(request).capabilities(),
     }
+
+
+@router.get("/fidelity/classes")
+def fidelity_classes() -> dict:
+    return {
+        cls: {"capabilities": sorted(caps), "planning_only": True}
+        for cls, caps in CAPABILITIES.items()
+    }
+
+
+@router.post("/fidelity/plan")
+def fidelity_plan(document: PlanRequest) -> dict:
+    return plan(document)
 
 
 @router.post("/topologies/validate")
@@ -383,6 +398,22 @@ def experiment_telemetry(
 @router.get("/experiments/{experiment_id}/report")
 def experiment_report(experiment_id: ExperimentId, request: Request) -> dict[str, object]:
     return control(request).experiment_report(experiment_id)
+
+
+@router.get("/experiments/{experiment_id}/report/html")
+def experiment_html(experiment_id: ExperimentId, request: Request) -> Response:
+    return Response(
+        report_html(control(request).experiment_report(experiment_id)),
+        media_type="text/html",
+        headers={"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'"},
+    )
+
+
+@router.get("/experiments/{experiment_id}/report/csv")
+def experiment_csv(experiment_id: ExperimentId, request: Request) -> Response:
+    return Response(
+        report_csv(control(request).experiment_report(experiment_id)), media_type="text/csv"
+    )
 
 
 @router.get("/experiments/{experiment_id}/report/markdown")

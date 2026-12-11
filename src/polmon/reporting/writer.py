@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import json
 import os
+import platform
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from polmon.scenarios.engine import ScenarioResult
+from polmon.scenarios.engine import Observation, ScenarioEngine, ScenarioResult
 from polmon.scenarios.models import Condition, Scenario
 from polmon.telemetry.models import CaptureSummary, EventCategory, TelemetryEvent
 from polmon.telemetry.store import EXPERIMENT_ID
@@ -38,18 +39,26 @@ _OUTCOME_LABELS = {
 
 
 def _condition(
-    condition: Condition, role: str, observations: dict[str, dict[str, object]]
+    condition: Condition, role: str, observations: dict[str, Observation]
 ) -> dict[str, object]:
     observed = observations.get(condition.action)
-    actual = observed.get(condition.field) if observed is not None else None
+    actual = None
+    if observed is not None:
+        actual = (
+            getattr(observed, condition.field)
+            if condition.field in {"success", "detail"}
+            else observed.data.get(condition.field)
+        )
+    matched = ScenarioEngine.matches(condition, observations)
+    criteria = condition.model_dump(exclude={"action", "field"}, exclude_none=True)
     return {
         "role": role,
         "action": condition.action,
         "field": condition.field,
-        "expected": condition.equals,
+        "expected": condition.equals if set(criteria) == {"equals"} else criteria,
         "actual": actual,
-        "matched": actual == condition.equals,
-        "outcome": _OUTCOMES[(role, actual == condition.equals)],
+        "matched": matched,
+        "outcome": _OUTCOMES[(role, matched)],
     }
 
 
@@ -72,15 +81,7 @@ def build_experiment_report(
     events: list[TelemetryEvent],
     capture: CaptureSummary,
 ) -> dict[str, object]:
-    observations = {
-        item.action_id: {
-            "action_id": item.action_id,
-            "success": item.success,
-            "detail": item.detail,
-            "data": item.data,
-        }
-        for item in result.observations
-    }
+    observations = {item.action_id: item for item in result.observations}
     comparisons = [
         *(
             _condition(condition, "success_requirement", observations)
@@ -95,6 +96,13 @@ def build_experiment_report(
     return {
         "schema_version": 1,
         "polmon_version": __version__,
+        "environment": {
+            "python": platform.python_version(),
+            "system": platform.system(),
+            "release": platform.release(),
+            "architecture": platform.machine(),
+            "logical_cpus": os.cpu_count(),
+        },
         "experiment_id": experiment_id,
         "topology": topology.model_dump(mode="json", by_alias=True),
         "scenario": scenario.model_dump(mode="json"),
@@ -132,7 +140,9 @@ def _markdown(document: dict[str, object]) -> str:
     assert isinstance(comparisons, list)
     comparison_lines = [
         f"- {'success requirement' if item['role'] == 'success_requirement' else 'failure trigger'}"
-        f" `{item['action']}.{item['field']} == {item['expected']}`: observed `{item['actual']}`"
+        f" `{item['action']}.{item['field']}"
+        f"{': ' if isinstance(item['expected'], dict) else ' == '}{item['expected']}`:"
+        f" observed `{item['actual']}`"
         f" — {_OUTCOME_LABELS[str(item['outcome'])]}"
         for item in comparisons
         if isinstance(item, dict)

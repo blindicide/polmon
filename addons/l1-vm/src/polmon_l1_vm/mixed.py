@@ -135,11 +135,13 @@ class MixedBackend(VMBackend):
         if self.phase != "new":
             raise VMError("vm.already_created")
         by_id = {node.id: node for node in topology.nodes}
-        if not self.vm_nodes <= by_id.keys() or any(
-            by_id[name].node_class != NodeClass.L1 for name in self.vm_nodes
-        ):
+        explicit = {n.id for n in topology.nodes if n.node_class == NodeClass.L2}
+        if explicit and self.vm_nodes != explicit:
             raise VMError("vm.mixed_unsupported")
-        if any(node.node_class == NodeClass.L2 for node in topology.nodes):
+        if not explicit and (
+            not self.vm_nodes <= by_id.keys()
+            or any(by_id[name].node_class != NodeClass.L1 for name in self.vm_nodes)
+        ):
             raise VMError("vm.mixed_unsupported")
         l0 = [node for node in topology.nodes if node.node_class == NodeClass.L0]
         namespaces = [node for node in topology.nodes if (

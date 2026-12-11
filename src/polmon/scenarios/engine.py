@@ -221,11 +221,11 @@ class ScenarioEngine:
                 else:
                     by_action = {item.action_id: item for item in observations}
                     success = all(
-                        self._matches(condition, by_action)
+                        self.matches(condition, by_action)
                         for condition in scenario.success_conditions
                     )
                     failure = any(
-                        self._matches(condition, by_action)
+                        self.matches(condition, by_action)
                         for condition in scenario.failure_conditions
                     )
                     status = (
@@ -273,7 +273,7 @@ class ScenarioEngine:
         )
 
     @staticmethod
-    def _matches(condition: Condition, observations: dict[str, Observation]) -> bool:
+    def matches(condition: Condition, observations: dict[str, Observation]) -> bool:
         observation = observations.get(condition.action)
         if observation is None:
             return False

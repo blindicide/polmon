@@ -29,7 +29,7 @@ from pydantic import Field, model_validator
 
 from polmon.backends.namespace.journal import process_start_ticks
 from polmon.core.errors import ConfigurationError
-from polmon.topology.models import StrictModel, Topology
+from polmon.topology.models import NodeClass, StrictModel, Topology
 
 # Закреплённый образ; тест сверяет эти данные с examples/vm/alpine-3.24.1-manifest.json.
 MANIFEST = {
@@ -87,6 +87,10 @@ class VMRequest(StrictModel):
             raise ValueError("topology, VM selection and hold time apply only to run jobs")
         if len(set(self.vm_nodes)) != len(self.vm_nodes):
             raise ValueError("VM node selection contains duplicates")
+        if self.topology and self.vm_nodes and any(
+            n.node_class == NodeClass.L2 for n in self.topology.nodes
+        ):
+            raise ValueError("explicit L2 nodes cannot be combined with legacy VM selection")
         if self.topology is not None and (
             len(self.topology.nodes) > 32 or len(self.topology.networks) > 4
         ):

@@ -10,6 +10,27 @@ from polmon.client.studio import TopologyStudio, TopologyStudioModel
 from polmon.topology import dump_topology, parse_topology
 
 
+def test_diagram_export_preserves_original_model(qtbot, tmp_path):
+    from xml.etree import ElementTree
+
+    from PySide6.QtGui import QImage
+
+    from polmon.client.studio import TopologyStudio
+
+    studio = TopologyStudio()
+    qtbot.addWidget(studio)
+    studio.model.add_node("l2", name="Гость")
+    studio.model.add_node("l0", x=10000)
+    original = studio.model.source()
+    image = tmp_path / "scheme.png"
+    vector = tmp_path / "scheme.svg"
+    assert studio.export_diagram(str(image), "png")
+    assert QImage(str(image)).width() == 4096
+    assert studio.export_diagram(str(vector), "svg")
+    assert "Гость" in "".join(ElementTree.parse(vector).getroot().itertext())
+    assert studio.model.source() == original
+
+
 def test_studio_creates_connects_moves_and_round_trips(qtbot) -> None:
     model = TopologyStudioModel("operator-lab")
     qtbot.addWidget(model)

@@ -185,6 +185,8 @@ FILE_PATTERNS = {
     "yaml": "*.yml *.yaml",
     "json": "*.json",
     "markdown": "*.md",
+    "html": "*.html",
+    "svg": "*.svg",
     "csv": "*.csv",
     "pcap": "*.pcap",
     "all": "*",

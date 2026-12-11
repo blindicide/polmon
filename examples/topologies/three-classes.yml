@@ -1,0 +1,23 @@
+id: three-classes
+networks:
+  - {id: lab, ipv4_subnet: 192.168.239.0/24}
+nodes:
+  - id: guest
+    class: l2
+    uuid: 5e1fcb71-4ac7-45bc-9d8b-03d7bc25c601
+    interfaces:
+      - {id: eth0, network: lab, mac: '02:50:4f:07:01:01', ipv4: 192.168.239.11}
+    services:
+      - {id: web, protocol: tcp, port: 8080, implementation: static_http}
+  - id: namespace
+    class: l1
+    uuid: b499c358-d705-4597-b860-a84e5a110e24
+    interfaces:
+      - {id: eth0, network: lab, mac: '02:50:4f:07:01:02', ipv4: 192.168.239.12}
+    services:
+      - {id: web, protocol: tcp, port: 8080, implementation: static_http}
+  - id: synthetic
+    class: l0
+    uuid: 18184f47-5f74-4470-9e90-d5fdbe1fa439
+    interfaces:
+      - {id: eth0, network: lab, mac: '02:50:4f:07:01:03', ipv4: 192.168.239.13}

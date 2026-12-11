@@ -6,6 +6,7 @@ import contextlib
 import json
 import math
 import os
+import sqlite3
 import time
 from collections import deque
 from dataclasses import dataclass
@@ -145,6 +146,7 @@ class ResourceAnalytics:
         max_bytes: int = 2_097_152,
         max_subjects: int = 256,
         proc: Path = Path("/proc"),
+        database: Path | None = None,
     ) -> None:
         if not math.isfinite(interval_seconds) or not 0.25 <= interval_seconds <= 3600:
             raise ValueError("analytics interval must be between 0.25 and 3600 seconds")
@@ -162,6 +164,42 @@ class ResourceAnalytics:
         self._sequence = 0
         self._dropped = 0
         self._lock = RLock()
+        self.database = database
+        if database is not None and database.exists():
+            self._sync_history()
+
+    def _sync_history(self, record: dict | None = None) -> None:
+        """Изменяем счётчики и кольцо одной транзакцией, включая смену лимитов."""
+        assert self.database is not None
+        with contextlib.closing(sqlite3.connect(self.database, timeout=1)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS samples "
+                "(seq INTEGER PRIMARY KEY AUTOINCREMENT, payload BLOB NOT NULL)"
+            )
+            row = db.execute("SELECT seq FROM sqlite_sequence WHERE name='samples'").fetchone()
+            latest = row[0] if row else 0
+            if record is not None:
+                record["sequence"] = latest + 1
+                encoded = json.dumps(record, separators=(",", ":"), allow_nan=False).encode()
+                if len(encoded) > self.max_bytes:
+                    raise ValueError("one analytics sample exceeds storage limit")
+                latest += 1
+                db.execute("INSERT INTO samples VALUES (?, ?)", (latest, encoded))
+            size = count = 0
+            for (length,) in db.execute(
+                "SELECT length(payload) FROM samples ORDER BY seq DESC LIMIT ?", (self.retention,)
+            ):
+                if size + length > self.max_bytes:
+                    break
+                size += length
+                count += 1
+            db.execute("DELETE FROM samples WHERE seq <= ?", (latest - count,))
+            history = deque(
+                row[0] for row in db.execute("SELECT payload FROM samples ORDER BY seq")
+            )
+        self._history, self._bytes = history, size
+        self._sequence, self._dropped = latest, latest - count
 
     def sample(self, subjects: list[Subject], *, now: float | None = None) -> bool:
         with self._lock:
@@ -175,7 +213,9 @@ class ResourceAnalytics:
             identities = [(s.deployment, s.node_uuid) for s in subjects]
             if len(set(identities)) != len(identities):
                 raise ValueError("duplicate analytics identity")
-            gap = self._last is not None and now - self._last > self.interval * 3
+            gap = (
+                self._sequence > 0 if self._last is None else now - self._last > self.interval * 3
+            )
             previous = {}
             owners: set[tuple[int, int]] = set()
             rows = []
@@ -247,9 +287,9 @@ class ResourceAnalytics:
                     vals = [row[metric] for row in members if row[metric] is not None]
                     total[metric] = sum(vals) if vals else None
                 deployments.append(total)
-            self._sequence += 1
             record = {
-                "sequence": self._sequence,
+                "sequence": self._sequence + 1,
+                "version": __version__,
                 "timestamp": datetime.now(UTC).isoformat(),
                 "monotonic_seconds": now,
                 "sampling_gap": gap,
@@ -260,6 +300,10 @@ class ResourceAnalytics:
                 "nodes": rows,
                 "deployments": deployments,
             }
+            if self.database is not None:
+                self._sync_history(record)
+                self._previous, self._last = previous, now
+                return True
             encoded = json.dumps(record, separators=(",", ":"), allow_nan=False).encode()
             if len(encoded) > self.max_bytes:
                 raise ValueError("one analytics sample exceeds storage limit")
@@ -269,6 +313,7 @@ class ResourceAnalytics:
                 self._bytes -= len(self._history.popleft())
                 self._dropped += 1
             self._history.append(encoded)
+            self._sequence += 1
             self._bytes += len(encoded)
             self._previous, self._last = previous, now
             return True

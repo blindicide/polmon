@@ -8,7 +8,7 @@ and the native platform plugin are still present in the built bundle.
 
 from __future__ import annotations
 
-# Qt modules the client does not use (it needs QtCore, QtGui and QtWidgets only).
+# QtCore, QtGui, QtWidgets и QtSvg нужны для интерфейса и экспорта схем.
 EXCLUDED_MODULES = [
     "PySide6.QtNetwork",
     "PySide6.QtQml",
@@ -27,7 +27,6 @@ EXCLUDED_MODULES = [
     "PySide6.QtDesigner",
     "PySide6.QtUiTools",
     "PySide6.QtPrintSupport",
-    "PySide6.QtSvg",
     "PySide6.QtSvgWidgets",
     "unittest",
     "pydoc",

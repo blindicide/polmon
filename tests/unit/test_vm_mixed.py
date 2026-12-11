@@ -354,6 +354,24 @@ def test_mixed_plan_cli_opt_in(backend, capsys):
     assert json.loads(capsys.readouterr().out)["namespace_nodes"] == ["namespace"]
 
 
+def test_three_classes_plan_uses_only_explicit_guests(backend, capsys):
+    from polmon_l1_vm.cli import main
+
+    args = [
+        "plan", "--topology", str(ROOT / "examples/topologies/three-classes.yml"),
+        "--directory", str(backend.directory), "--image", str(backend.base),
+        "--manifest", str(ROOT / "examples/vm/alpine-3.24.1-manifest.json"),
+    ]
+    assert main(args) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["vm_nodes"] == ["guest"]
+    assert result["namespace_nodes"] == ["namespace"]
+    assert result["l0_nodes"] == ["synthetic"]
+    assert not result["legacy_selection"] and not result["integration_verified"]
+    assert main([*args, "--vm-node", "namespace"]) == 2
+    assert not backend.directory.exists()
+
+
 def test_real_cli_run_report_probes_full_topology_with_mock_lifecycle(backend, monkeypatch, capsys):
     """Real CLI parser/report path; no additional KVM boot is claimed by this unit test."""
     from polmon_l1_vm.cli import main
