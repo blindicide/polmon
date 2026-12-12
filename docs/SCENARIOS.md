@@ -45,6 +45,13 @@ Actions can assert `success` or `detail`, and observations can assert bounded
 `pattern` of at most 128 characters). Cleanup actions are executed from `finally` before the
 declared deployment cleanup policy is applied, including when a step fails or times out.
 
+An action reported as `unsupported` stops normal execution. The experiment is
+marked `unsupported`, the corresponding report criterion has no observed value,
+and cleanup still applies. In particular, expecting `success: false` cannot turn
+missing protocol support into a successful test. A known L0 target outside the
+source's isolated segment is instead a measured `unreachable` result of the
+synthetic model. It can satisfy a negative connectivity criterion.
+
 ## Worked example
 
 The profile-addressed pair in [scenario-studio.yml](../examples/topologies/scenario-studio.yml)

@@ -1,6 +1,11 @@
 # polmon
+> **APIS ID:** `5IS001` · [APIS](../apis/INDEX.md)
 
 [English](#polmon) · [Русский](#русский)
+
+**Development branch:** [research and qualification](docs/diploma/qualification.md) ·
+[guest inspection and rollback](docs/API.md#guest-viewing-and-checkpoint-evidence) ·
+[reproducible benchmarks](docs/BENCHMARKS.md). L2 remains experimental.
 
 polmon is a resource-efficient platform for controlled network-security experiments in
 explicitly isolated laboratories. Phase I combines shared-process synthetic endpoints (L0),
@@ -49,7 +54,8 @@ workbench for sending exact Ethernet frames from a deployed node.
 
 ## Which download?
 
-The table below describes the planned v0.7.2 downloads; this release has not been published yet.
+The table below describes planned downloads for the unpublished POLMON v1.0.0-rc.1 qualification
+candidate; these are not published release assets.
 v0.5.0 is tagged but has no GitHub release (its release jobs could not start: GitHub Actions
 billing block); v0.4.1 is the last release with standalone backend bundles. Releases carry
 `SHA256SUMS.txt`
@@ -58,7 +64,7 @@ billing block); v0.4.1 is the last release with standalone backend bundles. Rele
 | You want | Download | Fidelity | Needs |
 |---|---|---|---|
 | Try polmon on Windows | `polmon-<version>-windows-x64.exe` (one file) or `…-portable.zip` (unzip; starts faster) | L0 via the embedded local backend; **Remote Linux backend** for L1/hybrid | Nothing. Unsigned: SmartScreen warns on first run |
-| The desktop client on Linux | `polmon-<version>-linux-x64.tar.gz`, `polmon-client_<version>_amd64.deb` or `polmon-client-<version>-1.x86_64.rpm` | L0 GUI plus a bundled Linux backend launcher for L0/L1/hybrid when the host permits | glibc 2.35+, Qt's xcb libraries; L1/hybrid also need configured namespace tools and privileges ([BUILD-LINUX.md](BUILD-LINUX.md)) |
+| The desktop client on Linux | `polmon-<version>-linux-x64.tar.gz`, `polmon-client_<version>_amd64.deb` or `polmon-client-<version>-1.x86_64.rpm` | L0 GUI plus a bundled Linux backend launcher for L0/L1/hybrid when the host permits | glibc as specified in `package-manifest.json` (2.36+ for the Debian 12 build), Qt's xcb libraries; L1/hybrid also need configured namespace tools and privileges ([BUILD-LINUX.md](BUILD-LINUX.md)) |
 | A Linux lab backend (L1, hybrid) | `polmon-backend` in the Linux tarball or native package | L0; L1 and hybrid TAP when the host permits | `iproute2`, `setpriv`, `/dev/net/tun`, passwordless `sudo` for the required `ip` operations (check with `polmon-backend --lab-readiness`) |
 | The client from Python | the same wheel with the `gui` extra (`polmon-client`) | Connects to any backend; its local backend is the installed `polmon-backend` | Python 3.12 |
 
@@ -120,6 +126,10 @@ the earlier scaffold candidate, not current runtime acceptance.
 
 ## Русский
 
+**Материалы рабочей ветки:** [ВКР и демонстрация](docs/diploma/README.md) ·
+[результаты проверок](docs/diploma/qualification.md) ·
+[сопоставление L0 и ns-3](docs/evidence/ns3-echo/README.md).
+
 Английская часть этого README остаётся основной для будущих изменений. При расхождениях
 сверяйтесь с [английской версией](#polmon).
 
@@ -176,7 +186,8 @@ Windows нет сетевых пространств имён Linux, поэто�
 
 ### Что скачать?
 
-Таблица описывает файлы, запланированные для v0.7.2; этот выпуск ещё не опубликован. Тег v0.5.0
+Таблица описывает файлы для неопубликованного квалификационного кандидата POLMON v1.0.0-rc.1;
+это ещё не опубликованные файлы выпуска. Тег v0.5.0
 существует, но выпуска на GitHub у него нет (задания выпуска не смогли запуститься из-за блокировки
 оплаты GitHub Actions); v0.4.1 — последний выпуск с отдельными сборками бэкенда. К выпускам
 приложен `SHA256SUMS.txt`
@@ -185,7 +196,7 @@ Windows нет сетевых пространств имён Linux, поэто�
 | Задача | Файл | Уровень эмуляции | Требования |
 |---|---|---|---|
 | Попробовать polmon в Windows | `polmon-<version>-windows-x64.exe` (один файл) или `…-portable.zip` (распаковать; запускается быстрее) | L0 через встроенный локальный бэкенд; **Удалённый Linux** для L1 и гибрида | Ничего. Файл не подписан: SmartScreen предупредит при первом запуске |
-| Настольный клиент в Linux | `polmon-<version>-linux-x64.tar.gz`, `polmon-client_<version>_amd64.deb` или `polmon-client-<version>-1.x86_64.rpm` | GUI L0 и отдельная команда бэкенда для L0/L1/гибрида, если это позволяет хост | glibc 2.35+, библиотеки xcb для Qt; для L1/гибрида нужны настроенные инструменты пространств имён и привилегии ([BUILD-LINUX.md](BUILD-LINUX.md)) |
+| Настольный клиент в Linux | `polmon-<version>-linux-x64.tar.gz`, `polmon-client_<version>_amd64.deb` или `polmon-client-<version>-1.x86_64.rpm` | GUI L0 и отдельная команда бэкенда для L0/L1/гибрида, если это позволяет хост | glibc по `package-manifest.json` (2.36+ для сборки на Debian 12), библиотеки xcb для Qt; для L1/гибрида нужны настроенные инструменты пространств имён и привилегии ([BUILD-LINUX.md](BUILD-LINUX.md)) |
 | Лабораторный бэкенд в Linux (L1, гибрид) | `polmon-backend` из Linux tarball или нативного пакета | L0; L1 и гибридный TAP, если хост позволяет | `iproute2`, `setpriv`, `/dev/net/tun`, настроенный `sudo` для необходимых операций `ip` (проверка: `polmon-backend --lab-readiness`) |
 | Клиент из Python | тот же wheel с дополнением `gui` (`polmon-client`) | Подключается к любому бэкенду; локальный бэкенд — установленный `polmon-backend` | Python 3.12 |
 

@@ -1,5 +1,8 @@
 # Documentation index
 
+**[Материалы ВКР и воспроизведение результатов](diploma/README.md)** ·
+[Квалификация сборки](diploma/qualification.md)
+
 **[POLYGON-MONITOR v1.0.0 technical and research specification](SPECIFICATION.md)**
 — requirements, milestones, acceptance criteria and [VPS/laptop/CI handoff](SPECIFICATION.md#appendix-a-development-split-headless-vps-laptop-and-ci).
 

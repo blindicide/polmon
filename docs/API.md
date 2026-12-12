@@ -43,6 +43,28 @@ deployment/reset to 30 seconds, and experiment execution to 120 seconds.
 `POST /v1/experiments/{experiment_id}/cancel` requests cooperative cancellation of an active
 experiment. Limit rejections return HTTP 429 and the `resource_limit` error code.
 
+### Recovering and comparing experiments
+
+`GET /v1/experiments/{experiment_id}/inputs` validates the stored definitions,
+checks the configuration digest when present and returns `topology_yaml`,
+`scenario_yaml`, `measurement`, `checksum_verified` and `dependency_changes`.
+Import the returned documents normally. The endpoint never starts a deployment.
+
+`GET /v1/experiments/{experiment_id}/compare/{candidate}` pairs logical workloads.
+Different library IDs, annotations, placement and resource reservations are allowed;
+node IDs, address plans, service definitions, ordered actions, conditions and limits
+must agree. `incomparable` means the workloads differ. `partial` suppresses
+performance deltas when runs did not both succeed or recorded environments or
+measurement settings differ. Timing is elapsed executor time, **not** link RTT.
+`observations` records both paths and each action's categorical result. Unsupported
+operations are distinct from negative connectivity and missing observations.
+For matching capture methods and allocations, complete captures expose per-protocol
+counts in `protocols`, signed candidate-minus-reference differences and absolute
+differences divided by `max(1, reference)` with zero tolerance. Dropped, truncated
+or inspection-limited captures cannot establish protocol counts. No capture is
+available for namespace-only runs. `compared` is a descriptive result, not a
+claim that the baseline is independently validated.
+
 The Qt desktop client performs every HTTP call on a bounded worker-thread pool and applies results
 on the GUI thread (see [UI-PLAN.md](UI-PLAN.md)). It never imports Linux networking code and does
 not require a backend to launch or to run its headless self-test.
@@ -71,7 +93,7 @@ or `error`). A successful response includes the actual `interface` and `byte_cou
 error includes `message_code` and a safe message. Bounded `packet.send` structured records include
 the operation ID, selected identifiers, state and byte count, never the frame payload.
 
-## L1 virtual machines (v0.8.0)
+## Experimental L2 virtual machines
 
 Optional, Linux-only and driven by the `polmon-l1-vm` add-on. The backend never imports the add-on:
 every job runs `python -m polmon_l1_vm.cli` in its own process group, like benchmarks. The guest
@@ -82,22 +104,99 @@ fetched only over HTTPS from the URL reported by `GET /v1/vm/status`.
 |---|---|
 | `GET /v1/vm/status` | `{available, as_root, image, running}`; `image` is `{present, name, size_bytes, sha256, source_url, distribution, license_notice}`; `running` is the active job id or `null`. |
 | `GET /v1/vm/readiness` | Add-on host readiness: `{ready, modes: {userns, netns}, missing, version, integration_verified}`. `missing` holds `vm.*` codes. |
-| `POST /v1/vm/jobs` | Starts one job (HTTP 202). Body: `action` (`acquire`, `verify`, `run`) and `mode` (`userns`, default, or `netns`). `run` defaults to two guests; optional `topology`, `vm_nodes` and `hold_seconds` select a bounded custom/mixed lab and hold it for 0–600 seconds after readiness. It probes services, samples resources and always destroys the lab. |
+| `POST /v1/vm/jobs` | Starts one job (HTTP 202). Body: `action` (`acquire`, `verify`, `plan`, `run`) and `mode` (`userns`, default, or `netns`). `plan` and `run` default to two L2 guests or accept a custom `topology`. Only `run` probes services, samples resources, optionally holds the lab for `hold_seconds` (0–600), then destroys it. |
 | `GET /v1/vm/jobs`, `GET /v1/vm/jobs/{job_id}` | Job state `running`, `succeeded`, `failed` or `cancelled`, with `elapsed_seconds`, `limit_seconds`, `result`, `message_code` + `message_params`, `exit_code` and `stderr_tail`. The newest 20 jobs are kept. |
+| `GET /v1/vm/jobs/{job_id}/display` | Read-only live guest screen and serial/QEMU log tail for a running `run` job with nonzero `hold_seconds`; response has `Cache-Control: no-store`. See below. |
+| `GET /v1/vm/jobs/{job_id}/recreate` | Check the successful run's configuration digest and pinned image, then return a validated `run` request. No job is started. |
 | `POST /v1/vm/jobs/{job_id}/cancel` | SIGTERM to the job's process group; the add-on cleans up, then the backend removes the run directory before the job is reported `cancelled`. |
 | `POST /v1/vm/recover` | Releases and removes run directories left by a dead backend; HTTP 422 while a job runs. Also done at startup. |
 
-Run-only options are rejected for image jobs. Custom definitions are limited to 32 nodes and
+`{"action":"plan"}` checks the topology using the real add-on without an image, KVM or a boot.
+The result contains `topology_id`, `l0_nodes`, `namespace_nodes`, `vm_nodes`, `guest_vcpus`
+and `estimated_memory_mb` (guest RAM plus 64 MiB per guest, excluding other classes and
+host reserve). `planning_only: true` does not establish host readiness or reserve capacity.
+Run samples include `sampled_at` (Unix seconds) and `topology_id`. `sample.nodes` contains
+L2 guest processes; `sample.mixed.peers` contains L0 and L1 peers when applicable. Each
+entry identifies the node UUID, effective `fidelity` and `attribution`. Guest counters
+use `interface_perspective: host_tap`: TAP RX is guest TX. L1 counters are endpoint-side.
+Shared CPU/RSS and unavailable counters are `null`; zero means measured zero.
+
+Custom definitions are limited to 32 nodes and
 four networks; the addon applies its stricter VM/mixed limits before creating resources.
-`vm_nodes` contains at most four unique node IDs and explicitly selects the mixed addon path;
-it does not change ordinary namespace L1 dispatch. Cancellation and timeout trigger owned
+Use `class: l2` for guests. For legacy custom topologies without L2, explicitly list
+the L1 guest IDs in `vm_nodes` (at most four unique IDs); other L1 nodes remain namespaces.
+Omitting the selection on such documents now returns HTTP 422. Cancellation and timeout trigger owned
 recovery, and a PID/start-time-pinned parent guard stops the command when its backend dies.
 
 Only one job runs at a time (`vm.job_running`). Each job has a time limit (acquire 1000 s, verify
-300 s, run 900 s) and fails with `vm.timeout` beyond it. Jobs are refused with `vm.running_as_root`
+300 s, plan 30 s, run 900 s) and fails with `vm.timeout` beyond it. Jobs are refused with `vm.running_as_root`
 when the backend runs as root, so QEMU never inherits root. `userns` mode needs no privileges;
 `netns` needs passwordless `sudo -n` and is only accepted when readiness reports it
 (`vm.mode_unavailable` otherwise).
+
+### Guest viewing and checkpoint evidence
+
+`plan` and `run` accept `memory_mb` (128–512, default 256), `vcpus` (1–2,
+default 1), `disk_mb` (256–4096, omitted to retain base capacity) and
+`checkpoint` (boolean, default false). These are per-guest requests, not permission
+to exceed the add-on's aggregate limits. Image jobs reject these lab options.
+Checkpoint admission reserves twice each guest's virtual disk capacity plus guest
+RAM and 64 MiB per guest, within the default 4096 MiB aggregate disk budget,
+with a separate host free-space reserve. Thus a default two-guest checkpoint can
+be refused with `vm.disk_limit`; a one-L2 topology with `disk_mb: 1536` is a
+bounded example for the pinned image. Plan first; planning cannot verify image
+capacity or actual free space.
+
+For viewing, start `POST /v1/vm/jobs` with
+`{"action":"run","mode":"userns","hold_seconds":60}`, retain its `job_id`, and
+poll both the job and `/v1/vm/jobs/{job_id}/display` (the desktop polls display
+every four seconds while its viewer is open). Nonzero hold enables a virtual VGA
+device. The hold interval starts after readiness, checkpoint save if requested,
+service probes and the initial resource sample; it does not extend the 900 s job
+deadline. With zero hold there is no guest display workflow.
+
+Display responses are `{"status":"…","guests":{…}}`. Status is `waiting`
+(no guest output yet), `available` (at least one guest entry, not necessarily a
+frame), `busy` (another display inspection is active), `unavailable` (inspection
+failed), or `inactive` (job finished, not a run, or no hold). Each guest entry
+contains `serial` (up to 16 KiB of sanitized serial/QEMU log tail); when ready,
+`frame` is either `null` or `{width,height,rgb}`. `rgb` is base64-encoded,
+row-major RGB888, exactly `3*width*height` decoded bytes, at most 800×600 pixels.
+A missing/null frame is not proof of guest failure: check job state, serial
+output and probes. This is snapshot viewing, not VNC, SSH, keyboard input or a
+guest desktop installation. No monitor socket or arbitrary QMP command is exposed.
+Viewing ends on completion/cancellation; frames and serial output are not retained
+in the job result.
+
+With `checkpoint: true`, the run saves a fixed internal QCOW2 guest checkpoint
+after readiness, then restores it after probes/sample/hold. No separate save or
+restore API exists. Successful `result.checkpoint` contains
+`scope: "l2_guests_only"`, `save_seconds`, `restore_seconds`, and `guest_state`;
+`result.restored_sample` is a new host-side sample after restore. For each guest
+with HTTP, an in-memory witness on its first declared service serves
+`/polmon-checkpoint`: a random process-instance identifier and incrementing counter.
+The first request after save and first after restore must match. Evidence is
+`{"status":"verified","first_after_save":1,"first_after_restore":1,"same_instance":true}`
+in the normal case; reboot changes the identifier and a no-op restore advances
+the counter. Mismatch/malformed reply fails with `vm.checkpoint_failed`.
+Guests without HTTP report `{"status":"unavailable","reason":"no_http"}`,
+not verified state. Mixed L0/L1 peers are not checkpointed. This witness checks
+one guest process's rollback, not arbitrary applications or full-lab consistency;
+`integration_verified` remains false. Cancellation tears down rather than
+returning a completed restore result. Neither checkpoint nor display is durable
+VM storage: overlays and run resources are removed at teardown.
+
+Run results include `configuration` (resolved topology with UUIDs, mode, limits,
+legacy selection, hold interval and base digest), its `configuration_sha256`
+(sorted compact JSON), `polmon_version`, `duration_before_cleanup_seconds` and
+`observations` (up to 12 additional timestamped resource samples during a hold).
+`sample` is the initial reading. Samples from a single job are correlated.
+`archived: true` on the terminal job indicates a successful write to
+`vm/run-history.sqlite3`. This retains up to 20 run records, including failed
+and cancelled jobs, with a 2 MiB limit per record and no stderr tail. The
+recent-job list also includes transient planning and image jobs and is capped
+at 20. Archival failure does not invalidate a run; export its JSON before
+restarting the backend.
 
 ## Detailed logs (v0.5.0)
 
@@ -149,8 +248,11 @@ Identifiers are validated before any work: `topology_id` path and body values mu
 Experiments run on L0, L1, and hybrid deployments. On a hybrid deployment each action uses the path
 its endpoint classes support: L0→L0 ICMP in the synthetic engine, L0→L1 ICMP across the shared
 TAP, L1→L0 ICMP from the kernel answered by the TAP responder, and L1→L1 ICMP/TCP in the kernel.
-TCP to or from an L0 endpoint returns an observation with `detail: "unsupported"` rather than an
-emulated result; observations carry a `path` such as `l0->l1`. The experiment capture contains the synthetic and TAP boundary frames.
+TCP to or from an L0 endpoint returns an observation with `detail: "unsupported"`.
+An unsupported step terminates the sequence with status `unsupported` and still
+runs cleanup. It cannot satisfy a condition expecting `success: false`.
+Observations carry a `path` such as `l0->l1`. The experiment capture contains the
+synthetic and TAP boundary frames.
 
 When the backend stops (SIGINT or SIGTERM through uvicorn's graceful shutdown) it tears down every
 owned deployment before exiting and logs `shutdown_cleanup` (or `shutdown_cleanup_failed` with the

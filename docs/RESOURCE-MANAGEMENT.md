@@ -13,6 +13,28 @@ Default limits are 250 endpoints, 16 active namespaces, one concurrent experimen
 `--memory-reserve-mb`. `GET /v1/resources` returns active counts, the effective policy, and a current
 resource sample.
 
+CPU and disk reservations are additive across active deployments. The defaults are
+1,000 millicores per logical CPU and 8,192 MiB total deployment disk; override with
+`--max-cpu-millicores` and `--max-deployment-disk-mb`. Free disk is checked separately.
+
+`--memory-profile PATH` accepts a local JSON object (at most 16 KiB) with
+`metric: "incremental_memory_bytes"`, a nonnegative `fixed` intercept in bytes,
+`coefficients` mapping feature names to bytes per unit, and optional nonnegative
+`margin` in bytes. A fitted profile includes `ranges` mapping each coefficient
+name to an inclusive `[minimum, maximum]` pair of integer counts. Recognized
+features are `l0`, `l1`, `l2`, `guest_ram_mb`, `networks`, `interfaces`, `services`,
+`monitor` and `capture_bytes` (configured limit, not actual bytes retained).
+The ordinary deployment path budgets for monitoring and the configured capture cap.
+Separate VM jobs use their own admission checks.
+
+Topology descriptions return `memory_prediction` and `reserved_memory_mb`. With
+no profile (`uncalibrated`) or a missing active feature (`unsupported`), the
+static estimate applies. Both `estimated` and `extrapolated` predictions can
+increase the reserve but never reduce it. The latter lists `outside_ranges`;
+being within every individual range does not imply the combination was tested.
+Legacy profiles without ranges cannot identify extrapolation. Do not treat
+training margins as statistical guarantees; see the [held-out study](evidence/l0-factorial/README.md).
+
 During execution a daemon monitor samples resources at a bounded interval. If available memory
 falls below the reserve, it records a resource-limit event and cooperatively cancels the scenario.
 `POST /v1/experiments/{experiment_id}/cancel` uses the same cooperative cancellation signal. The

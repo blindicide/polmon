@@ -94,9 +94,17 @@ retries every 5 s and disables actions until it is back). An older backend conne
 | Packets (Ctrl+9) | Select a deployed, isolated two-node L1 pair, a node and its lab interface; enter a complete Ethernet frame as hex and send it once without a scenario. The result shows the operation ID, interface and byte count or a refusal code. |
 | Telemetry (Ctrl+6) | The experiment's event stream, live while it runs; filter by category and text; payload of the selected event; capture summary (frames, bytes, dropped, truncated). *Export CSV…* saves the rows shown; *Save capture…* downloads the PCAP. |
 | Logs (Ctrl+7) | Detailed structured backend records separate from telemetry. Filter by minimum level, source, deployment, node id/name/UUID and text; follow new records; inspect full JSON, copy a row, inspect on-disk file paths/sizes, and export the bounded selection. |
-| Reports (Ctrl+8) | Experiments on the backend (including those of earlier backend runs). Overall status, expected versus actual conditions, observations, errors, resource statistics, the Markdown report and the raw JSON; save as JSON or Markdown. |
+| Reports (Ctrl+8) | Experiments on the backend (including those of earlier backend runs). Overall status, expected versus actual conditions, observations, errors and resource statistics. Export JSON, Markdown, CSV or printable HTML. |
 | Benchmarks | Run a bounded benchmark job on the backend host with explicit limits (checked against the backend's own limits; one job at a time, never during an experiment), follow its progress, cancel it, and inspect retained results. |
-| Virtual machines | Check that the host can run KVM guests, see whether the bundled image is present, choose the lab mode (rootless, or through passwordless sudo when the host confirms it), start or cancel a two-guest lab, and read per-guest probe results, CPU time, memory, disk and traffic. The page never runs as root and needs the backend's `capabilities.vm`; it works with the local backend on Linux. |
+| Virtual machines | Plan a saved or proposed L2 topology, configure per-guest resources, start and cancel jobs on a ready Linux KVM host. Inspect probes, CPU time, memory, disk and traffic. Set a nonzero view time for read-only screen and serial snapshots. Select a finished job to export JSON or load its inputs. See [experimental limits](../addons/l1-vm/README.md). |
+| Resources | Select a deployment and node UUID, inspect timestamped history and export data or an SVG. Missing measurements are not zeroes. |
+| Fidelity optimizer | Load a topology, specify capabilities and budgets, choose heuristic, exact or manual placement. Save the proposed YAML or select **Review deployment**. This passes a draft without starting it. For mixed L2 on a capable remote Linux backend, select **Review in VM manager**, then **Plan**. |
+| Experiment comparison | Select reference and candidate runs. Review per-action paths, elapsed-time differences, and comparable frame counts. Export the result as JSON or the protocol chart as SVG. Recover validated YAML for the reference run. |
+| Traffic inspector | Filter a completed capture by endpoint, protocol and elapsed microseconds. Inspect packet metadata and directional flow totals, check truncation and export the chart as SVG. |
+
+[Bilingual screenshots and steps](evidence/desktop-research/README.md) show the
+comparison, traffic inspection and mixed-plan workflow. The VM planner uses the
+selected draft even if a different topology with the same ID exists in the library.
 
 Long operations run in the background: the status bar shows what is running with percent, step,
 elapsed time, ETA and a Cancel button, and the window stays responsive. When an experiment or a
