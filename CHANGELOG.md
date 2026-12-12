@@ -4,7 +4,28 @@ All notable changes are documented here. Versions follow Semantic Versioning.
 
 ## [Unreleased]
 
-Changes planned after the `0.7.2` development line.
+Changes planned after the `1.0.0rc1` qualification candidate.
+
+## [1.0.0rc1] - 2026-12-12
+
+First POLMON 1.0.0 qualification candidate, prepared against the v1.0.0 requirements
+in [SPECIFICATION §18](docs/SPECIFICATION.md#18-development-milestones). This candidate
+adds research workflows for fidelity selection, resource prediction and analysis; a
+reference suite of 12 scenarios; and supporting experiment, comparison and reporting
+tools. The qualification work also records repeated and factorial L0 measurements,
+endurance runs, packaged restart/recovery checks, and Linux package and wheel installation
+checks. The detailed results and boundaries are in the
+[working-copy qualification protocol](docs/diploma/qualification.md).
+
+- Core package, source, and lock metadata identify `1.0.0rc1`; the separately versioned
+  optional L1 VM addon remains `0.1.1` and pins this exact core candidate.
+- Qualification is not final acceptance: the protocol records §19 as **not accepted**.
+  Real KVM/VM integration and privileged L1/TAP checks were not run; L1/L2 field
+  verification, full mixed-lab GUI restoration, mixed-lab calibration, independent
+  reproduction of the complete experiment matrix, clean Windows x64 verification and
+  physical-display demonstrations remain open. Research accuracy against independently
+  verified Linux/guest baselines is not established, and the endurance checks do not
+  establish multi-hour stability.
 
 ## [0.7.2] - 2026-11-18
 
