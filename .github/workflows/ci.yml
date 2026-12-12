@@ -119,6 +119,9 @@ jobs:
       - name: Small rootless benchmark (10/25 L0 endpoints)
         if: runner.os == 'Linux'
         run: pytest -m "performance and not privileged" -p no:cacheprovider --junitxml=results-perf.xml
+      - name: Reproduce research analyses and the local L0 demonstration
+        if: runner.os == 'Linux'
+        run: python scripts/check-research.py
       - name: Publish test summary
         if: always()
         run: |
@@ -164,7 +167,9 @@ jobs:
       - name: Live end-to-end demonstration through the client (rootless workload)
         env:
           QT_QPA_PLATFORM: offscreen
-        run: python scripts/ui_e2e.py --output-dir ui-screenshots/e2e
+        run: |
+          python scripts/ui_e2e.py --output-dir ui-screenshots/e2e
+          python scripts/ui-research.py ui-screenshots/research
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: ui-screenshots

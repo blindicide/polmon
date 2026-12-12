@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import tarfile
@@ -18,14 +19,14 @@ from pathlib import Path
 from release_metadata import native_version
 
 DEB_DEPENDS = (
-    "libc6 (>= 2.35), libstdc++6, libgcc-s1, libglib2.0-0, libx11-6, "
+    "libc6 (>= {glibc}), libstdc++6, libgcc-s1, libglib2.0-0, libx11-6, "
     "libx11-xcb1, libxcb1, libxkbcommon0, libxkbcommon-x11-0, "
     "libxcb-cursor0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, "
     "libxcb-randr0, libxcb-render-util0, libxcb-shape0, libxcb-xfixes0, "
     "libxcb-xinerama0, libegl1, libgl1, libfontconfig1, libfreetype6, libdbus-1-3"
 )
 RPM_REQUIRES = (
-    "glibc, libstdc++, libgcc, glib2, libX11, libxcb, libxkbcommon, "
+    "glibc >= {glibc}, libstdc++, libgcc, glib2, libX11, libxcb, libxkbcommon, "
     "libxkbcommon-x11, xcb-util-cursor, xcb-util-wm, xcb-util-image, "
     "xcb-util-keysyms, xcb-util-renderutil, mesa-libEGL, mesa-libGL, "
     "fontconfig, freetype, dbus-libs"
@@ -109,13 +110,28 @@ def stage(bundle: Path, root: Path, epoch: int, icon: Path, launcher: Path) -> N
     touch_tree(root, epoch)
 
 
-def make_deb(root: Path, output: Path, version: str, arch: str, epoch: int) -> Path:
+def required_glibc(bundle: Path) -> str:
+    """Include transitive ABI requirements of the bundled shared libraries."""
+    minor = 35
+    for path in bundle.rglob("*"):
+        if path.is_symlink() or not path.is_file():
+            continue
+        with path.open("rb") as stream:
+            if stream.read(4) != b"\x7fELF":
+                continue
+        symbols = subprocess.check_output(["readelf", "--version-info", path])
+        for value in re.findall(rb"\bGLIBC_2\.(\d+)", symbols):
+            minor = max(minor, int(value))
+    return f"2.{minor}"
+
+
+def make_deb(root: Path, output: Path, version: str, arch: str, epoch: int, depends: str) -> Path:
     control = root / "DEBIAN/control"
     control.parent.mkdir()
     control.write_text(
         f"Package: polmon-client\nVersion: {native_version(version)}\nArchitecture: {arch}\n"
         "Maintainer: polmon contributors\n"
-        f"Depends: {DEB_DEPENDS}\n"
+        f"Depends: {depends}\n"
         "Section: science\nPriority: optional\n"
         "Description: POLMON isolated network laboratory desktop client and Linux backend\n"
         " Self-contained Qt client with embedded backend, namespace runtime and SQLite.\n",
@@ -138,7 +154,9 @@ def make_deb(root: Path, output: Path, version: str, arch: str, epoch: int) -> P
     return package
 
 
-def make_rpm(root: Path, output: Path, version: str, arch: str, epoch: int, work: Path) -> Path:
+def make_rpm(
+    root: Path, output: Path, version: str, arch: str, epoch: int, work: Path, requires: str
+) -> Path:
     top = work / "rpm"
     for name in ("BUILD", "BUILDROOT", "RPMS", "SOURCES", "SPECS", "SRPMS"):
         (top / name).mkdir(parents=True)
@@ -172,7 +190,7 @@ URL: https://github.com/blindicide/polmon
 Source0: payload.tar.gz
 BuildArch: {arch}
 AutoReqProv: no
-Requires: {RPM_REQUIRES}
+Requires: {requires}
 
 %description
 Self-contained Qt client with embedded backend, namespace runtime and SQLite.
@@ -249,8 +267,11 @@ def main() -> None:
             args.icon.resolve(),
             args.backend_launcher.resolve(),
         )
-        deb = make_deb(root, args.output, args.version, deb_arch, args.epoch)
-        rpm = make_rpm(root, args.output, args.version, rpm_arch, args.epoch, work)
+        glibc = required_glibc(root)
+        depends = DEB_DEPENDS.format(glibc=glibc)
+        requires = RPM_REQUIRES.format(glibc=glibc)
+        deb = make_deb(root, args.output, args.version, deb_arch, args.epoch, depends)
+        rpm = make_rpm(root, args.output, args.version, rpm_arch, args.epoch, work, requires)
     packages = [deb, rpm]
     sums = args.output / "SHA256SUMS-packages.txt"
     sums.write_text(
@@ -270,7 +291,7 @@ def main() -> None:
             "/usr/share/icons/hicolor/256x256/apps/polmon.png",
             "/usr/share/doc/polmon/copyright",
         ],
-        "dependencies": {"deb": DEB_DEPENDS, "rpm": RPM_REQUIRES},
+        "dependencies": {"deb": depends, "rpm": requires},
         "license": (
             "No license granted for POLMON; bundled PySide6/Qt and Alpine "
             "component terms apply separately."
@@ -278,7 +299,7 @@ def main() -> None:
         "user_data": (
             "No maintainer scripts; removal leaves home directories, results and settings intact."
         ),
-        "platform_limits": "Linux glibc 2.35+; GUI requires X11/Qt xcb libraries. "
+        "platform_limits": f"Linux glibc {glibc}+; GUI requires X11/Qt xcb libraries. "
         "L1 and hybrid require Linux namespace tools and explicitly configured privileges; "
         "L2 still requires separate VM prerequisites.",
         "packages": [

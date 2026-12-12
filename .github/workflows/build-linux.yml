@@ -88,6 +88,7 @@ jobs:
             --self-test | tee linux-client-selftest.txt
           xvfb-run -a "$client" --smoke-start 3 | tee linux-smoke.txt
           grep -q 'smoke-start: PASS platform=xcb' linux-smoke.txt
+          python scripts/check-packaged-restart.py "$backend" linux-restart.json
       - name: Install, exercise, upgrade and remove in clean Debian and RPM environments
         run: |
           docker run --rm -v "$PWD/dist:/packages:ro" debian:12.12-slim bash -euc '
@@ -154,6 +155,7 @@ jobs:
             linux-local-backend.txt
             linux-client-selftest.txt
             linux-smoke.txt
+            linux-restart.json
             linux-pyinstaller-build.txt
             linux-native-package-build.txt
           if-no-files-found: error

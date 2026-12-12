@@ -142,6 +142,8 @@ jobs:
           $local = & $exe --local-backend-self-test | Out-String
           $local | Tee-Object -FilePath windows-portable-local-backend.txt
           if ($LASTEXITCODE -ne 0 -or -not $local.Contains("local-backend self-test: PASS")) { throw "portable local workflow failed" }
+          python scripts/check-packaged-restart.py $exe windows-portable-restart.json
+          if ($LASTEXITCODE -ne 0) { throw "portable restart workflow failed" }
           $gui = & $exe --local-backend-gui-probe windows-portable-gui-probe.json | Out-String
           $gui
           if ($LASTEXITCODE -ne 0 -or -not $gui.Contains("local-backend GUI probe: PASS")) { throw "portable GUI lifecycle probe failed" }
@@ -181,6 +183,7 @@ jobs:
             windows-*-local-backend.txt
             windows-*-gui-probe.json
             windows-local-backend-refusal.png
+            windows-portable-restart.json
           if-no-files-found: error
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

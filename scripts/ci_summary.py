@@ -28,7 +28,8 @@ def main() -> int:
     parser.add_argument("title")
     parser.add_argument("--coverage", type=Path)
     parser.add_argument("junit", nargs="*", type=Path)
-    args = parser.parse_args()
+    # CI supplies the option between the title and the variable-length JUnit list.
+    args = parser.parse_intermixed_args()
     lines = [f"## {args.title}", "", "| Suite | Tests | Failures | Errors | Skipped |",
              "|---|---:|---:|---:|---:|"]
     failed = False
@@ -38,7 +39,7 @@ def main() -> int:
             failed = True
             continue
         counts = junit_counts(path)
-        failed |= bool(counts["failures"] or counts["errors"])
+        failed |= bool(counts["failures"] or counts["errors"] or not counts["tests"])
         lines.append(
             f"| `{path.name}` | {counts['tests']} | {counts['failures']} | {counts['errors']} "
             f"| {counts['skipped']} |"
@@ -49,6 +50,7 @@ def main() -> int:
             lines += ["", f"Line coverage: **{rate * 100:.1f} %** (`{args.coverage.name}`)"]
         else:
             lines += ["", f"Coverage: `{args.coverage.name}` not produced"]
+            failed = True
     print("\n".join(lines) + "\n")
     return 1 if failed else 0
 
