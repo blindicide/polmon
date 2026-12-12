@@ -1,0 +1,50 @@
+{"block": 1, "arm": "l2", "status": "not_run", "reason": "userns_kvm_unavailable", "readiness": {"version": "1.0.0rc1", "backend": "l1-vm-addon", "ready": false, "runtime_implemented": true, "modes": {"userns": false, "netns": true}, "missing": ["vm.qemu_missing", "vm.kvm_unavailable"], "fidelity": "full Linux VM; namespace L1 remains unchanged", "integration_verified": false}}
+{"block": 1, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 7.591606117784977e-05, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 1, "arm": "manual", "status": "not_run", "reason": "disabled"}
+{"block": 1, "arm": "l1", "status": "not_run", "reason": "disabled"}
+{"block": 1, "arm": "optimized", "status": "not_run", "reason": "disabled"}
+{"block": 2, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 7.64050055295229e-05, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 2, "arm": "manual", "status": "not_run", "reason": "disabled"}
+{"block": 2, "arm": "l2", "status": "not_run", "reason": "userns_kvm_unavailable", "readiness": {"version": "1.0.0rc1", "backend": "l1-vm-addon", "ready": false, "runtime_implemented": true, "modes": {"userns": false, "netns": true}, "missing": ["vm.qemu_missing", "vm.kvm_unavailable"], "fidelity": "full Linux VM; namespace L1 remains unchanged", "integration_verified": false}}
+{"block": 2, "arm": "optimized", "status": "not_run", "reason": "disabled"}
+{"block": 2, "arm": "l1", "status": "not_run", "reason": "disabled"}
+{"block": 3, "arm": "l1", "status": "not_run", "reason": "disabled"}
+{"block": 3, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.00010464899241924286, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 3, "arm": "l2", "status": "not_run", "reason": "userns_kvm_unavailable", "readiness": {"version": "1.0.0rc1", "backend": "l1-vm-addon", "ready": false, "runtime_implemented": true, "modes": {"userns": false, "netns": true}, "missing": ["vm.qemu_missing", "vm.kvm_unavailable"], "fidelity": "full Linux VM; namespace L1 remains unchanged", "integration_verified": false}}
+{"block": 3, "arm": "manual", "status": "not_run", "reason": "disabled"}
+{"block": 3, "arm": "optimized", "status": "not_run", "reason": "disabled"}
+{"block": 4, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 8.300691843032837e-05, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 4, "arm": "l1", "status": "not_run", "reason": "disabled"}
+{"block": 4, "arm": "optimized", "status": "not_run", "reason": "disabled"}
+{"block": 4, "arm": "l2", "status": "not_run", "reason": "userns_kvm_unavailable", "readiness": {"version": "1.0.0rc1", "backend": "l1-vm-addon", "ready": false, "runtime_implemented": true, "modes": {"userns": false, "netns": true}, "missing": ["vm.qemu_missing", "vm.kvm_unavailable"], "fidelity": "full Linux VM; namespace L1 remains unchanged", "integration_verified": false}}
+{"block": 4, "arm": "manual", "status": "not_run", "reason": "disabled"}
+{"block": 5, "arm": "l2", "status": "not_run", "reason": "userns_kvm_unavailable", "readiness": {"version": "1.0.0rc1", "backend": "l1-vm-addon", "ready": false, "runtime_implemented": true, "modes": {"userns": false, "netns": true}, "missing": ["vm.qemu_missing", "vm.kvm_unavailable"], "fidelity": "full Linux VM; namespace L1 remains unchanged", "integration_verified": false}}
+{"block": 5, "arm": "manual", "status": "not_run", "reason": "disabled"}
+{"block": 5, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 8.869613520801067e-05, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 5, "arm": "optimized", "status": "not_run", "reason": "disabled"}
+{"block": 5, "arm": "l1", "status": "not_run", "reason": "disabled"}
+{"block": 6, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.00010084407404065132, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 6, "arm": "l2", "status": "not_run", "reason": "userns_kvm_unavailable", "readiness": {"version": "1.0.0rc1", "backend": "l1-vm-addon", "ready": false, "runtime_implemented": true, "modes": {"userns": false, "netns": true}, "missing": ["vm.qemu_missing", "vm.kvm_unavailable"], "fidelity": "full Linux VM; namespace L1 remains unchanged", "integration_verified": false}}
+{"block": 6, "arm": "manual", "status": "not_run", "reason": "disabled"}
+{"block": 6, "arm": "l1", "status": "not_run", "reason": "disabled"}
+{"block": 6, "arm": "optimized", "status": "not_run", "reason": "disabled"}
+{"block": 7, "arm": "l2", "status": "not_run", "reason": "userns_kvm_unavailable", "readiness": {"version": "1.0.0rc1", "backend": "l1-vm-addon", "ready": false, "runtime_implemented": true, "modes": {"userns": false, "netns": true}, "missing": ["vm.qemu_missing", "vm.kvm_unavailable"], "fidelity": "full Linux VM; namespace L1 remains unchanged", "integration_verified": false}}
+{"block": 7, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 7.629580795764923e-05, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 7, "arm": "manual", "status": "not_run", "reason": "disabled"}
+{"block": 7, "arm": "l1", "status": "not_run", "reason": "disabled"}
+{"block": 7, "arm": "optimized", "status": "not_run", "reason": "disabled"}
+{"block": 8, "arm": "manual", "status": "not_run", "reason": "disabled"}
+{"block": 8, "arm": "l1", "status": "not_run", "reason": "disabled"}
+{"block": 8, "arm": "l2", "status": "not_run", "reason": "userns_kvm_unavailable", "readiness": {"version": "1.0.0rc1", "backend": "l1-vm-addon", "ready": false, "runtime_implemented": true, "modes": {"userns": false, "netns": true}, "missing": ["vm.qemu_missing", "vm.kvm_unavailable"], "fidelity": "full Linux VM; namespace L1 remains unchanged", "integration_verified": false}}
+{"block": 8, "arm": "optimized", "status": "not_run", "reason": "disabled"}
+{"block": 8, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 8.79429280757904e-05, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 9, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 7.183896377682686e-05, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 9, "arm": "manual", "status": "not_run", "reason": "disabled"}
+{"block": 9, "arm": "l2", "status": "not_run", "reason": "userns_kvm_unavailable", "readiness": {"version": "1.0.0rc1", "backend": "l1-vm-addon", "ready": false, "runtime_implemented": true, "modes": {"userns": false, "netns": true}, "missing": ["vm.qemu_missing", "vm.kvm_unavailable"], "fidelity": "full Linux VM; namespace L1 remains unchanged", "integration_verified": false}}
+{"block": 9, "arm": "l1", "status": "not_run", "reason": "disabled"}
+{"block": 9, "arm": "optimized", "status": "not_run", "reason": "disabled"}
+{"block": 10, "arm": "optimized", "status": "not_run", "reason": "disabled"}
+{"block": 10, "arm": "manual", "status": "not_run", "reason": "disabled"}
+{"block": 10, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 7.871887646615505e-05, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 10, "arm": "l1", "status": "not_run", "reason": "disabled"}
+{"block": 10, "arm": "l2", "status": "not_run", "reason": "userns_kvm_unavailable", "readiness": {"version": "1.0.0rc1", "backend": "l1-vm-addon", "ready": false, "runtime_implemented": true, "modes": {"userns": false, "netns": true}, "missing": ["vm.qemu_missing", "vm.kvm_unavailable"], "fidelity": "full Linux VM; namespace L1 remains unchanged", "integration_verified": false}}

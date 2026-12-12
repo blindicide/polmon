@@ -1,0 +1,852 @@
+{
+  "started_at": "2026-12-12T20:53:29.435695+00:00",
+  "polmon_version": "1.0.0rc1",
+  "source": {
+    "commit": "8306e5ec1b56541f2c09babe2a8275fb5c0db4f1",
+    "dirty": true,
+    "python_tree_sha256": "a7fc85b2ce7c04a4163cb2948c479ce3291a910063c61119d92e357019413191"
+  },
+  "hardware": {
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "kernel": "6.8.0-151-generic",
+    "architecture": "x86_64",
+    "cpu_model": "AMD EPYC 9354 32-Core Processor",
+    "python": "3.12.3",
+    "logical_cpu_count": 4,
+    "total_memory_bytes": 8328306688,
+    "total_swap_bytes": 6311628800,
+    "available_memory_bytes_at_start": 4893876224,
+    "swap_used_bytes_at_start": 1412640768
+  },
+  "seed": 51002,
+  "script_sha256": "80d6d8de6720dd9acfadff7ee43fb748c098a31c95349a311500c352c97cef9b",
+  "repeats": 10,
+  "enabled": [
+    "l0",
+    "l2"
+  ],
+  "optimizer": {
+    "request": {
+      "nodes": [
+        {
+          "id": "node-000",
+          "required": [
+            "icmp",
+            "native_stack"
+          ],
+          "fixed": null,
+          "costs": {}
+        },
+        {
+          "id": "node-001",
+          "required": [
+            "icmp"
+          ],
+          "fixed": null,
+          "costs": {}
+        },
+        {
+          "id": "node-002",
+          "required": [
+            "icmp"
+          ],
+          "fixed": null,
+          "costs": {}
+        },
+        {
+          "id": "node-003",
+          "required": [
+            "icmp"
+          ],
+          "fixed": null,
+          "costs": {}
+        }
+      ],
+      "budget": {
+        "memory_mb": 1024,
+        "cpu_millicores": 2000,
+        "disk_mb": 1024
+      },
+      "available": [
+        "l0",
+        "l1"
+      ],
+      "capacities": {},
+      "method": "heuristic",
+      "topology": {
+        "id": "paired-echo",
+        "address_space": "lab-profile",
+        "networks": [
+          {
+            "id": "benchmark",
+            "ipv4_subnet": "192.168.239.0/24",
+            "kind": null,
+            "layout": null,
+            "group": null,
+            "diagram_role": null,
+            "diagram_latency_ms": null,
+            "diagram_loss_percent": null
+          }
+        ],
+        "nodes": [
+          {
+            "id": "node-000",
+            "group": null,
+            "name": "node-000",
+            "uuid": "1ea409c2-1616-461b-a87a-f53a4d89a36b",
+            "layout": null,
+            "class": "l0",
+            "interfaces": [
+              {
+                "id": "eth0",
+                "network": "benchmark",
+                "mac": "02:00:00:01:00:00",
+                "ipv4": "192.168.239.1"
+              }
+            ],
+            "resources": null,
+            "services": []
+          },
+          {
+            "id": "node-001",
+            "group": null,
+            "name": "node-001",
+            "uuid": "693cb30f-095e-4a7d-80f5-ee344309d152",
+            "layout": null,
+            "class": "l0",
+            "interfaces": [
+              {
+                "id": "eth0",
+                "network": "benchmark",
+                "mac": "02:00:00:01:00:01",
+                "ipv4": "192.168.239.2"
+              }
+            ],
+            "resources": null,
+            "services": []
+          },
+          {
+            "id": "node-002",
+            "group": null,
+            "name": "node-002",
+            "uuid": "477e7c9d-9206-4490-a08b-cd4a84bb4b27",
+            "layout": null,
+            "class": "l0",
+            "interfaces": [
+              {
+                "id": "eth0",
+                "network": "benchmark",
+                "mac": "02:00:00:01:00:02",
+                "ipv4": "192.168.239.3"
+              }
+            ],
+            "resources": null,
+            "services": []
+          },
+          {
+            "id": "node-003",
+            "group": null,
+            "name": "node-003",
+            "uuid": "1af5558d-b253-40b9-8996-f1f726deb9de",
+            "layout": null,
+            "class": "l0",
+            "interfaces": [
+              {
+                "id": "eth0",
+                "network": "benchmark",
+                "mac": "02:00:00:01:00:03",
+                "ipv4": "192.168.239.4"
+              }
+            ],
+            "resources": null,
+            "services": []
+          }
+        ]
+      }
+    },
+    "proposal": {
+      "method": "heuristic",
+      "rejected": {
+        "node-000": {
+          "l0": [
+            "native_stack"
+          ],
+          "l2": [
+            "unavailable"
+          ]
+        },
+        "node-001": {
+          "l2": [
+            "unavailable"
+          ]
+        },
+        "node-002": {
+          "l2": [
+            "unavailable"
+          ]
+        },
+        "node-003": {
+          "l2": [
+            "unavailable"
+          ]
+        }
+      },
+      "requirements": {
+        "node-000": [
+          "icmp",
+          "native_stack"
+        ],
+        "node-001": [
+          "icmp"
+        ],
+        "node-002": [
+          "icmp"
+        ],
+        "node-003": [
+          "icmp"
+        ]
+      },
+      "planning_only": true,
+      "combinations": 8,
+      "topology_yaml": "id: paired-echo\naddress_space: lab-profile\nnetworks:\n- id: benchmark\n  ipv4_subnet: 192.168.239.0/24\nnodes:\n- id: node-000\n  name: node-000\n  uuid: 1ea409c2-1616-461b-a87a-f53a4d89a36b\n  class: l1\n  interfaces:\n  - id: eth0\n    network: benchmark\n    mac: 02:00:00:01:00:00\n    ipv4: 192.168.239.1\n  services: []\n- id: node-001\n  name: node-001\n  uuid: 693cb30f-095e-4a7d-80f5-ee344309d152\n  class: l0\n  interfaces:\n  - id: eth0\n    network: benchmark\n    mac: 02:00:00:01:00:01\n    ipv4: 192.168.239.2\n  services: []\n- id: node-002\n  name: node-002\n  uuid: 477e7c9d-9206-4490-a08b-cd4a84bb4b27\n  class: l0\n  interfaces:\n  - id: eth0\n    network: benchmark\n    mac: 02:00:00:01:00:02\n    ipv4: 192.168.239.3\n  services: []\n- id: node-003\n  name: node-003\n  uuid: 1af5558d-b253-40b9-8996-f1f726deb9de\n  class: l0\n  interfaces:\n  - id: eth0\n    network: benchmark\n    mac: 02:00:00:01:00:03\n    ipv4: 192.168.239.4\n  services: []\n",
+      "execution_path": "deployment",
+      "status": "feasible",
+      "optimal": false,
+      "objective": 0.0744921875,
+      "estimated": {
+        "memory_mb": 35,
+        "cpu_millicores": 65,
+        "disk_mb": 8
+      },
+      "rationale": {
+        "node-000": "only_candidate",
+        "node-001": "lowest_remaining_cost",
+        "node-002": "lowest_remaining_cost",
+        "node-003": "lowest_remaining_cost"
+      },
+      "allocation": {
+        "node-000": {
+          "class": "l1",
+          "objective_share": 0.0640625,
+          "estimated": {
+            "memory_mb": 32,
+            "cpu_millicores": 50,
+            "disk_mb": 8
+          }
+        },
+        "node-001": {
+          "class": "l0",
+          "objective_share": 0.0034765625,
+          "estimated": {
+            "memory_mb": 1,
+            "cpu_millicores": 5,
+            "disk_mb": 0
+          }
+        },
+        "node-002": {
+          "class": "l0",
+          "objective_share": 0.0034765625,
+          "estimated": {
+            "memory_mb": 1,
+            "cpu_millicores": 5,
+            "disk_mb": 0
+          }
+        },
+        "node-003": {
+          "class": "l0",
+          "objective_share": 0.0034765625,
+          "estimated": {
+            "memory_mb": 1,
+            "cpu_millicores": 5,
+            "disk_mb": 0
+          }
+        }
+      }
+    }
+  },
+  "workload": "Cold lifecycle; node-000 -> node-001..003; binary ICMP reachability. Guest report can retry during boot; no RTT or loss comparison.",
+  "rows": [
+    {
+      "block": 1,
+      "arm": "l2",
+      "status": "not_run",
+      "reason": "userns_kvm_unavailable",
+      "readiness": {
+        "version": "1.0.0rc1",
+        "backend": "l1-vm-addon",
+        "ready": false,
+        "runtime_implemented": true,
+        "modes": {
+          "userns": false,
+          "netns": true
+        },
+        "missing": [
+          "vm.qemu_missing",
+          "vm.kvm_unavailable"
+        ],
+        "fidelity": "full Linux VM; namespace L1 remains unchanged",
+        "integration_verified": false
+      }
+    },
+    {
+      "block": 1,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 7.591606117784977e-05,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 1,
+      "arm": "manual",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 1,
+      "arm": "l1",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 1,
+      "arm": "optimized",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 2,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 7.64050055295229e-05,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 2,
+      "arm": "manual",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 2,
+      "arm": "l2",
+      "status": "not_run",
+      "reason": "userns_kvm_unavailable",
+      "readiness": {
+        "version": "1.0.0rc1",
+        "backend": "l1-vm-addon",
+        "ready": false,
+        "runtime_implemented": true,
+        "modes": {
+          "userns": false,
+          "netns": true
+        },
+        "missing": [
+          "vm.qemu_missing",
+          "vm.kvm_unavailable"
+        ],
+        "fidelity": "full Linux VM; namespace L1 remains unchanged",
+        "integration_verified": false
+      }
+    },
+    {
+      "block": 2,
+      "arm": "optimized",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 2,
+      "arm": "l1",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 3,
+      "arm": "l1",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 3,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.00010464899241924286,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 3,
+      "arm": "l2",
+      "status": "not_run",
+      "reason": "userns_kvm_unavailable",
+      "readiness": {
+        "version": "1.0.0rc1",
+        "backend": "l1-vm-addon",
+        "ready": false,
+        "runtime_implemented": true,
+        "modes": {
+          "userns": false,
+          "netns": true
+        },
+        "missing": [
+          "vm.qemu_missing",
+          "vm.kvm_unavailable"
+        ],
+        "fidelity": "full Linux VM; namespace L1 remains unchanged",
+        "integration_verified": false
+      }
+    },
+    {
+      "block": 3,
+      "arm": "manual",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 3,
+      "arm": "optimized",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 4,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 8.300691843032837e-05,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 4,
+      "arm": "l1",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 4,
+      "arm": "optimized",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 4,
+      "arm": "l2",
+      "status": "not_run",
+      "reason": "userns_kvm_unavailable",
+      "readiness": {
+        "version": "1.0.0rc1",
+        "backend": "l1-vm-addon",
+        "ready": false,
+        "runtime_implemented": true,
+        "modes": {
+          "userns": false,
+          "netns": true
+        },
+        "missing": [
+          "vm.qemu_missing",
+          "vm.kvm_unavailable"
+        ],
+        "fidelity": "full Linux VM; namespace L1 remains unchanged",
+        "integration_verified": false
+      }
+    },
+    {
+      "block": 4,
+      "arm": "manual",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 5,
+      "arm": "l2",
+      "status": "not_run",
+      "reason": "userns_kvm_unavailable",
+      "readiness": {
+        "version": "1.0.0rc1",
+        "backend": "l1-vm-addon",
+        "ready": false,
+        "runtime_implemented": true,
+        "modes": {
+          "userns": false,
+          "netns": true
+        },
+        "missing": [
+          "vm.qemu_missing",
+          "vm.kvm_unavailable"
+        ],
+        "fidelity": "full Linux VM; namespace L1 remains unchanged",
+        "integration_verified": false
+      }
+    },
+    {
+      "block": 5,
+      "arm": "manual",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 5,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 8.869613520801067e-05,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 5,
+      "arm": "optimized",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 5,
+      "arm": "l1",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 6,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.00010084407404065132,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 6,
+      "arm": "l2",
+      "status": "not_run",
+      "reason": "userns_kvm_unavailable",
+      "readiness": {
+        "version": "1.0.0rc1",
+        "backend": "l1-vm-addon",
+        "ready": false,
+        "runtime_implemented": true,
+        "modes": {
+          "userns": false,
+          "netns": true
+        },
+        "missing": [
+          "vm.qemu_missing",
+          "vm.kvm_unavailable"
+        ],
+        "fidelity": "full Linux VM; namespace L1 remains unchanged",
+        "integration_verified": false
+      }
+    },
+    {
+      "block": 6,
+      "arm": "manual",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 6,
+      "arm": "l1",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 6,
+      "arm": "optimized",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 7,
+      "arm": "l2",
+      "status": "not_run",
+      "reason": "userns_kvm_unavailable",
+      "readiness": {
+        "version": "1.0.0rc1",
+        "backend": "l1-vm-addon",
+        "ready": false,
+        "runtime_implemented": true,
+        "modes": {
+          "userns": false,
+          "netns": true
+        },
+        "missing": [
+          "vm.qemu_missing",
+          "vm.kvm_unavailable"
+        ],
+        "fidelity": "full Linux VM; namespace L1 remains unchanged",
+        "integration_verified": false
+      }
+    },
+    {
+      "block": 7,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 7.629580795764923e-05,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 7,
+      "arm": "manual",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 7,
+      "arm": "l1",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 7,
+      "arm": "optimized",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 8,
+      "arm": "manual",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 8,
+      "arm": "l1",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 8,
+      "arm": "l2",
+      "status": "not_run",
+      "reason": "userns_kvm_unavailable",
+      "readiness": {
+        "version": "1.0.0rc1",
+        "backend": "l1-vm-addon",
+        "ready": false,
+        "runtime_implemented": true,
+        "modes": {
+          "userns": false,
+          "netns": true
+        },
+        "missing": [
+          "vm.qemu_missing",
+          "vm.kvm_unavailable"
+        ],
+        "fidelity": "full Linux VM; namespace L1 remains unchanged",
+        "integration_verified": false
+      }
+    },
+    {
+      "block": 8,
+      "arm": "optimized",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 8,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 8.79429280757904e-05,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 9,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 7.183896377682686e-05,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 9,
+      "arm": "manual",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 9,
+      "arm": "l2",
+      "status": "not_run",
+      "reason": "userns_kvm_unavailable",
+      "readiness": {
+        "version": "1.0.0rc1",
+        "backend": "l1-vm-addon",
+        "ready": false,
+        "runtime_implemented": true,
+        "modes": {
+          "userns": false,
+          "netns": true
+        },
+        "missing": [
+          "vm.qemu_missing",
+          "vm.kvm_unavailable"
+        ],
+        "fidelity": "full Linux VM; namespace L1 remains unchanged",
+        "integration_verified": false
+      }
+    },
+    {
+      "block": 9,
+      "arm": "l1",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 9,
+      "arm": "optimized",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 10,
+      "arm": "optimized",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 10,
+      "arm": "manual",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 10,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 7.871887646615505e-05,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 10,
+      "arm": "l1",
+      "status": "not_run",
+      "reason": "disabled"
+    },
+    {
+      "block": 10,
+      "arm": "l2",
+      "status": "not_run",
+      "reason": "userns_kvm_unavailable",
+      "readiness": {
+        "version": "1.0.0rc1",
+        "backend": "l1-vm-addon",
+        "ready": false,
+        "runtime_implemented": true,
+        "modes": {
+          "userns": false,
+          "netns": true
+        },
+        "missing": [
+          "vm.qemu_missing",
+          "vm.kvm_unavailable"
+        ],
+        "fidelity": "full Linux VM; namespace L1 remains unchanged",
+        "integration_verified": false
+      }
+    }
+  ],
+  "summary": {
+    "l0": {
+      "measured": 10,
+      "all_reachable": 10,
+      "ready_seconds": {
+        "n": 10,
+        "mean": 8.443137630820274e-05,
+        "median": 8.086289744824171e-05,
+        "stdev": 1.1080508875419376e-05,
+        "minimum": 7.183896377682686e-05,
+        "maximum": 0.00010464899241924286,
+        "p95": 0.00010293677914887666,
+        "p99": 0.00010430654976516963,
+        "bootstrap_mean_ci95": [
+          7.843667233828455e-05,
+          9.15077846730128e-05
+        ],
+        "bootstrap_seed": 51002
+      },
+      "controller_rss_delta_bytes": {
+        "n": 10,
+        "mean": 0.0,
+        "median": 0.0,
+        "stdev": 0.0,
+        "minimum": 0,
+        "maximum": 0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "bootstrap_mean_ci95": [
+          0.0,
+          0.0
+        ],
+        "bootstrap_seed": 51002
+      }
+    },
+    "l1": {
+      "measured": 0,
+      "all_reachable": 0
+    },
+    "l2": {
+      "measured": 0,
+      "all_reachable": 0
+    },
+    "manual": {
+      "measured": 0,
+      "all_reachable": 0
+    },
+    "optimized": {
+      "measured": 0,
+      "all_reachable": 0
+    }
+  }
+}

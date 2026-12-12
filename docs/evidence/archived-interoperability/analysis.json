@@ -1,0 +1,957 @@
+{
+  "scope": "within-archive categorical ICMP cross-path agreement only",
+  "method": {
+    "function": "polmon.research.analysis.discrepancy",
+    "metric": "exact boolean equality of success",
+    "numeric_normalization": "not applicable",
+    "scale": 1.0,
+    "tolerance": 0.0,
+    "equivalent_workloads_established": false,
+    "independently_validated_reference_available": false,
+    "pooled_version_statistics": false
+  },
+  "runs": [
+    {
+      "source": "docs/demo/mvp-20260926T124708Z.json",
+      "source_sha256": "c1d7acf78f748bed7c0ba13126f19f3c2aed2e7a59755af46dd5eeeedafc87eb",
+      "experiment_id": "mvp-20260926T124708Z",
+      "polmon_version": "0.1.0",
+      "backend_version": "0.1.0",
+      "archive_status": "passed",
+      "experiment_status": "succeeded",
+      "topology_estimate": {
+        "cpu_millicores": 350,
+        "disk_mb": 16,
+        "endpoint_count": 52,
+        "l0_endpoints": 50,
+        "l1_namespaces": 2,
+        "l2_virtual_machines": 0,
+        "memory_mb": 114
+      },
+      "independently_validated_reference": {
+        "status": "unavailable",
+        "reason": "No independent validation or paired L2 reference in the archive."
+      },
+      "path_coverage": {
+        "l0->l0": {
+          "status": "recorded",
+          "observations": 1
+        },
+        "l0->l1": {
+          "status": "recorded",
+          "observations": 2
+        },
+        "l1->l0": {
+          "status": "unavailable",
+          "observations": 0
+        },
+        "l1->l1": {
+          "status": "recorded",
+          "observations": 1
+        }
+      },
+      "observations": [
+        {
+          "pointer": "/experiment/observations/0",
+          "action": "sensor-sweep-server-1",
+          "path": "l0->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/1",
+          "action": "sensor-sweep-server-2",
+          "path": "l0->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/2",
+          "action": "sensor-to-sensor",
+          "path": "l0->l0",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/3",
+          "action": "server-to-server",
+          "path": "l1->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        }
+      ],
+      "cross_path_pairs": [
+        {
+          "first": "/experiment/observations/0",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/2",
+          "second_path": "l0->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/0",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/1",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/2",
+          "second_path": "l0->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/1",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/2",
+          "first_path": "l0->l0",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        }
+      ],
+      "within_archive_pair_counts": {
+        "compatible": 5,
+        "different": 0,
+        "unavailable": 0
+      }
+    },
+    {
+      "source": "docs/demo/mvp-20260926T130420Z.json",
+      "source_sha256": "04a39018e4229d0aee8670c62320131e9954b6aec5cc5f7115f5ef790c48dd59",
+      "experiment_id": "mvp-20260926T130420Z",
+      "polmon_version": "0.1.0",
+      "backend_version": "0.1.0",
+      "archive_status": "passed",
+      "experiment_status": "succeeded",
+      "topology_estimate": {
+        "cpu_millicores": 350,
+        "disk_mb": 16,
+        "endpoint_count": 52,
+        "l0_endpoints": 50,
+        "l1_namespaces": 2,
+        "l2_virtual_machines": 0,
+        "memory_mb": 114
+      },
+      "independently_validated_reference": {
+        "status": "unavailable",
+        "reason": "No independent validation or paired L2 reference in the archive."
+      },
+      "path_coverage": {
+        "l0->l0": {
+          "status": "recorded",
+          "observations": 1
+        },
+        "l0->l1": {
+          "status": "recorded",
+          "observations": 2
+        },
+        "l1->l0": {
+          "status": "unavailable",
+          "observations": 0
+        },
+        "l1->l1": {
+          "status": "recorded",
+          "observations": 1
+        }
+      },
+      "observations": [
+        {
+          "pointer": "/experiment/observations/0",
+          "action": "sensor-sweep-server-1",
+          "path": "l0->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/1",
+          "action": "sensor-sweep-server-2",
+          "path": "l0->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/2",
+          "action": "sensor-to-sensor",
+          "path": "l0->l0",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/3",
+          "action": "server-to-server",
+          "path": "l1->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        }
+      ],
+      "cross_path_pairs": [
+        {
+          "first": "/experiment/observations/0",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/2",
+          "second_path": "l0->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/0",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/1",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/2",
+          "second_path": "l0->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/1",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/2",
+          "first_path": "l0->l0",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        }
+      ],
+      "within_archive_pair_counts": {
+        "compatible": 5,
+        "different": 0,
+        "unavailable": 0
+      }
+    },
+    {
+      "source": "docs/demo/mvp-20260926T131213Z.json",
+      "source_sha256": "67af48447a4b9305735d7a2d2eeb93031dcf0cc988a71965f479e5e8e763fdef",
+      "experiment_id": "mvp-20260926T131213Z",
+      "polmon_version": "0.1.1",
+      "backend_version": "0.1.1",
+      "archive_status": "passed",
+      "experiment_status": "succeeded",
+      "topology_estimate": {
+        "cpu_millicores": 350,
+        "disk_mb": 16,
+        "endpoint_count": 52,
+        "l0_endpoints": 50,
+        "l1_namespaces": 2,
+        "l2_virtual_machines": 0,
+        "memory_mb": 114
+      },
+      "independently_validated_reference": {
+        "status": "unavailable",
+        "reason": "No independent validation or paired L2 reference in the archive."
+      },
+      "path_coverage": {
+        "l0->l0": {
+          "status": "recorded",
+          "observations": 1
+        },
+        "l0->l1": {
+          "status": "recorded",
+          "observations": 2
+        },
+        "l1->l0": {
+          "status": "unavailable",
+          "observations": 0
+        },
+        "l1->l1": {
+          "status": "recorded",
+          "observations": 1
+        }
+      },
+      "observations": [
+        {
+          "pointer": "/experiment/observations/0",
+          "action": "sensor-sweep-server-1",
+          "path": "l0->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/1",
+          "action": "sensor-sweep-server-2",
+          "path": "l0->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/2",
+          "action": "sensor-to-sensor",
+          "path": "l0->l0",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/3",
+          "action": "server-to-server",
+          "path": "l1->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        }
+      ],
+      "cross_path_pairs": [
+        {
+          "first": "/experiment/observations/0",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/2",
+          "second_path": "l0->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/0",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/1",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/2",
+          "second_path": "l0->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/1",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/2",
+          "first_path": "l0->l0",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        }
+      ],
+      "within_archive_pair_counts": {
+        "compatible": 5,
+        "different": 0,
+        "unavailable": 0
+      }
+    },
+    {
+      "source": "docs/demo/mvp-20260926T134803Z.json",
+      "source_sha256": "ecc9bd05a92e9425154ac3a618027af9c928e165005009241b60e2994f95e394",
+      "experiment_id": "mvp-20260926T134803Z",
+      "polmon_version": "0.1.1",
+      "backend_version": "0.1.1",
+      "archive_status": "passed",
+      "experiment_status": "succeeded",
+      "topology_estimate": {
+        "cpu_millicores": 350,
+        "disk_mb": 16,
+        "endpoint_count": 52,
+        "l0_endpoints": 50,
+        "l1_namespaces": 2,
+        "l2_virtual_machines": 0,
+        "memory_mb": 114
+      },
+      "independently_validated_reference": {
+        "status": "unavailable",
+        "reason": "No independent validation or paired L2 reference in the archive."
+      },
+      "path_coverage": {
+        "l0->l0": {
+          "status": "recorded",
+          "observations": 1
+        },
+        "l0->l1": {
+          "status": "recorded",
+          "observations": 2
+        },
+        "l1->l0": {
+          "status": "recorded",
+          "observations": 1
+        },
+        "l1->l1": {
+          "status": "recorded",
+          "observations": 1
+        }
+      },
+      "observations": [
+        {
+          "pointer": "/experiment/observations/0",
+          "action": "sensor-sweep-server-1",
+          "path": "l0->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/1",
+          "action": "sensor-sweep-server-2",
+          "path": "l0->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/2",
+          "action": "sensor-to-sensor",
+          "path": "l0->l0",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/3",
+          "action": "server-to-sensor",
+          "path": "l1->l0",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/4",
+          "action": "server-to-server",
+          "path": "l1->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        }
+      ],
+      "cross_path_pairs": [
+        {
+          "first": "/experiment/observations/0",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/2",
+          "second_path": "l0->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/0",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/0",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/4",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/1",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/2",
+          "second_path": "l0->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/1",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/1",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/4",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/2",
+          "first_path": "l0->l0",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/2",
+          "first_path": "l0->l0",
+          "second": "/experiment/observations/4",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/3",
+          "first_path": "l1->l0",
+          "second": "/experiment/observations/4",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        }
+      ],
+      "within_archive_pair_counts": {
+        "compatible": 9,
+        "different": 0,
+        "unavailable": 0
+      }
+    },
+    {
+      "source": "docs/demo/mvp-20260926T135025Z.json",
+      "source_sha256": "d6df5cf7c9cbca9ec68e9aefb2f1b435c4af58707175c52f14e379f78a558097",
+      "experiment_id": "mvp-20260926T135025Z",
+      "polmon_version": "0.1.2",
+      "backend_version": "0.1.2",
+      "archive_status": "passed",
+      "experiment_status": "succeeded",
+      "topology_estimate": {
+        "cpu_millicores": 350,
+        "disk_mb": 16,
+        "endpoint_count": 52,
+        "l0_endpoints": 50,
+        "l1_namespaces": 2,
+        "l2_virtual_machines": 0,
+        "memory_mb": 114
+      },
+      "independently_validated_reference": {
+        "status": "unavailable",
+        "reason": "No independent validation or paired L2 reference in the archive."
+      },
+      "path_coverage": {
+        "l0->l0": {
+          "status": "recorded",
+          "observations": 1
+        },
+        "l0->l1": {
+          "status": "recorded",
+          "observations": 2
+        },
+        "l1->l0": {
+          "status": "recorded",
+          "observations": 1
+        },
+        "l1->l1": {
+          "status": "recorded",
+          "observations": 1
+        }
+      },
+      "observations": [
+        {
+          "pointer": "/experiment/observations/0",
+          "action": "sensor-sweep-server-1",
+          "path": "l0->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/1",
+          "action": "sensor-sweep-server-2",
+          "path": "l0->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/2",
+          "action": "sensor-to-sensor",
+          "path": "l0->l0",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/3",
+          "action": "server-to-sensor",
+          "path": "l1->l0",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/4",
+          "action": "server-to-server",
+          "path": "l1->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        }
+      ],
+      "cross_path_pairs": [
+        {
+          "first": "/experiment/observations/0",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/2",
+          "second_path": "l0->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/0",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/0",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/4",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/1",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/2",
+          "second_path": "l0->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/1",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/1",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/4",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/2",
+          "first_path": "l0->l0",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/2",
+          "first_path": "l0->l0",
+          "second": "/experiment/observations/4",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/3",
+          "first_path": "l1->l0",
+          "second": "/experiment/observations/4",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        }
+      ],
+      "within_archive_pair_counts": {
+        "compatible": 9,
+        "different": 0,
+        "unavailable": 0
+      }
+    },
+    {
+      "source": "docs/demo/mvp-20260926T140300Z.json",
+      "source_sha256": "1d7aeb62b147de62866bf9ed645b22d42999a33c403d4901006cc5ad497a5030",
+      "experiment_id": "mvp-20260926T140300Z",
+      "polmon_version": "0.1.3",
+      "backend_version": "0.1.3",
+      "archive_status": "passed",
+      "experiment_status": "succeeded",
+      "topology_estimate": {
+        "cpu_millicores": 350,
+        "disk_mb": 16,
+        "endpoint_count": 52,
+        "l0_endpoints": 50,
+        "l1_namespaces": 2,
+        "l2_virtual_machines": 0,
+        "memory_mb": 114
+      },
+      "independently_validated_reference": {
+        "status": "unavailable",
+        "reason": "No independent validation or paired L2 reference in the archive."
+      },
+      "path_coverage": {
+        "l0->l0": {
+          "status": "recorded",
+          "observations": 1
+        },
+        "l0->l1": {
+          "status": "recorded",
+          "observations": 2
+        },
+        "l1->l0": {
+          "status": "recorded",
+          "observations": 1
+        },
+        "l1->l1": {
+          "status": "recorded",
+          "observations": 1
+        }
+      },
+      "observations": [
+        {
+          "pointer": "/experiment/observations/0",
+          "action": "sensor-sweep-server-1",
+          "path": "l0->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/1",
+          "action": "sensor-sweep-server-2",
+          "path": "l0->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/2",
+          "action": "sensor-to-sensor",
+          "path": "l0->l0",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/3",
+          "action": "server-to-sensor",
+          "path": "l1->l0",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        },
+        {
+          "pointer": "/experiment/observations/4",
+          "action": "server-to-server",
+          "path": "l1->l1",
+          "success": true,
+          "detail": "reachable",
+          "independent_reference_comparison": {
+            "status": "unavailable"
+          }
+        }
+      ],
+      "cross_path_pairs": [
+        {
+          "first": "/experiment/observations/0",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/2",
+          "second_path": "l0->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/0",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/0",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/4",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/1",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/2",
+          "second_path": "l0->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/1",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/1",
+          "first_path": "l0->l1",
+          "second": "/experiment/observations/4",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/2",
+          "first_path": "l0->l0",
+          "second": "/experiment/observations/3",
+          "second_path": "l1->l0",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/2",
+          "first_path": "l0->l0",
+          "second": "/experiment/observations/4",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        },
+        {
+          "first": "/experiment/observations/3",
+          "first_path": "l1->l0",
+          "second": "/experiment/observations/4",
+          "second_path": "l1->l1",
+          "comparison": {
+            "status": "compatible"
+          }
+        }
+      ],
+      "within_archive_pair_counts": {
+        "compatible": 9,
+        "different": 0,
+        "unavailable": 0
+      }
+    }
+  ]
+}

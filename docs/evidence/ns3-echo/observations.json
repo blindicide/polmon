@@ -1,0 +1,1122 @@
+{
+  "started_at": "2026-12-12T12:12:49.537983+00:00",
+  "hardware": {
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "kernel": "6.8.0-151-generic",
+    "architecture": "x86_64",
+    "cpu_model": "AMD EPYC 9354 32-Core Processor",
+    "python": "3.12.3",
+    "logical_cpu_count": 4,
+    "total_memory_bytes": 8328306688,
+    "total_swap_bytes": 6311628800,
+    "available_memory_bytes_at_start": 4980928512,
+    "swap_used_bytes_at_start": 1242247168
+  },
+  "source": {
+    "commit": "8306e5ec1b56541f2c09babe2a8275fb5c0db4f1",
+    "dirty": true,
+    "python_tree_sha256": "e5121706e0279488261d1a7f7b4d85faf59b77c96108690c5bb80f465ce9b497"
+  },
+  "ns3_version": "3.41-1.1build1",
+  "binary_sha256": "286fc7840c4437b805fff00f20d0b842f97d38fc473fb29b584452c92640759d",
+  "script_sha256": {
+    "compare-ns3.py": "d855f64dbadaba73b7f130afc01a83fefafa591acd43a80d431025ee421aef4f",
+    "ns3-echo.cc": "883baf60c2ca913eb7cb3f366b0ec38935a0217af15caefe3104f9653224320f"
+  },
+  "ns3_seed": 51001,
+  "runs": [
+    {
+      "case": "shared",
+      "repeat": 1,
+      "ns3": {
+        "attempts": 2,
+        "replies": 2,
+        "arp_frames": 4,
+        "ipv4_frames": 4,
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:arp_request",
+          "n1:arp_reply",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 2,
+        "errors": [],
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ],
+        "arp_frames": 2,
+        "ipv4_frames": 4
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 2,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 0.5,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "shared",
+      "repeat": 2,
+      "ns3": {
+        "attempts": 2,
+        "replies": 1,
+        "arp_frames": 4,
+        "ipv4_frames": 4,
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:arp_request",
+          "n1:arp_reply",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 2,
+        "errors": [],
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ],
+        "arp_frames": 2,
+        "ipv4_frames": 4
+      },
+      "comparison": {
+        "replies": {
+          "status": "different",
+          "normalized_error": 1.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 0.5,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "shared",
+      "repeat": 3,
+      "ns3": {
+        "attempts": 2,
+        "replies": 2,
+        "arp_frames": 4,
+        "ipv4_frames": 4,
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:arp_request",
+          "n1:arp_reply",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 2,
+        "errors": [],
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ],
+        "arp_frames": 2,
+        "ipv4_frames": 4
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 2,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 0.5,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "shared",
+      "repeat": 4,
+      "ns3": {
+        "attempts": 2,
+        "replies": 2,
+        "arp_frames": 4,
+        "ipv4_frames": 4,
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:arp_request",
+          "n1:arp_reply",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 2,
+        "errors": [],
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ],
+        "arp_frames": 2,
+        "ipv4_frames": 4
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 2,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 0.5,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "shared",
+      "repeat": 5,
+      "ns3": {
+        "attempts": 2,
+        "replies": 2,
+        "arp_frames": 4,
+        "ipv4_frames": 4,
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:arp_request",
+          "n1:arp_reply",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 2,
+        "errors": [],
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ],
+        "arp_frames": 2,
+        "ipv4_frames": 4
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 2,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 0.5,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "shared",
+      "repeat": 6,
+      "ns3": {
+        "attempts": 2,
+        "replies": 1,
+        "arp_frames": 4,
+        "ipv4_frames": 4,
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:arp_request",
+          "n1:arp_reply",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 2,
+        "errors": [],
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ],
+        "arp_frames": 2,
+        "ipv4_frames": 4
+      },
+      "comparison": {
+        "replies": {
+          "status": "different",
+          "normalized_error": 1.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 0.5,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "shared",
+      "repeat": 7,
+      "ns3": {
+        "attempts": 2,
+        "replies": 2,
+        "arp_frames": 4,
+        "ipv4_frames": 4,
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:arp_request",
+          "n1:arp_reply",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 2,
+        "errors": [],
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ],
+        "arp_frames": 2,
+        "ipv4_frames": 4
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 2,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 0.5,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "shared",
+      "repeat": 8,
+      "ns3": {
+        "attempts": 2,
+        "replies": 2,
+        "arp_frames": 4,
+        "ipv4_frames": 4,
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:arp_request",
+          "n1:arp_reply",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 2,
+        "errors": [],
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ],
+        "arp_frames": 2,
+        "ipv4_frames": 4
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 2,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 0.5,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "shared",
+      "repeat": 9,
+      "ns3": {
+        "attempts": 2,
+        "replies": 2,
+        "arp_frames": 4,
+        "ipv4_frames": 4,
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:arp_request",
+          "n1:arp_reply",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 2,
+        "errors": [],
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ],
+        "arp_frames": 2,
+        "ipv4_frames": 4
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 2,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 0.5,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "shared",
+      "repeat": 10,
+      "ns3": {
+        "attempts": 2,
+        "replies": 2,
+        "arp_frames": 4,
+        "ipv4_frames": 4,
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:arp_request",
+          "n1:arp_reply",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 2,
+        "errors": [],
+        "frames": [
+          "n1:arp_request",
+          "n2:arp_reply",
+          "n1:ipv4",
+          "n2:ipv4",
+          "n1:ipv4",
+          "n2:ipv4"
+        ],
+        "arp_frames": 2,
+        "ipv4_frames": 4
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 2,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 0.5,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "split",
+      "repeat": 1,
+      "ns3": {
+        "attempts": 2,
+        "replies": 0,
+        "arp_frames": 4,
+        "ipv4_frames": 0,
+        "frames": [
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 0,
+        "errors": [
+          "synthetic.no_endpoint_for_ipv4",
+          "synthetic.no_endpoint_for_ipv4"
+        ],
+        "frames": [],
+        "arp_frames": 0,
+        "ipv4_frames": 0
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 1.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "split",
+      "repeat": 2,
+      "ns3": {
+        "attempts": 2,
+        "replies": 0,
+        "arp_frames": 4,
+        "ipv4_frames": 0,
+        "frames": [
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 0,
+        "errors": [
+          "synthetic.no_endpoint_for_ipv4",
+          "synthetic.no_endpoint_for_ipv4"
+        ],
+        "frames": [],
+        "arp_frames": 0,
+        "ipv4_frames": 0
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 1.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "split",
+      "repeat": 3,
+      "ns3": {
+        "attempts": 2,
+        "replies": 0,
+        "arp_frames": 4,
+        "ipv4_frames": 0,
+        "frames": [
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 0,
+        "errors": [
+          "synthetic.no_endpoint_for_ipv4",
+          "synthetic.no_endpoint_for_ipv4"
+        ],
+        "frames": [],
+        "arp_frames": 0,
+        "ipv4_frames": 0
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 1.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "split",
+      "repeat": 4,
+      "ns3": {
+        "attempts": 2,
+        "replies": 0,
+        "arp_frames": 4,
+        "ipv4_frames": 0,
+        "frames": [
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 0,
+        "errors": [
+          "synthetic.no_endpoint_for_ipv4",
+          "synthetic.no_endpoint_for_ipv4"
+        ],
+        "frames": [],
+        "arp_frames": 0,
+        "ipv4_frames": 0
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 1.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "split",
+      "repeat": 5,
+      "ns3": {
+        "attempts": 2,
+        "replies": 0,
+        "arp_frames": 4,
+        "ipv4_frames": 0,
+        "frames": [
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 0,
+        "errors": [
+          "synthetic.no_endpoint_for_ipv4",
+          "synthetic.no_endpoint_for_ipv4"
+        ],
+        "frames": [],
+        "arp_frames": 0,
+        "ipv4_frames": 0
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 1.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "split",
+      "repeat": 6,
+      "ns3": {
+        "attempts": 2,
+        "replies": 0,
+        "arp_frames": 4,
+        "ipv4_frames": 0,
+        "frames": [
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 0,
+        "errors": [
+          "synthetic.no_endpoint_for_ipv4",
+          "synthetic.no_endpoint_for_ipv4"
+        ],
+        "frames": [],
+        "arp_frames": 0,
+        "ipv4_frames": 0
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 1.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "split",
+      "repeat": 7,
+      "ns3": {
+        "attempts": 2,
+        "replies": 0,
+        "arp_frames": 4,
+        "ipv4_frames": 0,
+        "frames": [
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 0,
+        "errors": [
+          "synthetic.no_endpoint_for_ipv4",
+          "synthetic.no_endpoint_for_ipv4"
+        ],
+        "frames": [],
+        "arp_frames": 0,
+        "ipv4_frames": 0
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 1.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "split",
+      "repeat": 8,
+      "ns3": {
+        "attempts": 2,
+        "replies": 0,
+        "arp_frames": 4,
+        "ipv4_frames": 0,
+        "frames": [
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 0,
+        "errors": [
+          "synthetic.no_endpoint_for_ipv4",
+          "synthetic.no_endpoint_for_ipv4"
+        ],
+        "frames": [],
+        "arp_frames": 0,
+        "ipv4_frames": 0
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 1.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "split",
+      "repeat": 9,
+      "ns3": {
+        "attempts": 2,
+        "replies": 0,
+        "arp_frames": 4,
+        "ipv4_frames": 0,
+        "frames": [
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 0,
+        "errors": [
+          "synthetic.no_endpoint_for_ipv4",
+          "synthetic.no_endpoint_for_ipv4"
+        ],
+        "frames": [],
+        "arp_frames": 0,
+        "ipv4_frames": 0
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 1.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    },
+    {
+      "case": "split",
+      "repeat": 10,
+      "ns3": {
+        "attempts": 2,
+        "replies": 0,
+        "arp_frames": 4,
+        "ipv4_frames": 0,
+        "frames": [
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request",
+          "n1:arp_request"
+        ]
+      },
+      "l0": {
+        "attempts": 2,
+        "replies": 0,
+        "errors": [
+          "synthetic.no_endpoint_for_ipv4",
+          "synthetic.no_endpoint_for_ipv4"
+        ],
+        "frames": [],
+        "arp_frames": 0,
+        "ipv4_frames": 0
+      },
+      "comparison": {
+        "replies": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "arp_frames": {
+          "status": "different",
+          "normalized_error": 1.0,
+          "scale": 4,
+          "tolerance": 0
+        },
+        "ipv4_frames": {
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 1,
+          "tolerance": 0
+        },
+        "reachable": {
+          "status": "compatible"
+        }
+      }
+    }
+  ],
+  "workload": {
+    "nodes": 2,
+    "echo_attempts": 2,
+    "payload_bytes": 56,
+    "addresses": [
+      "192.168.239.1",
+      "192.168.239.2"
+    ],
+    "prefix": 24,
+    "initial_cache": "empty",
+    "warmup": "none"
+  },
+  "independently_validated_reference": false
+}

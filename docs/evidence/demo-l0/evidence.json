@@ -1,0 +1,79 @@
+{
+  "status": "passed",
+  "transport": "FastAPI TestClient (in-process)",
+  "fidelity": "l0_only",
+  "endpoints": 2,
+  "action": "icmp_probe",
+  "invalid_topology_http": 422,
+  "invalid_scenario_http": 422,
+  "runs": [
+    {
+      "experiment_id": "diploma-first",
+      "status": "succeeded",
+      "successful_icmp_observations": 1,
+      "active_endpoints_after": 0,
+      "active_namespaces_after": 0
+    },
+    {
+      "experiment_id": "diploma-rerun",
+      "status": "succeeded",
+      "successful_icmp_observations": 1,
+      "active_endpoints_after": 0,
+      "active_namespaces_after": 0
+    }
+  ],
+  "report_export": {
+    "formats": [
+      "json",
+      "html",
+      "csv",
+      "markdown"
+    ],
+    "downloaded_and_written": true,
+    "expected_echo_matched": true
+  },
+  "recreated_inputs": {
+    "checksum_verified": true,
+    "dependency_changes": [],
+    "definitions_removed_then_reimported": true
+  },
+  "comparison": {
+    "status": "compared",
+    "same_workload": true,
+    "protocols": {
+      "ARP": {
+        "reference": 2,
+        "candidate": 2,
+        "difference": 0,
+        "status": "compatible",
+        "normalized_error": 0.0,
+        "scale": 2,
+        "tolerance": 0
+      },
+      "ICMP": {
+        "reference": 2,
+        "candidate": 2,
+        "difference": 0,
+        "status": "compatible",
+        "normalized_error": 0.0,
+        "scale": 2,
+        "tolerance": 0
+      }
+    }
+  },
+  "after_application_restart": {
+    "persisted_experiments": [
+      "diploma-first",
+      "diploma-rerun"
+    ],
+    "reports_inputs_telemetry_readable": true,
+    "topology_and_scenario_restored": true,
+    "live_deployment_restored": false,
+    "comparison_verified": true
+  },
+  "safety": {
+    "network_socket_creation_and_process_launch_guarded": true,
+    "forbidden_attempts": [],
+    "temporary_storage_removed": true
+  }
+}

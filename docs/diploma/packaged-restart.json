@@ -1,0 +1,34 @@
+{
+  "client_sha256": "a4eeaa9d35b6aa7acd0a23f717e5562e49d12c63c0907755f6791ecfb1caa55f",
+  "version": "0.7.2",
+  "transport": "HTTP loopback",
+  "fidelity": "L0",
+  "exit_codes": [
+    -9,
+    0,
+    0
+  ],
+  "interruption": "after completed experiment and cleanup",
+  "configuration_sha256": "e7183be9eb4f1b1bab22e2340d1cfd95adb3fb98a591789cf3519eb892052ff8",
+  "protocols": {
+    "ARP": {
+      "reference": 2,
+      "candidate": 2,
+      "difference": 0,
+      "status": "compatible",
+      "normalized_error": 0.0,
+      "scale": 2,
+      "tolerance": 0
+    },
+    "ICMP": {
+      "reference": 2,
+      "candidate": 2,
+      "difference": 0,
+      "status": "compatible",
+      "normalized_error": 0.0,
+      "scale": 2,
+      "tolerance": 0
+    }
+  },
+  "status": "passed"
+}

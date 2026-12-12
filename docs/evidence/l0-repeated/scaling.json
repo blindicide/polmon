@@ -1,0 +1,1203 @@
+{
+  "allocation": {
+    "budget": {
+      "cpu_millicores": 8000,
+      "disk_mb": 65536,
+      "memory_mb": 8192
+    },
+    "cost_and_non_native_count": {
+      "L1": [
+        0.102783203125,
+        0
+      ],
+      "L2": [
+        1.875,
+        0
+      ],
+      "automatic": [
+        0.017001953125,
+        9
+      ],
+      "manual-1": [
+        0.017001953125,
+        9
+      ],
+      "manual-2": [
+        0.026533203125,
+        8
+      ],
+      "manual-3": [
+        0.036064453125,
+        7
+      ],
+      "manual-4": [
+        0.045595703125,
+        6
+      ],
+      "manual-5": [
+        0.055126953125,
+        5
+      ],
+      "manual-6": [
+        0.064658203125,
+        4
+      ],
+      "manual-7": [
+        0.074189453125,
+        3
+      ],
+      "manual-8": [
+        0.083720703125,
+        2
+      ],
+      "manual-9": [
+        0.093251953125,
+        1
+      ]
+    },
+    "pareto": [
+      "L1",
+      "automatic",
+      "manual-1",
+      "manual-2",
+      "manual-3",
+      "manual-4",
+      "manual-5",
+      "manual-6",
+      "manual-7",
+      "manual-8",
+      "manual-9"
+    ],
+    "planning_only": true,
+    "plans": {
+      "L0": {
+        "reason": "no_candidate",
+        "status": "unsupported"
+      },
+      "L1": {
+        "classes": [
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1"
+        ],
+        "estimated": {
+          "cpu_millicores": 500,
+          "disk_mb": 80,
+          "memory_mb": 320
+        }
+      },
+      "L2": {
+        "classes": [
+          "l2",
+          "l2",
+          "l2",
+          "l2",
+          "l2",
+          "l2",
+          "l2",
+          "l2",
+          "l2",
+          "l2"
+        ],
+        "estimated": {
+          "cpu_millicores": 5000,
+          "disk_mb": 40960,
+          "memory_mb": 5120
+        }
+      },
+      "automatic": {
+        "classes": [
+          "l1",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0"
+        ],
+        "estimated": {
+          "cpu_millicores": 95,
+          "disk_mb": 8,
+          "memory_mb": 41
+        }
+      },
+      "manual-1": {
+        "classes": [
+          "l1",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0"
+        ],
+        "estimated": {
+          "cpu_millicores": 95,
+          "disk_mb": 8,
+          "memory_mb": 41
+        }
+      },
+      "manual-2": {
+        "classes": [
+          "l1",
+          "l1",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0"
+        ],
+        "estimated": {
+          "cpu_millicores": 140,
+          "disk_mb": 16,
+          "memory_mb": 72
+        }
+      },
+      "manual-3": {
+        "classes": [
+          "l1",
+          "l1",
+          "l1",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0"
+        ],
+        "estimated": {
+          "cpu_millicores": 185,
+          "disk_mb": 24,
+          "memory_mb": 103
+        }
+      },
+      "manual-4": {
+        "classes": [
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0"
+        ],
+        "estimated": {
+          "cpu_millicores": 230,
+          "disk_mb": 32,
+          "memory_mb": 134
+        }
+      },
+      "manual-5": {
+        "classes": [
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l0",
+          "l0",
+          "l0",
+          "l0",
+          "l0"
+        ],
+        "estimated": {
+          "cpu_millicores": 275,
+          "disk_mb": 40,
+          "memory_mb": 165
+        }
+      },
+      "manual-6": {
+        "classes": [
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l0",
+          "l0",
+          "l0",
+          "l0"
+        ],
+        "estimated": {
+          "cpu_millicores": 320,
+          "disk_mb": 48,
+          "memory_mb": 196
+        }
+      },
+      "manual-7": {
+        "classes": [
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l0",
+          "l0",
+          "l0"
+        ],
+        "estimated": {
+          "cpu_millicores": 365,
+          "disk_mb": 56,
+          "memory_mb": 227
+        }
+      },
+      "manual-8": {
+        "classes": [
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l0",
+          "l0"
+        ],
+        "estimated": {
+          "cpu_millicores": 410,
+          "disk_mb": 64,
+          "memory_mb": 258
+        }
+      },
+      "manual-9": {
+        "classes": [
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l1",
+          "l0"
+        ],
+        "estimated": {
+          "cpu_millicores": 455,
+          "disk_mb": 72,
+          "memory_mb": 289
+        }
+      }
+    }
+  },
+  "cliffs_delta_250_vs_10": {
+    "creation_seconds": 1.0,
+    "incremental_memory_bytes": 1.0,
+    "python_heap_deployed_bytes": 1.0
+  },
+  "prediction": {
+    "incremental_memory_bytes": {
+      "predicted_bytes": {
+        "bias": -176366.13953488375,
+        "largest_shortfall": 272431.6279069768,
+        "mae": 176366.13953488375,
+        "n": 20,
+        "overestimates": 0,
+        "rmse": 200832.25147024277,
+        "underestimates": 20
+      },
+      "profile": {
+        "coefficients": {
+          "l0": 1531.7134883720928
+        },
+        "fixed": 0.0,
+        "margin": 5334.325581395358,
+        "metric": "incremental_memory_bytes",
+        "ranges": {
+          "l0": [
+            10,
+            50
+          ]
+        }
+      },
+      "test_sizes": [
+        100,
+        250
+      ],
+      "train_sizes": [
+        10,
+        25,
+        50
+      ],
+      "with_margin_bytes": {
+        "bias": -171031.5,
+        "largest_shortfall": 267097,
+        "mae": 171031.5,
+        "n": 20,
+        "overestimates": 0,
+        "rmse": 196164.10039173835,
+        "underestimates": 20
+      }
+    },
+    "python_heap_deployed_bytes": {
+      "predicted_bytes": {
+        "bias": 379.3101144823362,
+        "largest_shortfall": 11843.293918120675,
+        "mae": 12219.00403260301,
+        "n": 20,
+        "overestimates": 10,
+        "rmse": 12224.89082616762,
+        "underestimates": 10
+      },
+      "profile": {
+        "coefficients": {
+          "l0": 2839.189387101373
+        },
+        "fixed": 2749.7673717420003,
+        "margin": 1760.4979507236712,
+        "metric": "python_heap_deployed_bytes",
+        "ranges": {
+          "l0": [
+            10,
+            50
+          ]
+        }
+      },
+      "test_sizes": [
+        100,
+        250
+      ],
+      "train_sizes": [
+        10,
+        25,
+        50
+      ],
+      "with_margin_bytes": {
+        "bias": 2140.4,
+        "largest_shortfall": 10082,
+        "mae": 12218.8,
+        "n": 20,
+        "overestimates": 10,
+        "rmse": 12404.854114418275,
+        "underestimates": 10
+      }
+    }
+  },
+  "protocol_oracle_not_native_reference": [
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 54,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 1,
+      "size": 10
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 54,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 2,
+      "size": 10
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 54,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 3,
+      "size": 10
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 54,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 4,
+      "size": 10
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 54,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 5,
+      "size": 10
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 54,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 6,
+      "size": 10
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 54,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 7,
+      "size": 10
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 54,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 8,
+      "size": 10
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 54,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 9,
+      "size": 10
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 54,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 10,
+      "size": 10
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 144,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 1,
+      "size": 25
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 144,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 2,
+      "size": 25
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 144,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 3,
+      "size": 25
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 144,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 4,
+      "size": 25
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 144,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 5,
+      "size": 25
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 144,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 6,
+      "size": 25
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 144,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 7,
+      "size": 25
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 144,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 8,
+      "size": 25
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 144,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 9,
+      "size": 25
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 144,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 10,
+      "size": 25
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 294,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 1,
+      "size": 50
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 294,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 2,
+      "size": 50
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 294,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 3,
+      "size": 50
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 294,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 4,
+      "size": 50
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 294,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 5,
+      "size": 50
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 294,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 6,
+      "size": 50
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 294,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 7,
+      "size": 50
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 294,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 8,
+      "size": 50
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 294,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 9,
+      "size": 50
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 294,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 10,
+      "size": 50
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 594,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 1,
+      "size": 100
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 594,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 2,
+      "size": 100
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 594,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 3,
+      "size": 100
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 594,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 4,
+      "size": 100
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 594,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 5,
+      "size": 100
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 594,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 6,
+      "size": 100
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 594,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 7,
+      "size": 100
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 594,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 8,
+      "size": 100
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 594,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 9,
+      "size": 100
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 594,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 10,
+      "size": 100
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 1494,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 1,
+      "size": 250
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 1494,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 2,
+      "size": 250
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 1494,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 3,
+      "size": 250
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 1494,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 4,
+      "size": 250
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 1494,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 5,
+      "size": 250
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 1494,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 6,
+      "size": 250
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 1494,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 7,
+      "size": 250
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 1494,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 8,
+      "size": 250
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 1494,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 9,
+      "size": 250
+    },
+    {
+      "frames": {
+        "normalized_error": 0.0,
+        "scale": 1494,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "loss": {
+        "normalized_error": 0.0,
+        "scale": 100,
+        "status": "compatible",
+        "tolerance": 0
+      },
+      "repeat": 10,
+      "size": 250
+    }
+  ],
+  "sha256": "e6384aead1b8e2d1b6b67cea9a93531e8b05f3b346593f4d8c880cfb8e1af578"
+}

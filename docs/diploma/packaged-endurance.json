@@ -1,0 +1,56 @@
+{
+  "client_sha256": "0382fe34001d96c261131a654a17f2cb4aa8ac4eb3b7371328b63d0c07ae4363",
+  "version": "0.7.2",
+  "transport": "HTTP loopback",
+  "fidelity": "L0",
+  "exit_codes": [
+    -9,
+    0,
+    0
+  ],
+  "interruption": "during second deployment, active wait action",
+  "recovered_status": "interrupted",
+  "stale_deployment": false,
+  "configuration_sha256": "e7183be9eb4f1b1bab22e2340d1cfd95adb3fb98a591789cf3519eb892052ff8",
+  "protocols": {
+    "ARP": {
+      "reference": 2,
+      "candidate": 2,
+      "difference": 0,
+      "status": "compatible",
+      "normalized_error": 0.0,
+      "scale": 2,
+      "tolerance": 0
+    },
+    "ICMP": {
+      "reference": 2,
+      "candidate": 2,
+      "difference": 0,
+      "status": "compatible",
+      "normalized_error": 0.0,
+      "scale": 2,
+      "tolerance": 0
+    }
+  },
+  "status": "passed",
+  "endurance": {
+    "cycles": 260,
+    "elapsed_seconds": 275.1477638098877,
+    "initial_rss_bytes": 76390400,
+    "last_sample": {
+      "id": "cycle-259",
+      "timestamp": "2026-12-12T17:47:47.641621+00:00",
+      "seconds": 275.1460916399956,
+      "rss_bytes": 85618688,
+      "storage_bytes": 12386956,
+      "active_deployments": 0,
+      "active_experiments": 0,
+      "history_count": 120,
+      "evictions": 10,
+      "history_bytes": 98710,
+      "frames": 6,
+      "status": "succeeded"
+    },
+    "samples_sha256": "6731bb77c3b0fbcbfeb8dc36d34380f8fc2fa7c2bc9f17a710da090ca2b86001"
+  }
+}

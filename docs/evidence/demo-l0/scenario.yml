@@ -1,0 +1,24 @@
+id: diploma-icmp
+required_topology: diploma-l0
+initial_conditions:
+- topology_deployed
+permitted_actions:
+- icmp_probe
+sequence:
+- id: echo
+  kind: icmp_probe
+  source: client
+  target: server
+  parameters: {}
+  expected_exit_status: 0
+timeout_seconds: 5.0
+success_conditions:
+- action: echo
+  field: success
+  equals: true
+failure_conditions:
+- action: echo
+  field: success
+  equals: false
+cleanup_policy: always
+cleanup: []

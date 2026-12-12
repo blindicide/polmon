@@ -1,0 +1,254 @@
+{
+  "started_at": "2026-12-12T12:09:37.291721+00:00",
+  "hardware": {
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "kernel": "6.8.0-151-generic",
+    "architecture": "x86_64",
+    "cpu_model": "AMD EPYC 9354 32-Core Processor",
+    "python": "3.12.3",
+    "logical_cpu_count": 4,
+    "total_memory_bytes": 8328306688,
+    "total_swap_bytes": 6311628800,
+    "available_memory_bytes_at_start": 5193404416,
+    "swap_used_bytes_at_start": 1187459072
+  },
+  "source": {
+    "commit": "8306e5ec1b56541f2c09babe2a8275fb5c0db4f1",
+    "dirty": true,
+    "python_tree_sha256": "e5121706e0279488261d1a7f7b4d85faf59b77c96108690c5bb80f465ce9b497"
+  },
+  "seed": 51001,
+  "repeats": 10,
+  "readiness": {
+    "version": "0.7.2",
+    "backend": "l1-vm-addon",
+    "ready": false,
+    "runtime_implemented": true,
+    "modes": {
+      "userns": false,
+      "netns": true
+    },
+    "missing": [
+      "vm.qemu_missing",
+      "vm.kvm_unavailable"
+    ],
+    "fidelity": "full Linux VM; namespace L1 remains unchanged",
+    "integration_verified": false
+  },
+  "execution_requested": false,
+  "workload": "Fresh process and overlays, no warm-up; one HTTP identity check per guest after readiness. No hold, display or checkpoint.",
+  "groups": [
+    {
+      "guests": 1,
+      "plan": {
+        "runtime_implemented": true,
+        "planning_only": true,
+        "topology_id": "study-l2-1",
+        "vm_nodes": [
+          "guest-1"
+        ],
+        "namespace_nodes": [],
+        "l0_nodes": [],
+        "guest_vcpus": 1,
+        "guest_disk_mb_each": 1536,
+        "checkpoint_requested": false,
+        "guest_memory_mb_each": 256,
+        "guest_fidelity": "l2",
+        "legacy_selection": false,
+        "integration_verified": false,
+        "estimated_memory_mb": 320,
+        "host_memory_reserve_mb": 1024,
+        "storage": "reviewed read-only base; exclusive per-node QCOW2 overlays",
+        "network": "TAPs/bridges inside a dedicated lab namespace; no host uplink or NAT",
+        "nodes": [
+          {
+            "id": "guest-1",
+            "uuid": "45ec67df-9845-457a-a49c-b81dff9eb451",
+            "overlay": "guest-1.qcow2",
+            "interfaces": [
+              {
+                "id": "eth0",
+                "network": "lab",
+                "mac": "02:50:4f:06:00:01",
+                "ipv4": "192.168.240.11"
+              }
+            ]
+          }
+        ],
+        "modes": [
+          "userns",
+          "netns"
+        ]
+      },
+      "runs": [],
+      "status": "not_run",
+      "reason": "userns_kvm_unavailable"
+    },
+    {
+      "guests": 2,
+      "plan": {
+        "runtime_implemented": true,
+        "planning_only": true,
+        "topology_id": "study-l2-2",
+        "vm_nodes": [
+          "guest-1",
+          "guest-2"
+        ],
+        "namespace_nodes": [],
+        "l0_nodes": [],
+        "guest_vcpus": 2,
+        "guest_disk_mb_each": 1536,
+        "checkpoint_requested": false,
+        "guest_memory_mb_each": 256,
+        "guest_fidelity": "l2",
+        "legacy_selection": false,
+        "integration_verified": false,
+        "estimated_memory_mb": 640,
+        "host_memory_reserve_mb": 1024,
+        "storage": "reviewed read-only base; exclusive per-node QCOW2 overlays",
+        "network": "TAPs/bridges inside a dedicated lab namespace; no host uplink or NAT",
+        "nodes": [
+          {
+            "id": "guest-1",
+            "uuid": "45ec67df-9845-457a-a49c-b81dff9eb451",
+            "overlay": "guest-1.qcow2",
+            "interfaces": [
+              {
+                "id": "eth0",
+                "network": "lab",
+                "mac": "02:50:4f:06:00:01",
+                "ipv4": "192.168.240.11"
+              }
+            ]
+          },
+          {
+            "id": "guest-2",
+            "uuid": "ea66cda2-3e23-46cd-b6c0-ed435d8ba2bb",
+            "overlay": "guest-2.qcow2",
+            "interfaces": [
+              {
+                "id": "eth0",
+                "network": "lab",
+                "mac": "02:50:4f:06:00:02",
+                "ipv4": "192.168.240.12"
+              }
+            ]
+          }
+        ],
+        "modes": [
+          "userns",
+          "netns"
+        ]
+      },
+      "runs": [],
+      "status": "not_run",
+      "reason": "userns_kvm_unavailable"
+    },
+    {
+      "guests": 4,
+      "plan": {
+        "runtime_implemented": true,
+        "planning_only": true,
+        "topology_id": "study-l2-4",
+        "vm_nodes": [
+          "guest-1",
+          "guest-2",
+          "guest-3",
+          "guest-4"
+        ],
+        "namespace_nodes": [],
+        "l0_nodes": [],
+        "guest_vcpus": 4,
+        "guest_disk_mb_each": 1536,
+        "checkpoint_requested": false,
+        "guest_memory_mb_each": 256,
+        "guest_fidelity": "l2",
+        "legacy_selection": false,
+        "integration_verified": false,
+        "estimated_memory_mb": 1280,
+        "host_memory_reserve_mb": 1024,
+        "storage": "reviewed read-only base; exclusive per-node QCOW2 overlays",
+        "network": "TAPs/bridges inside a dedicated lab namespace; no host uplink or NAT",
+        "nodes": [
+          {
+            "id": "guest-1",
+            "uuid": "45ec67df-9845-457a-a49c-b81dff9eb451",
+            "overlay": "guest-1.qcow2",
+            "interfaces": [
+              {
+                "id": "eth0",
+                "network": "lab",
+                "mac": "02:50:4f:06:00:01",
+                "ipv4": "192.168.240.11"
+              }
+            ]
+          },
+          {
+            "id": "guest-2",
+            "uuid": "ea66cda2-3e23-46cd-b6c0-ed435d8ba2bb",
+            "overlay": "guest-2.qcow2",
+            "interfaces": [
+              {
+                "id": "eth0",
+                "network": "lab",
+                "mac": "02:50:4f:06:00:02",
+                "ipv4": "192.168.240.12"
+              }
+            ]
+          },
+          {
+            "id": "guest-3",
+            "uuid": "bae9f521-7a1f-404e-8dbd-51fe9c16e437",
+            "overlay": "guest-3.qcow2",
+            "interfaces": [
+              {
+                "id": "eth0",
+                "network": "lab",
+                "mac": "02:50:4f:06:00:03",
+                "ipv4": "192.168.240.13"
+              }
+            ]
+          },
+          {
+            "id": "guest-4",
+            "uuid": "2eb9ef11-32d9-44e4-9282-a1203fd6b45d",
+            "overlay": "guest-4.qcow2",
+            "interfaces": [
+              {
+                "id": "eth0",
+                "network": "lab",
+                "mac": "02:50:4f:06:00:04",
+                "ipv4": "192.168.240.14"
+              }
+            ]
+          }
+        ],
+        "modes": [
+          "userns",
+          "netns"
+        ]
+      },
+      "runs": [],
+      "status": "not_run",
+      "reason": "userns_kvm_unavailable"
+    },
+    {
+      "guests": 8,
+      "plan": {
+        "error_code": "vm.host_cpu_limit"
+      },
+      "runs": [],
+      "status": "not_run",
+      "reason": "vm.host_cpu_limit"
+    },
+    {
+      "guests": 12,
+      "plan": {
+        "error_code": "vm.host_cpu_limit"
+      },
+      "runs": [],
+      "status": "not_run",
+      "reason": "vm.host_cpu_limit"
+    }
+  ]
+}

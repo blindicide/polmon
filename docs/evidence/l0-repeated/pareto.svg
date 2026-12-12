@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="420" viewBox="0 0 840 420" font-family="sans-serif" fill="#162536">
+<rect width="840" height="420" fill="white"/>
+<text x="20" y="28" font-size="18">Граница Парето · 10 узлов · расчёт по нормативам</text>
+<text x="20" y="59">Узлы без стека ОС</text>
+<path d="M75 75 V350 H800" stroke="#162536" fill="none"/>
+<text x="49" y="94">9</text>
+<text x="187.48" y="375" text-anchor="middle">0.017</text>
+<circle cx="187.48" cy="89" r="5" fill="#006d77"/>
+<text x="49" y="123">8</text>
+<text x="250.54" y="375" text-anchor="middle">0.027</text>
+<circle cx="250.54" cy="118" r="5" fill="#006d77"/>
+<text x="49" y="152">7</text>
+<text x="313.60" y="375" text-anchor="middle">0.036</text>
+<circle cx="313.60" cy="147" r="5" fill="#006d77"/>
+<text x="49" y="181">6</text>
+<text x="376.66" y="375" text-anchor="middle">0.046</text>
+<circle cx="376.66" cy="176" r="5" fill="#006d77"/>
+<text x="49" y="210">5</text>
+<text x="439.71" y="375" text-anchor="middle">0.055</text>
+<circle cx="439.71" cy="205" r="5" fill="#006d77"/>
+<text x="49" y="239">4</text>
+<text x="502.77" y="375" text-anchor="middle">0.065</text>
+<circle cx="502.77" cy="234" r="5" fill="#006d77"/>
+<text x="49" y="268">3</text>
+<text x="565.83" y="375" text-anchor="middle">0.074</text>
+<circle cx="565.83" cy="263" r="5" fill="#006d77"/>
+<text x="49" y="297">2</text>
+<text x="628.89" y="375" text-anchor="middle">0.084</text>
+<circle cx="628.89" cy="292" r="5" fill="#006d77"/>
+<text x="49" y="326">1</text>
+<text x="691.94" y="375" text-anchor="middle">0.093</text>
+<circle cx="691.94" cy="321" r="5" fill="#006d77"/>
+<text x="49" y="355">0</text>
+<text x="755.00" y="375" text-anchor="middle">0.103</text>
+<circle cx="755.00" cy="350" r="5" fill="#006d77"/>
+<polyline points="187.48,89 250.54,118 313.60,147 376.66,176 439.71,205 502.77,234 565.83,263 628.89,292 691.94,321 755.00,350" stroke="#006d77" fill="none" stroke-width="2"/>
+<text x="420" y="406" text-anchor="middle">Сумма долей бюджета</text></svg>

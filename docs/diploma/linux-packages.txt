@@ -1,0 +1,13 @@
+f94db4037df9071439889e4accf08b528a2e74a92c9a650f4fa383cf6d9c066c  polmon-client_0.7.2_amd64.deb
+3f761baacf931b0fb677276735b2c74a23be704f73805e1ac2864ba9ae8659ca  polmon-client-0.7.2-1.x86_64.rpm
+1d76352a0a6110f92a167b44069ad02591bf00ad6c9599940093fe79593b1319  polmon-0.7.2-linux-x64.tar.gz
+deb
+{"version": "0.7.2", "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6", "image_bytes": 183697408, "integration_verified": false}
+polmon 0.7.2 self-test: PASS
+local-backend self-test: PASS
+local-backend self-test: PASS
+rpm
+{"version": "0.7.2", "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6", "image_bytes": 183697408, "integration_verified": false}
+polmon 0.7.2 self-test: PASS
+local-backend self-test: PASS
+local-backend self-test: PASS

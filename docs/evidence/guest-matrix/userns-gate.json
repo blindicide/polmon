@@ -1,0 +1,26 @@
+{
+  "status": "NOT_RUN",
+  "started_utc": "20261212T121708Z",
+  "host": {
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "cpu": "AMD EPYC 9354 32-Core Processor",
+    "cpu_virtualization_flag": false,
+    "dev_kvm_accessible": false,
+    "qemu": [],
+    "git_commit": "8306e5ec1b56541f2c09babe2a8275fb5c0db4f1",
+    "git_dirty": true
+  },
+  "modes": [
+    {
+      "mode": "userns",
+      "status": "NOT_RUN",
+      "counts": {
+        "tests": 0
+      },
+      "seconds": 0.2,
+      "not_run_reason": "NOT RUN \u2014 environment unavailable: see readiness reason codes above",
+      "log_tail": null,
+      "evidence": []
+    }
+  ]
+}

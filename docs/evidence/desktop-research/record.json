@@ -1,0 +1,213 @@
+{
+  "version": "0.7.2",
+  "platform": "xcb",
+  "comparison": {
+    "reference": "original",
+    "candidate": "repeat",
+    "statuses": [
+      "succeeded",
+      "succeeded"
+    ],
+    "same_workload": true,
+    "same_environment": true,
+    "allocations": [
+      {
+        "client": "l0",
+        "server": "l0"
+      },
+      {
+        "client": "l0",
+        "server": "l0"
+      }
+    ],
+    "metrics": {
+      "duration_seconds": {
+        "reference": 0.001553,
+        "candidate": 0.001758,
+        "difference": 0.0002050000000000001
+      },
+      "peak_process_rss_bytes": {
+        "reference": 56238080,
+        "candidate": 56918016,
+        "difference": 679936
+      },
+      "captured_frames": {
+        "reference": 4,
+        "candidate": 4,
+        "difference": 0
+      },
+      "captured_bytes": {
+        "reference": 268,
+        "candidate": 268,
+        "difference": 0
+      }
+    },
+    "observations": [
+      {
+        "action": "echo",
+        "kind": "icmp_probe",
+        "reference": true,
+        "candidate": true,
+        "paths": [
+          "l0->l0",
+          "l0->l0"
+        ],
+        "service": null,
+        "elapsed_seconds": [
+          0.0002674679271876812,
+          0.0002107319887727499
+        ],
+        "elapsed_difference_seconds": -5.67359384149313e-05,
+        "status": "compatible"
+      }
+    ],
+    "protocols": {
+      "ARP": {
+        "reference": 2,
+        "candidate": 2,
+        "difference": 0,
+        "status": "compatible",
+        "normalized_error": 0.0,
+        "scale": 2,
+        "tolerance": 0
+      },
+      "ICMP": {
+        "reference": 2,
+        "candidate": 2,
+        "difference": 0,
+        "status": "compatible",
+        "normalized_error": 0.0,
+        "scale": 2,
+        "tolerance": 0
+      }
+    },
+    "same_allocation": true,
+    "same_measurement": true,
+    "status": "compared"
+  },
+  "icmp_frames": 2,
+  "allocation": {
+    "method": "heuristic",
+    "rejected": {
+      "guest": {
+        "l0": [
+          "independent_kernel",
+          "static_http"
+        ],
+        "l1": [
+          "independent_kernel"
+        ]
+      },
+      "namespace": {
+        "l0": [
+          "native_stack",
+          "static_http"
+        ]
+      },
+      "synthetic": {}
+    },
+    "requirements": {
+      "guest": [
+        "independent_kernel",
+        "static_http"
+      ],
+      "namespace": [
+        "native_stack",
+        "static_http"
+      ],
+      "synthetic": [
+        "icmp"
+      ]
+    },
+    "planning_only": true,
+    "combinations": 6,
+    "execution_path": "vm_job",
+    "status": "feasible",
+    "optimal": false,
+    "objective": 1.310703125,
+    "estimated": {
+      "memory_mb": 545,
+      "cpu_millicores": 555,
+      "disk_mb": 4104
+    },
+    "rationale": {
+      "guest": "only_candidate",
+      "namespace": "lowest_remaining_cost",
+      "synthetic": "lowest_remaining_cost"
+    },
+    "allocation": {
+      "guest": {
+        "class": "l2",
+        "objective_share": 1.25,
+        "estimated": {
+          "memory_mb": 512,
+          "cpu_millicores": 500,
+          "disk_mb": 4096
+        }
+      },
+      "namespace": {
+        "class": "l1",
+        "objective_share": 0.0572265625,
+        "estimated": {
+          "memory_mb": 32,
+          "cpu_millicores": 50,
+          "disk_mb": 8
+        }
+      },
+      "synthetic": {
+        "class": "l0",
+        "objective_share": 0.0034765625,
+        "estimated": {
+          "memory_mb": 1,
+          "cpu_millicores": 5,
+          "disk_mb": 0
+        }
+      }
+    }
+  },
+  "plan": {
+    "runtime_implemented": true,
+    "planning_only": true,
+    "topology_id": "three-classes",
+    "vm_nodes": [
+      "guest"
+    ],
+    "namespace_nodes": [
+      "namespace"
+    ],
+    "l0_nodes": [
+      "synthetic"
+    ],
+    "guest_vcpus": 1,
+    "guest_disk_mb_each": null,
+    "checkpoint_requested": false,
+    "guest_memory_mb_each": 256,
+    "guest_fidelity": "l2",
+    "legacy_selection": false,
+    "integration_verified": false,
+    "estimated_memory_mb": 320,
+    "host_memory_reserve_mb": 256,
+    "storage": "reviewed read-only base; exclusive per-node QCOW2 overlays",
+    "network": "TAPs/bridges inside a dedicated lab namespace; no host uplink or NAT",
+    "nodes": [
+      {
+        "id": "guest",
+        "uuid": "5e1fcb71-4ac7-45bc-9d8b-03d7bc25c601",
+        "overlay": "guest.qcow2",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "lab",
+            "mac": "02:50:4f:07:01:01",
+            "ipv4": "192.168.239.11"
+          }
+        ]
+      }
+    ],
+    "modes": [
+      "userns",
+      "netns"
+    ]
+  },
+  "live_deployments": 0
+}

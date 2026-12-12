@@ -1,0 +1,944 @@
+{
+  "started_at": "2026-12-12T12:15:30.005426+00:00",
+  "hardware": {
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "kernel": "6.8.0-151-generic",
+    "architecture": "x86_64",
+    "cpu_model": "AMD EPYC 9354 32-Core Processor",
+    "python": "3.12.3",
+    "logical_cpu_count": 4,
+    "total_memory_bytes": 8328306688,
+    "total_swap_bytes": 6311628800,
+    "available_memory_bytes_at_start": 5192527872,
+    "swap_used_bytes_at_start": 1235693568
+  },
+  "revision": {
+    "commit": "8306e5ec1b56541f2c09babe2a8275fb5c0db4f1",
+    "dirty": true,
+    "python_tree_sha256": "e5121706e0279488261d1a7f7b4d85faf59b77c96108690c5bb80f465ce9b497"
+  },
+  "topology": {
+    "id": "benchmark-l0-50",
+    "address_space": "lab-profile",
+    "networks": [
+      {
+        "id": "benchmark",
+        "ipv4_subnet": "192.168.239.0/24",
+        "kind": null,
+        "layout": null,
+        "group": null,
+        "diagram_role": null,
+        "diagram_latency_ms": null,
+        "diagram_loss_percent": null
+      }
+    ],
+    "nodes": [
+      {
+        "id": "node-000",
+        "group": null,
+        "name": "node-000",
+        "uuid": "b04a7cee-867a-45d9-83a0-d049309d3f52",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:00",
+            "ipv4": "192.168.239.1"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-001",
+        "group": null,
+        "name": "node-001",
+        "uuid": "0ceca4b2-fb5c-475f-93b8-79daea8cafd4",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:01",
+            "ipv4": "192.168.239.2"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-002",
+        "group": null,
+        "name": "node-002",
+        "uuid": "9744efeb-d656-49ef-b7a1-c9c4781580b0",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:02",
+            "ipv4": "192.168.239.3"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-003",
+        "group": null,
+        "name": "node-003",
+        "uuid": "5ac437ee-6bb9-4860-a6e0-bf093cdc8573",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:03",
+            "ipv4": "192.168.239.4"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-004",
+        "group": null,
+        "name": "node-004",
+        "uuid": "7fbc48d3-9608-47cc-a927-4dbdf1027c96",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:04",
+            "ipv4": "192.168.239.5"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-005",
+        "group": null,
+        "name": "node-005",
+        "uuid": "7752c04c-1d9b-4533-aaff-454b41c691d7",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:05",
+            "ipv4": "192.168.239.6"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-006",
+        "group": null,
+        "name": "node-006",
+        "uuid": "043cba15-ca43-4664-b7fb-991668fb5b67",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:06",
+            "ipv4": "192.168.239.7"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-007",
+        "group": null,
+        "name": "node-007",
+        "uuid": "14343970-677b-49bd-9d8c-d65007b2e1e3",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:07",
+            "ipv4": "192.168.239.8"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-008",
+        "group": null,
+        "name": "node-008",
+        "uuid": "b33bf419-56f2-4fa4-a124-4f3adbddc704",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:08",
+            "ipv4": "192.168.239.9"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-009",
+        "group": null,
+        "name": "node-009",
+        "uuid": "d300b482-34c5-4fea-a099-5c66718ce773",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:09",
+            "ipv4": "192.168.239.10"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-010",
+        "group": null,
+        "name": "node-010",
+        "uuid": "836b6b73-6d3c-4787-8524-784f0fcf574c",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:0a",
+            "ipv4": "192.168.239.11"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-011",
+        "group": null,
+        "name": "node-011",
+        "uuid": "dd5a469d-6da2-4329-8c8a-3b355049e271",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:0b",
+            "ipv4": "192.168.239.12"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-012",
+        "group": null,
+        "name": "node-012",
+        "uuid": "6c8f0959-8d76-4f94-b725-da9e8ef8ed92",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:0c",
+            "ipv4": "192.168.239.13"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-013",
+        "group": null,
+        "name": "node-013",
+        "uuid": "df0e589e-4ef8-4307-a608-a5c74d56e520",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:0d",
+            "ipv4": "192.168.239.14"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-014",
+        "group": null,
+        "name": "node-014",
+        "uuid": "7fe508d2-667a-41d7-8e35-f3c99a511b9e",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:0e",
+            "ipv4": "192.168.239.15"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-015",
+        "group": null,
+        "name": "node-015",
+        "uuid": "36664d58-b08a-4ac5-ae7e-04d047eab017",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:0f",
+            "ipv4": "192.168.239.16"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-016",
+        "group": null,
+        "name": "node-016",
+        "uuid": "ab693a92-6423-4fe1-90d9-daa8f03eee38",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:10",
+            "ipv4": "192.168.239.17"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-017",
+        "group": null,
+        "name": "node-017",
+        "uuid": "3827a397-de1a-4e1f-ae42-2ee1d0e467f3",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:11",
+            "ipv4": "192.168.239.18"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-018",
+        "group": null,
+        "name": "node-018",
+        "uuid": "d801bc7d-fd88-49fb-a1e8-ccb5fc0af074",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:12",
+            "ipv4": "192.168.239.19"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-019",
+        "group": null,
+        "name": "node-019",
+        "uuid": "713a335c-0384-4613-b1c2-652fbf1bc46f",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:13",
+            "ipv4": "192.168.239.20"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-020",
+        "group": null,
+        "name": "node-020",
+        "uuid": "c2edf9b5-1fc6-4d5e-99e1-cc98807873d9",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:14",
+            "ipv4": "192.168.239.21"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-021",
+        "group": null,
+        "name": "node-021",
+        "uuid": "70cc4c55-0964-4027-9bf9-55ae14bd089b",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:15",
+            "ipv4": "192.168.239.22"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-022",
+        "group": null,
+        "name": "node-022",
+        "uuid": "2a7e1a0f-acb7-4713-9b2b-a5964bc41617",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:16",
+            "ipv4": "192.168.239.23"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-023",
+        "group": null,
+        "name": "node-023",
+        "uuid": "7fdb8233-8f74-4bda-a15b-1ff20e4e2a03",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:17",
+            "ipv4": "192.168.239.24"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-024",
+        "group": null,
+        "name": "node-024",
+        "uuid": "75977852-ce85-4a5f-8f0e-405c00b20317",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:18",
+            "ipv4": "192.168.239.25"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-025",
+        "group": null,
+        "name": "node-025",
+        "uuid": "ace33edc-5ee4-4376-8a05-ac8f7ea6e938",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:19",
+            "ipv4": "192.168.239.26"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-026",
+        "group": null,
+        "name": "node-026",
+        "uuid": "9982c57f-1d60-4002-9bbb-2a99390d8cfd",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:1a",
+            "ipv4": "192.168.239.27"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-027",
+        "group": null,
+        "name": "node-027",
+        "uuid": "b976f5e5-094c-4c9b-ada2-0eb0ecc19964",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:1b",
+            "ipv4": "192.168.239.28"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-028",
+        "group": null,
+        "name": "node-028",
+        "uuid": "0d1e3014-6c4e-4222-889b-99f9059404ce",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:1c",
+            "ipv4": "192.168.239.29"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-029",
+        "group": null,
+        "name": "node-029",
+        "uuid": "96ba87fd-d365-4509-beb1-7eb7bb3c2ce8",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:1d",
+            "ipv4": "192.168.239.30"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-030",
+        "group": null,
+        "name": "node-030",
+        "uuid": "df17406b-07b0-47b0-988b-a7b09d218272",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:1e",
+            "ipv4": "192.168.239.31"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-031",
+        "group": null,
+        "name": "node-031",
+        "uuid": "f757cca9-d729-4852-8b4d-83f99fc9a316",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:1f",
+            "ipv4": "192.168.239.32"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-032",
+        "group": null,
+        "name": "node-032",
+        "uuid": "476f6eeb-a192-4e11-bd44-6b3a438f5684",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:20",
+            "ipv4": "192.168.239.33"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-033",
+        "group": null,
+        "name": "node-033",
+        "uuid": "be507ebd-e5a4-4027-a684-b44a4c654d40",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:21",
+            "ipv4": "192.168.239.34"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-034",
+        "group": null,
+        "name": "node-034",
+        "uuid": "fc7c33ef-59d3-4636-89a5-620fb3a7af02",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:22",
+            "ipv4": "192.168.239.35"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-035",
+        "group": null,
+        "name": "node-035",
+        "uuid": "266a0df7-cba6-4976-9bb5-edd24d7a7ea2",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:23",
+            "ipv4": "192.168.239.36"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-036",
+        "group": null,
+        "name": "node-036",
+        "uuid": "48580729-b9c9-44c6-9ea8-9a44cc32831c",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:24",
+            "ipv4": "192.168.239.37"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-037",
+        "group": null,
+        "name": "node-037",
+        "uuid": "f88889de-c273-4666-9d4b-a2cbb857a934",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:25",
+            "ipv4": "192.168.239.38"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-038",
+        "group": null,
+        "name": "node-038",
+        "uuid": "08597339-4635-49ea-9e64-370d46b8d42b",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:26",
+            "ipv4": "192.168.239.39"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-039",
+        "group": null,
+        "name": "node-039",
+        "uuid": "06edead1-2a99-4e38-b319-b73130491f3f",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:27",
+            "ipv4": "192.168.239.40"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-040",
+        "group": null,
+        "name": "node-040",
+        "uuid": "e6c65fe6-8aee-4c29-98cb-fcf8b6f4da65",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:28",
+            "ipv4": "192.168.239.41"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-041",
+        "group": null,
+        "name": "node-041",
+        "uuid": "a78b6ba1-2d48-456d-99ef-6be6c8b23f3b",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:29",
+            "ipv4": "192.168.239.42"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-042",
+        "group": null,
+        "name": "node-042",
+        "uuid": "baae8257-5370-4dbc-91ad-195257e6972d",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:2a",
+            "ipv4": "192.168.239.43"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-043",
+        "group": null,
+        "name": "node-043",
+        "uuid": "9b1b31dc-4503-4d90-af66-1cad9d51db84",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:2b",
+            "ipv4": "192.168.239.44"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-044",
+        "group": null,
+        "name": "node-044",
+        "uuid": "78d6f588-6c3b-48a4-b0b5-a787b635b623",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:2c",
+            "ipv4": "192.168.239.45"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-045",
+        "group": null,
+        "name": "node-045",
+        "uuid": "7582166a-d376-4ae7-a521-6f13451e35e3",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:2d",
+            "ipv4": "192.168.239.46"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-046",
+        "group": null,
+        "name": "node-046",
+        "uuid": "9a67bcb8-8107-4d84-b5b0-fbf5f5413c5d",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:2e",
+            "ipv4": "192.168.239.47"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-047",
+        "group": null,
+        "name": "node-047",
+        "uuid": "874ba844-27f4-4abf-ab6d-9d81cdb86be2",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:2f",
+            "ipv4": "192.168.239.48"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-048",
+        "group": null,
+        "name": "node-048",
+        "uuid": "d42f0898-d05e-4830-9001-3384f8c94cf3",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:30",
+            "ipv4": "192.168.239.49"
+          }
+        ],
+        "resources": null,
+        "services": []
+      },
+      {
+        "id": "node-049",
+        "group": null,
+        "name": "node-049",
+        "uuid": "df5e4f25-cb2c-4c56-9b4b-4e204702b4e5",
+        "layout": null,
+        "class": "l0",
+        "interfaces": [
+          {
+            "id": "eth0",
+            "network": "benchmark",
+            "mac": "02:00:00:01:00:31",
+            "ipv4": "192.168.239.50"
+          }
+        ],
+        "resources": null,
+        "services": []
+      }
+    ]
+  },
+  "requested": 10000,
+  "completed": 10000,
+  "capture_limit": 64,
+  "echoes_per_cycle": 98,
+  "status": "passed",
+  "elapsed_seconds": 66.01377275702544
+}

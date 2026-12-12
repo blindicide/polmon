@@ -1,0 +1,34 @@
+id: study-l2-2
+address_space: lab-profile
+networks:
+- id: lab
+  ipv4_subnet: 192.168.240.0/24
+nodes:
+- id: guest-1
+  name: guest-1
+  uuid: 45ec67df-9845-457a-a49c-b81dff9eb451
+  class: l2
+  interfaces:
+  - id: eth0
+    network: lab
+    mac: 02:50:4f:06:00:01
+    ipv4: 192.168.240.11
+  services:
+  - id: web
+    protocol: tcp
+    port: 8080
+    implementation: static_http
+- id: guest-2
+  name: guest-2
+  uuid: ea66cda2-3e23-46cd-b6c0-ed435d8ba2bb
+  class: l2
+  interfaces:
+  - id: eth0
+    network: lab
+    mac: 02:50:4f:06:00:02
+    ipv4: 192.168.240.12
+  services:
+  - id: web
+    protocol: tcp
+    port: 8080
+    implementation: static_http
