@@ -6,6 +6,20 @@ job), use concurrency groups, cache pip downloads keyed on `pyproject.toml`, and
 `timeout-minutes` on every job. Checkouts do not persist credentials, and pull-request jobs receive
 no repository secrets.
 
+The Linux CI leg also runs `python scripts/check-research.py`: it checks the
+retained raw tables, recalculates statistics and figures in temporary storage,
+runs the isolated L0 demonstration, checks the recorded ns-3 observations and
+verifies the L2 planning matrix separately from real guest execution. The
+screenshots job includes `scripts/ui-research.py` for bilingual comparisons,
+traffic inspection and the optimizer → deployment → VM-plan workflow.
+
+Both `build-linux.yml` and the Windows portable build run
+`scripts/check-packaged-restart.py` against an extracted application. The test
+interrupts an active synthetic wait, checks recovery on the next launch, repeats
+an earlier successful experiment, closes the server by EOF and verifies persisted
+comparisons on a third launch. Results are `linux-restart.json` and
+`windows-portable-restart.json` in the respective evidence artifacts.
+
 | Workflow | Trigger | What it proves |
 |---|---|---|
 | `ci.yml` | push to `main`, pull requests, manual | Current test matrix: `ubuntu-latest` and `windows-latest`: Ruff; every entry point prints `polmon <version>`; `polmon-client --self-test`; rootless unit + integration tests; the `pytest-qt` GUI suite (Linux: `xvfb-run`, platform `xcb`; Windows: `QT_QPA_PLATFORM=offscreen`); the client on the native platform (`--smoke-start`); the small rootless benchmark (Linux). JUnit and combined coverage XML are uploaded per OS (`test-results-<os>`) and summarised in the run; on Linux the combined line coverage of the rootless and GUI runs must stay at or above 80 % (`--cov-fail-under=80`; 84 % at v0.2.1). A `UI screenshots` job renders every page from the running client against a real backend and runs the live end-to-end demonstration (artifact `ui-screenshots`). `dependency-audit` runs `pip-audit` over the pinned `dev`, `gui` and `build` sets. |

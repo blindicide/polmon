@@ -1,5 +1,14 @@
 # Linux build
 
+For a Debian 12 compatibility build on a newer x86-64 Linux host, install Docker,
+`uv`, `rpm`, `dpkg-dev`, `binutils` and `gzip`, sync `.venv` and fetch the pinned VM image as
+below. Run `bash scripts/build-bookworm.sh /path/to/empty-output-directory`.
+The script freezes the application in a pinned Python 3.12 Bookworm container
+using the frozen dependency lock, runs both self-tests and creates the native
+packages and tarball on the host. This build targets Debian 12 (glibc 2.36);
+it does not establish compatibility with the older CI baseline. Freezing with
+Ubuntu 24.04's system Python instead can require GLIBC_2.38 at startup.
+
 The `Build Linux` workflow builds one PyInstaller client bundle with the full Linux backend module
 graph and SQLite. A small `polmon-backend` launcher re-enters the frozen client in backend mode;
 neither Python nor a source checkout is needed. The same bundle is distributed as a tarball, a
