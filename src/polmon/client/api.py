@@ -319,6 +319,9 @@ class ApiClient:
     def fidelity_plan(self, document: dict) -> dict[str, object]:
         return self._dict("POST", "/v1/fidelity/plan", document)
 
+    def evaluate_references(self) -> dict:
+        return self._dict("POST", "/v1/references/evaluate")
+
     def run_experiment(
         self, experiment_id: str, topology_id: str, scenario_source: str, *, wait: bool = True
     ) -> dict[str, object]:
@@ -351,6 +354,13 @@ class ApiClient:
     def report(self, experiment_id: str) -> dict[str, object]:
         return self._dict("GET", f"/v1/experiments/{_segment(experiment_id)}/report")
 
+    def experiment_inputs(self, experiment_id: str) -> dict:
+        return self._dict("GET", f"/v1/experiments/{_segment(experiment_id)}/inputs")
+
+    def compare_experiments(self, reference: str, candidate: str) -> dict:
+        path = f"/v1/experiments/{_segment(reference)}/compare/{_segment(candidate)}"
+        return self._dict("GET", path)
+
     def report_markdown(self, experiment_id: str) -> str:
         path = f"/v1/experiments/{_segment(experiment_id)}/report/markdown"
         markdown = self._dict("GET", path).get("markdown")
@@ -361,6 +371,10 @@ class ApiClient:
     def capture(self, experiment_id: str, *, limit: int = 1_073_741_824) -> bytes:
         """The experiment's PCAP capture (bounded by the backend's capture limit)."""
         return self._bytes(f"/v1/experiments/{_segment(experiment_id)}/capture", limit=limit)
+
+    def traffic(self, experiment_id: str, **filters) -> dict:
+        query = urllib.parse.urlencode({k: v for k, v in filters.items() if v is not None})
+        return self._dict("GET", f"/v1/experiments/{_segment(experiment_id)}/traffic?{query}")
 
     def cancel_experiment(self, experiment_id: str) -> dict[str, object]:
         return self._dict("POST", f"/v1/experiments/{_segment(experiment_id)}/cancel")
@@ -394,6 +408,12 @@ class ApiClient:
 
     def vm_job(self, job_id: str) -> dict[str, object]:
         return self._dict("GET", f"/v1/vm/jobs/{_segment(job_id)}")
+
+    def vm_inputs(self, job_id: str) -> dict[str, object]:
+        return self._dict("GET", f"/v1/vm/jobs/{_segment(job_id)}/recreate")
+
+    def vm_display(self, job_id: str) -> dict[str, object]:
+        return self._dict("GET", f"/v1/vm/jobs/{_segment(job_id)}/display", timeout=10)
 
     def vm_jobs(self) -> list[dict[str, object]]:
         return self._list("/v1/vm/jobs")

@@ -120,6 +120,34 @@ def test_cli_requires_large_for_counts_above_fifty(tmp_path) -> None:
         cli.main(["l0", "--repeats", "0", "--output-dir", str(tmp_path)])
 
 
+@pytest.mark.parametrize("flag,value", [
+    ("--idle-seconds", "nan"), ("--max-run-seconds", "inf"), ("--max-run-seconds", "nan")
+])
+def test_invalid_worker_times_are_rejected(flag, value):
+    with pytest.raises(SystemExit, match=flag):
+        cli.main(["l0", flag, value])
+
+
+def test_cleanup_failure_stops_repeats_and_preserves_evidence(monkeypatch, tmp_path, capsys):
+    calls = []
+
+    def worker(kind, params, *, timeout):
+        calls.append(params["repeat"])
+        return {**params, "cleanup_complete": False}
+
+    monkeypatch.setattr(cli, "run_worker", worker)
+    monkeypatch.setattr(cli, "hardware", lambda: {"previous_runs": len(calls)})
+    assert cli.main(["l0", "--json", "--output-dir", str(tmp_path)]) == cli.EXIT_ABORTED
+    result = json.loads(capsys.readouterr().out)
+    assert calls == [1]
+    assert result == json.loads(next(tmp_path.glob("*.json")).read_bytes())
+    assert result["status"] == "aborted"
+    assert result["hardware"]["previous_runs"] == 0
+    assert "cleanup incomplete" in result["error"]["message"]
+    assert result["error"]["message_code"] == "benchmark.cleanup_incomplete"
+    assert result["measurements"][0]["cleanup_complete"] is False
+
+
 def test_cli_aborts_and_retains_partial_results_when_admission_fails(tmp_path, capsys) -> None:
     code = cli.main(
         ["l0", "--counts", "10", "25", "--max-endpoints", "20", "--output-dir", str(tmp_path)]
@@ -179,6 +207,8 @@ def test_l0_run_once_measures_and_cleans_up_in_process() -> None:
     row = synthetic.run_once(10, 1, 0.0)
     assert row["fidelity"] == "L0" and row["cleanup_complete"] is True
     assert row["traffic_attempts"] == 18 and row["packet_loss_percent"] == 0.0
+    assert row["traffic_frames"] == 54 and row["traffic_frame_bytes"] > 0
+    assert row["warm_jitter_ms"] >= 0 and row["frame_bytes_per_second"] > 0
     assert row["python_heap_deployed_bytes"] > 0
     assert row["latency_p95_ms"] >= row["latency_p50_ms"] > 0
 

@@ -163,6 +163,7 @@ def test_l0_only_deployment_is_refused_in_ui_with_linux_guidance(
         ]
     )
     deployment = window.pages["deployment"]
+    assert deployment.table_state.title.text() == tr("deployment.empty")
     deployment.target.setCurrentIndex(deployment.target.findData("needs-linux"))
     deployment.deploy()
     problem = deployment.banner.problem
@@ -294,6 +295,9 @@ def test_real_benchmark_result_is_listed_and_inspectable(window, qtbot, live_bac
     page.results.selectRow(0)
     qtbot.waitUntil(lambda: page.measurements.rowCount() == 1, timeout=10_000)
     assert "l0" in page.summary.toPlainText().lower()
+    assert page.analysis["complete"]
+    page.metric_selector.setCurrentText("creation_seconds")
+    assert "creation_seconds" in page.plot.svg and "n=1" in page.plot.svg
 
 
 def test_documents_save_with_ctrl_s_and_telemetry_exports_csv(

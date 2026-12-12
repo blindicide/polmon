@@ -1,3 +1,6 @@
+import json
+from dataclasses import asdict
+
 import pytest
 
 from polmon.research.analysis import (
@@ -7,7 +10,7 @@ from polmon.research.analysis import (
     prediction_error,
     summarize,
 )
-from polmon.research.prediction import fit_l0_heap
+from polmon.research.prediction import admission_profile, fit_l0_heap, fit_profile
 
 
 def test_prediction_requires_calibration_and_uses_an_intercept():
@@ -29,6 +32,35 @@ def test_statistics_keep_outliers_and_preserve_missing_intervals():
     assert cliffs_delta([3], [2, 2]) == 1
     with pytest.raises(ValueError):
         summarize([float("nan")])
+
+
+def test_joint_calibration_distinguishes_overhead_and_rejects_collinear_data():
+    rows = [
+        ({"l0": n, "networks": b}, 1024 + 30 * n + 4 * b)
+        for n in (1, 2, 8, 20) for b in (1, 2)
+    ]
+    profile = fit_profile("incremental_memory_bytes", rows)
+    predicted = profile.estimate({"l0": 30, "networks": 3})
+    assert predicted["status"] == "extrapolated"
+    assert predicted["outside_ranges"] == ["l0", "networks"]
+    assert predicted["predicted_bytes"] == pytest.approx(1936)
+    assert predicted["with_margin_bytes"] >= 1936
+    with pytest.raises(ValueError, match="collinear"):
+        fit_profile("rss", [({"l0": n, "interfaces": n}, n) for n in range(5)])
+
+
+def test_calibrated_ranges_survive_json_and_exclude_post_run_features():
+    model = fit_profile("incremental_memory_bytes", [({"l0": n}, 12 * n) for n in (2, 4, 8)])
+    data = json.loads(json.dumps(asdict(model)))
+    imported = admission_profile(data)
+    assert imported.estimate({"l0": 6})["status"] == "estimated"
+    assert imported.estimate({"l0": 12})["status"] == "extrapolated"
+    assert imported.estimate({"l0": 3, "l1": 1})["status"] == "unsupported"
+    with pytest.raises(ValueError, match="invalid_ranges"):
+        admission_profile({**data, "ranges": {"l0": [8, 2]}})
+    with pytest.raises(ValueError, match="unknown_admission_feature"):
+        admission_profile({"metric": "incremental_memory_bytes", "fixed": 0,
+                           "coefficients": {"retained_frame_bytes": 1}})
 
 
 def test_error_and_unsupported_are_distinct():

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import statistics
 import time
 import tracemalloc
+from itertools import pairwise
 
 from polmon.backends.synthetic.backend import SyntheticBackend
 from polmon.backends.synthetic.engine import SyntheticEngineError
@@ -130,7 +132,8 @@ def run_once(endpoint_count: int, repeat: int, idle_seconds: float) -> dict[str,
     idle_wall_seconds = time.perf_counter() - idle_start
     idle_cpu_seconds = time.process_time() - idle_cpu_start
 
-    network = SyntheticProtocolNetwork(backend.engine)
+    # Cold ARP + echo and warm echo produce six frames per destination.
+    network = SyntheticProtocolNetwork(backend.engine, capture_limit=6 * (endpoint_count - 1))
     cold = _traffic_round(network, topology)  # includes ARP resolution
     warm = _traffic_round(network, topology)  # ARP cache hits only
     after_traffic = resource_snapshot(active_endpoints=endpoint_count)
@@ -154,6 +157,9 @@ def run_once(endpoint_count: int, repeat: int, idle_seconds: float) -> dict[str,
     attempts = cold[1] + warm[1]
     successes = cold[2] + warm[2]
     all_latencies = cold[0] + warm[0]
+    traffic_seconds = cold[3] + warm[3]
+    frame_bytes = sum(map(len, network.capture))
+    variation = [abs(a - b) for a, b in pairwise(warm[0])]
     heap = traced_heap(endpoint_count)
     return {
         "fidelity": "L0",
@@ -184,7 +190,11 @@ def run_once(endpoint_count: int, repeat: int, idle_seconds: float) -> dict[str,
         "traffic_attempts": attempts,
         "traffic_successes": successes,
         "packet_loss_percent": ((attempts - successes) / attempts) * 100 if attempts else 0.0,
-        "traffic_wall_seconds": cold[3] + warm[3],
+        "traffic_wall_seconds": traffic_seconds,
+        "traffic_frames": len(network.capture),
+        "traffic_frame_bytes": frame_bytes,
+        "frame_bytes_per_second": frame_bytes / traffic_seconds if traffic_seconds else None,
+        "warm_jitter_ms": statistics.fmean(variation) if variation else None,
         "traffic_cpu_seconds": cold[4] + warm[4],
         "traffic_cpu_microseconds_per_echo": (
             ((cold[4] + warm[4]) / successes) * 1_000_000 if successes else None

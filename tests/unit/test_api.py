@@ -1,9 +1,13 @@
+from copy import deepcopy
 from pathlib import Path
 
+import pytest
+import yaml
 from fastapi.testclient import TestClient
 
 from polmon.api.control import ControlPlane
 from polmon.backend import create_app
+from polmon.reporting.records import compare
 from polmon.version import __version__
 
 TOPOLOGY = Path(__file__).parents[2] / "examples/topologies/hybrid-small.yml"
@@ -190,6 +194,14 @@ cleanup_policy: never
     html = client.get("/v1/experiments/repeat-one/report/html")
     assert html.headers["content-type"].startswith("text/html")
     assert "repeat-one" in html.text and "report-ping" in html.text
+    assert "<svg" in html.text and "sensor-1" in html.text
+    url = "/v1/experiments/repeat-one/traffic"
+    traffic = client.get(url, params={"node": "sensor-1", "protocol": "ICMP"}).json()
+    assert len(traffic["flows"]) == len(traffic["packets"]) == 2
+    assert {flow["source"] for flow in traffic["flows"]} == {"sensor-1", "service-1"}
+    assert traffic["time_source"] == "observation_wall_clock"
+    assert client.get(url, params={"start_us": 4, "end_us": 2}).status_code == 422
+    assert client.get(url, params={"node": "absent"}).json()["packets"] == []
     csv = client.get("/v1/experiments/repeat-one/report/csv")
     assert csv.headers["content-type"].startswith("text/csv")
     assert "report-ping" in csv.text and "expected_vs_actual" in csv.text
@@ -211,7 +223,63 @@ cleanup_policy: never
     assert reset.json() == {"state": "reset", "deployments_destroyed": 1, "lab_reclaimed": 0}
     second = run("repeat-two")
     assert second["status"] == "succeeded"
+    inputs = client.get("/v1/experiments/repeat-one/inputs").json()
+    assert inputs["checksum_verified"] and not inputs["dependency_changes"]
+    assert "report-ping" in inputs["scenario_yaml"]
+    assert document["topology"]["nodes"][0]["uuid"] in inputs["topology_yaml"]
+    paired = client.get("/v1/experiments/repeat-one/compare/repeat-two").json()
+    assert paired["status"] == "compared"
+    assert paired["observations"][0]["status"] == "compatible"
+    assert paired["metrics"]["captured_frames"]["difference"] == 0
+    assert paired["protocols"]["ARP"]["reference"] == 2
+    assert paired["protocols"]["ICMP"]["normalized_error"] == 0
+    assert paired["observations"][0]["elapsed_difference_seconds"] is not None
+    modified = deepcopy(document)
+    modified["environment"]["logical_cpus"] += 1
+    pair = compare(document, modified)
+    assert pair["status"] == "partial"
+    assert pair["metrics"]["duration_seconds"]["difference"] is None
+    assert pair["observations"][0]["elapsed_difference_seconds"] is None
+    modified = deepcopy(document)
+    modified["capture"]["dropped_frames"] = 1
+    assert not compare(document, modified)["protocols"]
+    modified["scenario"]["id"] = "renamed"
+    with pytest.raises(ValueError, match="checksum"):
+        compare(document, modified)
     assert client.post("/v1/reset").json()["deployments_destroyed"] == 1
+
+
+def test_isolated_l0_pair_is_an_observed_negative_not_an_executor_failure(tmp_path):
+    source = yaml.safe_load(l0_source())
+    source["networks"].append({"id": "other", "ipv4_subnet": "192.168.236.0/24"})
+    source["nodes"][1]["interfaces"][0].update(network="other", ipv4="192.168.236.20")
+    with TestClient(create_app(ControlPlane(tmp_path, l0_only=True))) as client:
+        for index in (1, 2):
+            name = f"copy-{index}"
+            source["id"] = name
+            assert client.post("/v1/topologies", json={"yaml": yaml.safe_dump(source)}).is_success
+            assert client.post(f"/v1/deployments/{name}").is_success
+            scenario = f"""id: segmented-{index}
+required_topology: {name}
+initial_conditions: [topology_deployed]
+permitted_actions: [icmp_probe]
+sequence:
+  - {{id: isolated, kind: icmp_probe, source: sensor-1, target: service-1}}
+timeout_seconds: 5
+success_conditions:
+  - {{action: isolated, field: success, equals: false}}
+cleanup_policy: always
+"""
+            result = client.post("/v1/experiments", json={
+                "experiment_id": f"negative-{index}", "topology_id": name,
+                "scenario_yaml": scenario,
+            }).json()
+            assert result["status"] == "succeeded"
+            assert result["observations"][0]["detail"] == "unreachable"
+        pair = client.get("/v1/experiments/negative-1/compare/negative-2").json()
+        assert pair["same_workload"] and pair["observations"][0]["status"] == "compatible"
+        assert pair["observations"][0]["reference"] is False
+        assert pair["metrics"]["captured_frames"]["reference"] == 0
 
 
 def test_scenario_validation_failure_cleans_deployment(tmp_path) -> None:
@@ -400,10 +468,12 @@ success_conditions:
         control = ControlPlane(directory, limits=limits)
         (directory / "earlier-artifacts.bin").write_bytes(b"\0" * 600_000)
         client = TestClient(create_app(control))
-        topology_id = client.post("/v1/topologies", json={"yaml": l0_source()}).json()[
+        # A nonzero deployment disk request is rejected before the experiment gate.
+        source = l0_source().replace("disk_mb: 8", "disk_mb: 0")
+        topology_id = client.post("/v1/topologies", json={"yaml": source}).json()[
             "topology_id"
         ]
-        client.post(f"/v1/deployments/{topology_id}")
+        assert client.post(f"/v1/deployments/{topology_id}").is_success
         response = client.post(
             "/v1/experiments",
             json={

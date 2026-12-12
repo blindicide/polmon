@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections import deque
 from dataclasses import dataclass
 from ipaddress import IPv4Address
 
@@ -12,6 +11,7 @@ from polmon.backends.synthetic.engine import (
     SyntheticEngineError,
 )
 from polmon.networking.arp import ARP_REPLY, ArpPacket
+from polmon.networking.capture import CaptureWindow
 from polmon.networking.ethernet import EthernetFrame
 from polmon.networking.icmp import ECHO_REPLY, ECHO_REQUEST, IcmpEcho
 from polmon.networking.ipv4 import IP_PROTOCOL_ICMP, IPv4Packet
@@ -37,7 +37,7 @@ class SyntheticProtocolNetwork:
     def __init__(self, engine: SyntheticEngine, *, capture_limit: int = 1_024) -> None:
         self.engine = engine
         self.arp_cache: dict[str, dict[IPv4Address, str]] = {}
-        self.capture: deque[bytes] = deque(maxlen=capture_limit)
+        self.capture = CaptureWindow(capture_limit)
         self._sequence = 0
 
     def ping(

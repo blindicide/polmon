@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
@@ -5,6 +7,7 @@ from pydantic import ValidationError
 from polmon.api.control import ControlPlane
 from polmon.backend import create_app
 from polmon.research.fidelity import PlanRequest, plan
+from polmon.topology.io import load_topology, parse_topology
 
 BUDGET = dict(memory_mb=1024, cpu_millicores=2000, disk_mb=8192)
 
@@ -61,3 +64,19 @@ def test_plan_api_is_advisory_and_does_not_change_runtime(tmp_path):
         assert response.json()["planning_only"]
         assert not client.get("/v1/health").json()["capabilities"]["l2"]
         assert client.get("/v1/topologies").json() == []
+
+
+def test_optimizer_preserves_services_and_identity_in_importable_proposal():
+    topology = load_topology(Path(__file__).parents[2] / "examples/topologies/three-classes.yml")
+    nodes = [{"id": n.id} for n in topology.nodes]
+    result = plan(request(nodes, topology=topology))
+    proposed = parse_topology(result["topology_yaml"])
+    assert [n.node_class for n in proposed.nodes] == ["l1", "l1", "l0"]
+    assert [n.uuid for n in proposed.nodes] == [n.uuid for n in topology.nodes]
+    assert result["execution_path"] == "deployment"
+    assert result["rejected"]["guest"]["l0"] == ["static_http"]
+    assert topology.nodes[0].node_class == "l2"
+    nodes[0]["required"] = ["independent_kernel"]
+    assert plan(request(nodes, topology=topology))["execution_path"] == "vm_job"
+    with pytest.raises(ValidationError):
+        request(nodes[1:], topology=topology)

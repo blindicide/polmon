@@ -142,7 +142,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     defaults = ResourceLimits()
     parser.add_argument("--max-endpoints", type=int, default=defaults.max_endpoint_count)
+    parser.add_argument("--memory-profile", type=Path, help="Local calibrated RSS profile JSON")
     parser.add_argument("--max-namespaces", type=int, default=defaults.max_active_namespaces)
+    parser.add_argument("--max-cpu-millicores", type=int, default=defaults.max_cpu_millicores)
+    parser.add_argument(
+        "--max-deployment-disk-mb", type=int, default=defaults.max_deployment_disk_mb
+    )
     parser.add_argument(
         "--max-concurrent-experiments",
         type=int,
@@ -258,6 +263,8 @@ def main(argv: list[str] | None = None) -> int:
     limits = ResourceLimits(
         max_endpoint_count=args.max_endpoints,
         max_active_namespaces=args.max_namespaces,
+        max_cpu_millicores=args.max_cpu_millicores,
+        max_deployment_disk_mb=args.max_deployment_disk_mb,
         max_concurrent_experiments=args.max_concurrent_experiments,
         max_capture_bytes=args.max_capture_bytes,
         max_experiment_duration_seconds=args.max_experiment_seconds,
@@ -277,7 +284,19 @@ def main(argv: list[str] | None = None) -> int:
     )
     l0_only = args.local_l0_only or sys.platform == "win32"
     try:
-        control = ControlPlane(args.data_dir, limits=limits, l0_only=l0_only)
+        profile = None
+        if args.memory_profile:
+            from polmon.research.prediction import admission_profile
+
+            try:
+                if args.memory_profile.stat().st_size > 16_384:
+                    raise ValueError("profile too large")
+                profile = admission_profile(json.loads(args.memory_profile.read_text("utf-8")))
+            except (TypeError, AttributeError, ValueError) as error:
+                raise SystemExit(f"polmon-backend: invalid memory profile: {error}") from None
+        control = ControlPlane(
+            args.data_dir, limits=limits, l0_only=l0_only, memory_profile=profile
+        )
     except (OSError, sqlite3.Error) as error:
         raise SystemExit(
             f"polmon-backend: cannot use data directory {args.data_dir.absolute()}: {error}; "

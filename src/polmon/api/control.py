@@ -23,6 +23,7 @@ from polmon.backends.hybrid.backend import HybridBackend
 from polmon.backends.namespace.backend import NamespaceBackend
 from polmon.backends.namespace.journal import LabJournal
 from polmon.backends.synthetic.backend import SyntheticBackend
+from polmon.backends.synthetic.engine import SyntheticEngineError
 from polmon.console import ConsoleSessions
 from polmon.core.diagnostics import ResourceSnapshot, fidelity_readiness, resource_snapshot
 from polmon.core.errors import ConfigurationError, PolmonError
@@ -31,6 +32,7 @@ from polmon.library import YamlLibrary
 from polmon.orchestration import Orchestrator
 from polmon.orchestration.lifecycle import LifecycleState
 from polmon.reporting import write_experiment_report
+from polmon.research.prediction import MemoryProfile
 from polmon.resources import AdmissionController, ResourceLimits, ResourceMonitor
 from polmon.resources.analytics import ResourceAnalytics, Subject
 from polmon.resources.policy import ResourceLimitError, directory_size_bytes
@@ -79,12 +81,18 @@ class SyntheticScenarioExecutor:
         if action.kind is not ActionKind.ICMP_PROBE:
             return Observation(action.id, False, "unsupported")
         target = next(node for node in topology.nodes if node.id == action.target)
-        result = self.network.ping(action.source, target.interfaces[0].ipv4)
+        metadata = {"protocol": "icmp", "target": action.target, "path": "l0->l0"}
+        try:
+            result = self.network.ping(action.source, target.interfaces[0].ipv4)
+        except SyntheticEngineError as error:
+            if error.message_code != "synthetic.no_endpoint_for_ipv4":
+                raise
+            return Observation(action.id, False, "unreachable", metadata)
         return Observation(
             action.id,
             True,
             "reachable",
-            {"sequence": result.sequence, "target": action.target},
+            {**metadata, "sequence": result.sequence, "arp_resolved": result.arp_resolved},
         )
 
 
@@ -106,6 +114,7 @@ class ControlPlane:
         limits: ResourceLimits | None = None,
         snapshot: Callable[[], ResourceSnapshot] = resource_snapshot,
         l0_only: bool = False,
+        memory_profile: MemoryProfile | None = None,
     ) -> None:
         self.data_directory = Path(data_directory)
         self.data_directory.mkdir(parents=True, exist_ok=True)
@@ -143,7 +152,9 @@ class ControlPlane:
         )
         self.l0_only = l0_only
         self._snapshot = snapshot
-        self.admission = AdmissionController(self.limits, snapshot=self._snapshot)
+        self.admission = AdmissionController(
+            self.limits, snapshot=self._snapshot, profile=memory_profile
+        )
         self.deployment_seconds: dict[str, float] = {}
         self.progress: dict[str, dict[str, object]] = {}
         self.experiment_threads: dict[str, Thread] = {}
@@ -232,10 +243,12 @@ class ControlPlane:
             topology_deployment_seconds=seconds,
         )
 
-    @staticmethod
-    def _describe(topology: Topology) -> dict[str, object]:
+    def _describe(self, topology: Topology) -> dict[str, object]:
         return {
             "valid": True,
+            "diagram_only": topology.diagram_only,
+            "memory_prediction": self.admission.prediction(topology),
+            "reserved_memory_mb": self.admission.reserved_memory_mb(topology),
             "topology_id": topology.id,
             "normalized_yaml": dump_topology(topology),
             "resources": topology.estimate_resources().model_dump(mode="json"),
@@ -375,7 +388,7 @@ class ControlPlane:
             return SyntheticBackend()
         if NodeClass.L2 in classes:
             raise ConfigurationError(
-                "L2 virtual-machine execution is not implemented",
+                "Standard deployment does not run L2 guests; use experimental VM jobs",
                 message_code="fidelity.l2_not_implemented",
             )
         readiness = fidelity_readiness()
@@ -427,6 +440,11 @@ class ControlPlane:
             if topology_id in self.deployments:
                 return self.deployment(topology_id)
             topology = self._topology(topology_id)
+            if topology.diagram_only:
+                raise ConfigurationError(
+                    "Conceptual elements cannot be deployed",
+                    message_code="topology.diagram_only",
+                )
             if self.l0_only and any(node.node_class is not NodeClass.L0 for node in topology.nodes):
                 raise ConfigurationError(
                     "Local backend supports L0 synthetic nodes only; L1/L2 requires a polmon "
@@ -435,7 +453,7 @@ class ControlPlane:
                     message_code="fidelity.l0_only",
                 )
             deployed = [self._topology(item) for item in self.deployments]
-            self.admission.admit_topology(topology, deployed)
+            self.admission.admit_topology(topology, deployed, data_directory=self.data_directory)
             self._log(
                 "INFO",
                 "lab.provision.start",
@@ -1197,7 +1215,10 @@ class ControlPlane:
             snapshot=lambda: self._sample(topology_id),
         )
 
+        action_start = None
+
         def action_started(index: int, action: ScenarioAction) -> None:
+            nonlocal action_start
             self._log(
                 "INFO",
                 "experiment.action.start",
@@ -1215,15 +1236,20 @@ class ControlPlane:
                 progress = self.progress.get(experiment_id)
                 if progress is not None:
                     progress["current_action"] = action.id
+            action_start = time.monotonic()
 
         def action_observed(index: int, action: ScenarioAction, observation: Observation) -> None:
             # Recorded as it happens, so telemetry pollers see a live stream.
             session.event(
                 EventCategory.NETWORK_OBSERVATION,
                 observation.action_id,
+                node_id=action.target,
                 payload={
                     "success": observation.success,
                     "detail": observation.detail,
+                    "action_elapsed_seconds": (
+                        time.monotonic() - action_start if action_start is not None else None
+                    ),
                     **observation.data,
                 },
             )
@@ -1277,12 +1303,17 @@ class ControlPlane:
             raise
         finally:
             monitor.stop()
-        if isinstance(executor, SyntheticScenarioExecutor):
-            for frame in executor.network.capture:
-                session.packet(frame)
-        elif isinstance(executor, HybridScenarioExecutor):
-            for frame in executor.captured_frames():
-                session.packet(frame)
+        if isinstance(executor, SyntheticScenarioExecutor | HybridScenarioExecutor):
+            windows = [executor.network.capture]
+            if isinstance(executor, HybridScenarioExecutor):
+                windows.append(executor.backend.capture)
+            records = []
+            for window in windows:
+                dropped, frames = window.snapshot()
+                session.capture.dropped_frames += dropped
+                records.extend(frames)
+            for timestamp, frame in sorted(records, key=lambda item: item[0]):
+                session.packet(frame, timestamp=timestamp)
         for error, detail in zip(
             result.errors, result.error_details or [{}] * len(result.errors), strict=False
         ):
@@ -1306,6 +1337,16 @@ class ControlPlane:
             result,
             events,
             summary,
+            measurement={
+                "monitor_interval_seconds": self.limits.monitor_interval_seconds,
+                "max_capture_bytes": self.limits.max_capture_bytes,
+                "capture_clock": "observation_wall_clock",
+                "capture": (
+                    "synthetic" if isinstance(executor, SyntheticScenarioExecutor)
+                    else "hybrid" if isinstance(executor, HybridScenarioExecutor)
+                    else "unavailable"
+                ),
+            },
         )
         record = {
             "experiment_id": experiment_id,
@@ -1425,12 +1466,21 @@ class ControlPlane:
             return self.analytics.export(limit=limit)
 
     def resource_status(self) -> dict[str, object]:
-        snapshot = self._sample()
+        with self._lock:
+            snapshot = self._sample()
+            reservations = {
+                name: {
+                    **self.topologies[name].estimate_resources().model_dump(mode="json"),
+                    "reserved_memory_mb": self.admission.reserved_memory_mb(self.topologies[name]),
+                }
+                for name in self.deployments
+            }
         return {
             "capabilities": self.capabilities(),
             "limits": self.limits.model_dump(mode="json"),
             "data_directory_bytes": directory_size_bytes(self.data_directory),
-            "active_deployments": len(self.deployments),
+            "active_deployments": len(reservations),
+            "reservations": reservations,
             "lab_recovery": self.last_lab_recovery,
             "active_experiments": len(self.active_experiments),
             "benchmark_running": self.benchmarks.running() is not None,

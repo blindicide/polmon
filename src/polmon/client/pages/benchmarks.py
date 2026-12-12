@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -14,6 +16,7 @@ from PySide6.QtWidgets import (
     QSplitter,
     QTabWidget,
     QTextBrowser,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -31,7 +34,8 @@ from polmon.client.i18n import (
     status_msg,
     tr,
 )
-from polmon.client.pages import Context, Page
+from polmon.client.pages import Context, Page, write_document
+from polmon.client.pages.analytics import Plot
 from polmon.client.reportview import benchmark_markdown
 from polmon.client.tasks import CancelToken, ProgressUpdate
 from polmon.client.widgets import (
@@ -45,6 +49,7 @@ from polmon.client.widgets import (
     primary_button,
     unit_suffix,
 )
+from polmon.core.figures import interval_svg
 
 KINDS = ("l0", "l1", "target")
 # Plan-step fields of a running job's progress (``detail_params`` of ``detail_code: run``).
@@ -111,6 +116,8 @@ class BenchmarksPage(Page):
         self.job_id: str | None = None
         self.job_line: Msg | str = Msg("benchmarks.job.idle")
         self.result_document: dict[str, object] | None = None
+        self.analysis = None
+        self.selected_result = None
 
         # Request cards side by side (workload | limits | job), results below at full width.
         top = QHBoxLayout()
@@ -238,6 +245,23 @@ class BenchmarksPage(Page):
                                        name="measurements")
         self.detail_tabs.addTab(self.summary, "")
         self.detail_tabs.addTab(self.measurements, "")
+        statistics = QWidget()
+        layout = QVBoxLayout(statistics)
+        tools = QHBoxLayout()
+        self.metric_selector = QComboBox()
+        self.metric_selector.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
+        )
+        self.metric_selector.currentIndexChanged.connect(self.render_plot)
+        tools.addWidget(self.metric_selector, 1)
+        for kind in ("svg", "json"):
+            save = button(f"files.{kind}")
+            save.clicked.connect(lambda _, fmt=kind: self.save_statistics(fmt))
+            tools.addWidget(save)
+        layout.addLayout(tools)
+        self.plot = Plot()
+        layout.addWidget(self.plot, 1)
+        self.detail_tabs.addTab(statistics, "")
         self.detail_state = StateView(self.detail_tabs)
         right.addWidget(self.detail_state)
         right.setSizes([560, 620])
@@ -251,6 +275,9 @@ class BenchmarksPage(Page):
     def retranslate(self) -> None:
         self.detail_tabs.setTabText(0, tr("benchmarks.tab.summary"))
         self.detail_tabs.setTabText(1, tr("benchmarks.tab.measurements"))
+        self.detail_tabs.setTabText(2, tr("benchmarks.tab.statistics"))
+        self.detail_tabs.setTabEnabled(2, bool(self.analysis))
+        self.metric_selector.setAccessibleName(tr("column.statistic"))
         self.job_detail.setText(str(self.job_line))
         if self.result_document is not None:
             self.summary.setMarkdown(benchmark_markdown(self.result_document))
@@ -467,12 +494,15 @@ class BenchmarksPage(Page):
         if item is None:
             return
         name = str(item.data(Qt.ItemDataRole.UserRole))
+        self.selected_result = name
         client = self.session.client()
         self.detail_state.show_loading(Msg("benchmarks.loading_result", name=name))
         self.context.run(
             Msg("operation.open_benchmark", name=name),
             lambda token, report: client.benchmark_result(name),
-            on_success=self._show_result,
+            on_success=lambda data: (
+                self._show_result(data) if name == self.selected_result else None
+            ),
             banner=self.banner,
             quiet=True,
         )
@@ -482,7 +512,24 @@ class BenchmarksPage(Page):
         document = result.get("document") or {}
         assert isinstance(document, dict)
         self.result_document = document
+        self.analysis = result.get("analysis")
+        self.metric_selector.clear()
+        if self.analysis:
+            self.metric_selector.addItems(list(self.analysis["groups"][0]["metrics"]))
         self.retranslate()
+
+    def render_plot(self):
+        metric = self.metric_selector.currentText()
+        self.plot.svg = interval_svg(self.analysis, metric) if self.analysis and metric else ""
+        self.plot.update()
+
+    def save_statistics(self, kind):
+        if not self.analysis:
+            return
+        path = self.context.ask_save(self, "benchmarks.tab.statistics", f"series.{kind}", kind)
+        if path:
+            text = self.plot.svg if kind == "svg" else json.dumps(self.analysis, indent=2)
+            write_document(self, path, text, "report")
 
     def _fill_measurements(self, document: dict[str, object]) -> None:
         measurements = [row for row in document.get("measurements") or [] if isinstance(row, dict)]

@@ -76,14 +76,16 @@ class BenchmarkRequest(StrictModel):
     limits: BenchmarkJobLimits
 
 
+def _entry() -> list[str]:
+    if getattr(sys, "frozen", False):
+        return [sys.executable, "--run-benchmark"]
+    return [sys.executable, "-m", "polmon.benchmarks.cli"]
+
+
 def benchmark_command(request: BenchmarkRequest, output_dir: Path) -> list[str]:
     """The exact ``polmon-benchmark`` invocation for a request (every limit explicit)."""
     limits = request.limits
-    entry = ["--run-benchmark"] if getattr(sys, "frozen", False) else [
-        "-m",
-        "polmon.benchmarks.cli",
-    ]
-    command = [sys.executable, *entry, request.kind]
+    command = [*_entry(), request.kind]
     if request.kind == "l0":
         command += ["--counts", *(str(count) for count in request.counts)]
         if request.large:
@@ -467,7 +469,8 @@ class BenchmarkJobs:
     def result(self, name: str) -> dict[str, object]:
         path = self._result_path(name)
         try:
-            document = json.loads(path.read_text(encoding="utf-8"))
+            raw = path.read_bytes()
+            document = json.loads(raw)
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
             raise ConfigurationError(
                 f"benchmark result '{name}' is unreadable",
@@ -480,8 +483,18 @@ class BenchmarkJobs:
                 message_code="benchmark.result_invalid",
                 params={"name": name},
             )
+        analysis = None
+        if len(raw) <= 2_000_000 and isinstance(document.get("measurements"), list):
+            from polmon.benchmarks.cli import analyze_series
+
+            if len(document["measurements"]) <= 100:
+                try:
+                    analysis = analyze_series(raw)
+                except (KeyError, ValueError, TypeError, OverflowError):
+                    # Preserve access to historical records without modern repeat metadata.
+                    analysis = None
         summary = subprocess.run(  # noqa: S603 - fixed module invocation on a validated path
-            [sys.executable, "-m", "polmon.benchmarks.cli", "summarize", str(path)],
+            [*_entry(), "summarize", str(path)],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -491,5 +504,6 @@ class BenchmarkJobs:
         return {
             "name": name,
             "document": document,
+            "analysis": analysis,
             "summary_markdown": summary.stdout if summary.returncode == 0 else None,
         }

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import time
-from collections import deque
 from collections.abc import Callable
 from dataclasses import asdict
 from ipaddress import IPv4Address
@@ -17,6 +16,7 @@ from polmon.backends.namespace.runner import CommandRunner
 from polmon.backends.synthetic.backend import SyntheticBackend
 from polmon.backends.synthetic.engine import SyntheticEngineError
 from polmon.networking.arp import ARP_REPLY, ArpPacket
+from polmon.networking.capture import CaptureWindow
 from polmon.networking.ethernet import EthernetFrame
 from polmon.networking.icmp import ECHO_REPLY, ECHO_REQUEST, IcmpEcho
 from polmon.networking.ipv4 import IP_PROTOCOL_ICMP, IPv4Packet
@@ -85,7 +85,7 @@ class HybridBackend:
         self.taps: dict[str, TapLike] = {}
         self.responders: dict[str, TapResponder] = {}
         self.tap_names: dict[str, str] = {}
-        self.capture: deque[bytes] = deque(maxlen=capture_limit)
+        self.capture = CaptureWindow(capture_limit)
         self.topology: Topology | None = None
         self._l1_topology: Topology | None = None
         self._l0_topology: Topology | None = None

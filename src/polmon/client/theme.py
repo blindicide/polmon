@@ -135,7 +135,8 @@ def hex_color(name: str) -> str:
 SUCCESS_STATES = {"succeeded", "connected", "complete", "met", "not_triggered", "ok", "done",
                   "valid", "yes", "passed", "deployed", "compatible"}
 INFO_STATES = {"running", "connecting", "created", "started", "loaded"}
-WARNING_STATES = {"cancelled", "cancelling", "timed_out", "not_run", "interrupted", "modified",
+WARNING_STATES = {"unsupported", "cancelled", "cancelling", "timed_out", "not_run",
+                  "interrupted", "modified",
                   "unknown", "incompatible", "stopped", "pending", "not_deployed"}
 DANGER_STATES = {"failed", "error", "aborted", "lost", "unauthorized", "not_met", "triggered",
                  "invalid", "exceeds"}

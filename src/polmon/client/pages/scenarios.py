@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import secrets
 import time
 from datetime import datetime
@@ -18,6 +19,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QListWidgetItem,
+    QPlainTextEdit,
     QSizePolicy,
     QSpinBox,
     QSplitter,
@@ -30,7 +32,7 @@ from polmon.client import theme
 from polmon.client.api import ApiClientError
 from polmon.client.errors import Problem, backend_message
 from polmon.client.formatting import duration, estimate_eta, format_duration
-from polmon.client.i18n import Joined, Msg, status_msg, tr
+from polmon.client.i18n import Joined, Msg, language, status_msg, tr
 from polmon.client.pages import Context, Page, write_document
 from polmon.client.pages.topologies import MAX_DOCUMENT_BYTES, DocumentLibrary, problem_rows
 from polmon.client.tasks import CancelToken, ProgressUpdate
@@ -52,7 +54,7 @@ from polmon.client.widgets import (
 )
 from polmon.client.yamlmap import document_id
 
-TERMINAL = {"succeeded", "failed", "timed_out", "cancelled", "error", "interrupted"}
+TERMINAL = {"succeeded", "failed", "timed_out", "cancelled", "error", "interrupted", "unsupported"}
 # Consecutive status-poll failures tolerated (≈ 0.5 s apart) before the outcome is unknown.
 MAX_POLL_FAILURES = 12
 
@@ -422,6 +424,28 @@ class ScenariosPage(Page):
         self.document_tabs.setObjectName("scenarioDocumentTabs")
         self.document_tabs.addTab(self.editor, tr("scenarios.tab.yaml"))
         self.document_tabs.addTab(self.step_editor, tr("scenarios.tab.steps"))
+        references = QWidget()
+        layout = QVBoxLayout(references)
+        controls = QHBoxLayout()
+        self.evaluate = button("references.run")
+        self.evaluate.clicked.connect(self.evaluate_references)
+        self.export_suite = button("reports.save_json")
+        self.export_suite.clicked.connect(self.save_references)
+        controls.addWidget(self.evaluate)
+        controls.addWidget(self.export_suite)
+        layout.addLayout(controls)
+        self.reference_result = {}
+        self.reference_note = label(name="muted", wrap=True)
+        layout.addWidget(self.reference_note)
+        self.reference_case = QComboBox()
+        accessible(self.reference_case, "references.title")
+        self.reference_case.currentIndexChanged.connect(self.render_reference)
+        layout.addWidget(self.reference_case)
+        self.reference_detail = QPlainTextEdit()
+        accessible(self.reference_detail, "references.title")
+        self.reference_detail.setReadOnly(True)
+        layout.addWidget(self.reference_detail)
+        self.document_tabs.addTab(references, tr("references.title"))
         editor_card.add(self.document_tabs, 1)
         validate_row = QHBoxLayout()
         self.validate_button = button("editor.validate", tip="scenarios.validate.tip",
@@ -571,6 +595,8 @@ class ScenariosPage(Page):
         self.step_editor.retranslate()
         self.document_tabs.setTabText(0, tr("scenarios.tab.yaml"))
         self.document_tabs.setTabText(1, tr("scenarios.tab.steps"))
+        self.document_tabs.setTabText(2, tr("references.title"))
+        self.render_reference()
         self._update_label()
         self._refresh_summary()
         if self.result:
@@ -583,6 +609,45 @@ class ScenariosPage(Page):
             fill_table(self.problems, self.problem_rows)
         self.run_detail.setText(str(self.run_line))
         self._update_state()
+
+    def evaluate_references(self):
+        client = self.session.client()
+
+        def display(result):
+            self.reference_result = result
+            self.reference_case.clear()
+            self.reference_case.addItems([row["id"] for row in result["runs"]])
+            self.render_reference()
+            self.refresh_actions()
+
+        self.context.run(
+            Msg("references.run"), lambda *_: client.evaluate_references(),
+            on_success=display, banner=self.banner, operation=True,
+        )
+
+    def render_reference(self):
+        rows = self.reference_result.get("runs", [])
+        index = self.reference_case.currentIndex()
+        if not 0 <= index < len(rows):
+            self.reference_note.setText(tr("references.help"))
+            self.reference_detail.clear()
+            return
+        row = rows[index]
+        self.reference_note.setText(tr(
+            "references.summary", count=self.reference_result["passed"], total=len(rows)
+        ))
+        source = tr("references.engine" if row["source"] == "l0" else "references.trace")
+        detail = {k: row[k] for k in ("inputs", "expected", "observed", "status", "error")}
+        self.reference_detail.setPlainText("\n\n".join([
+            source, row["theory"][language()], row["diagram"],
+            json.dumps(detail, indent=2, ensure_ascii=False),
+        ]))
+
+    def save_references(self):
+        path = self.context.ask_save(self, "references.title", "reference-suite.json", "json")
+        if path:
+            text = json.dumps(self.reference_result, ensure_ascii=False, indent=2)
+            write_document(self, path, text, "report")
 
     def _update_state(self) -> None:
         if self.result or self.problem_rows:
@@ -896,17 +961,14 @@ class ScenariosPage(Page):
         else:
             scenario = (self.result or {}).get("scenario") or {}
             assert isinstance(scenario, dict)
-            rows = [
-                (tr("condition.role.success_requirement"), item["action"], item["field"],
-                 cell_text(item.get("equals") or item.get("pattern") or item.get("minimum")
-                           or item.get("maximum") or ""), "")
-                for item in scenario.get("success_conditions") or []
-            ] + [
-                (tr("condition.role.failure_trigger"), item["action"], item["field"],
-                 cell_text(item.get("equals") or item.get("pattern") or item.get("minimum")
-                           or item.get("maximum") or ""), "")
-                for item in scenario.get("failure_conditions") or []
-            ]
+            rows = []
+            for key, role in (("success_conditions", "condition.role.success_requirement"),
+                              ("failure_conditions", "condition.role.failure_trigger")):
+                for item in scenario.get(key) or []:
+                    fields = ("equals", "pattern", "minimum", "maximum")
+                    criteria = {name: item[name] for name in fields if item.get(name) is not None}
+                    expected = criteria["equals"] if set(criteria) == {"equals"} else criteria
+                    rows.append((tr(role), item["action"], item["field"], cell_text(expected), ""))
         fill_table(self.conditions, rows, colors={4: "outcome"})
 
     # -- execution ----------------------------------------------------------------------------
@@ -1047,7 +1109,10 @@ class ScenariosPage(Page):
         status = str(record.get("status"))
         self.outcome.set_status(status)
         statuses = {
-            item["action_id"]: ("ok" if item["success"] else "failed", item["detail"])
+            item["action_id"]: (
+                "unsupported" if item["detail"] == "unsupported" else
+                "ok" if item["success"] else "failed", item["detail"],
+            )
             for item in record.get("observations") or []
         }
         self.run_statuses = statuses
@@ -1107,6 +1172,8 @@ class ScenariosPage(Page):
             self.context.navigate("deployment", {"deploy_topology": topology_id})
 
     def refresh_actions(self) -> None:
+        self.evaluate.setEnabled(self.session.connected and not self.context.busy)
+        self.export_suite.setEnabled(bool(self.reference_result))
         running = self.running_id is not None
         check = self._check()
         needs_deploy = bool(

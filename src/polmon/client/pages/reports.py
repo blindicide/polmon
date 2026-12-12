@@ -136,6 +136,7 @@ class ReportsPage(Page):
         self.root.addWidget(splitter, 1)
 
         self.session.experiments_changed.connect(self._fill_list)
+        self.session.connection_changed.connect(self._fill_list)
         self.retranslate()
         self.refresh_actions()
 
@@ -320,6 +321,7 @@ class ReportsPage(Page):
             [
                 (
                     event["event"],
+                    "unsupported" if event["payload"].get("detail") == "unsupported" else
                     "yes" if event["payload"].get("success") else "no",
                     event["payload"].get("detail"),
                     json.dumps(

@@ -12,6 +12,7 @@ from pydantic import Field
 
 from polmon.core.diagnostics import ResourceSnapshot, resource_snapshot
 from polmon.core.errors import PolmonError
+from polmon.research.prediction import MemoryProfile
 from polmon.scenarios.models import Scenario
 from polmon.topology.models import StrictModel, Topology
 
@@ -24,6 +25,10 @@ class ResourceLimitError(PolmonError):
 class ResourceLimits(StrictModel):
     max_endpoint_count: int = Field(default=250, ge=1, le=10_000)
     max_active_namespaces: int = Field(default=16, ge=0, le=1_000)
+    max_cpu_millicores: int = Field(
+        default_factory=lambda: (os.cpu_count() or 1) * 1000, ge=1, le=10_000_000
+    )
+    max_deployment_disk_mb: int = Field(default=8192, ge=0, le=10_485_760)
     max_concurrent_experiments: int = Field(default=1, ge=1, le=100)
     max_capture_bytes: int = Field(default=1_048_576, ge=24, le=1_073_741_824)
     max_experiment_duration_seconds: float = Field(default=300, gt=0, le=86_400)
@@ -44,12 +49,34 @@ class AdmissionController:
         limits: ResourceLimits,
         *,
         snapshot: Callable[[], ResourceSnapshot] = resource_snapshot,
+        profile: MemoryProfile | None = None,
     ) -> None:
         self.limits = limits
         self.snapshot = snapshot
+        if profile and profile.metric != "incremental_memory_bytes":
+            raise ValueError("prediction.wrong_admission_metric")
+        self.profile = profile
 
-    def admit_topology(self, topology: Topology, deployed: Iterable[Topology]) -> None:
-        estimates = [item.estimate_resources() for item in deployed]
+    def prediction(self, topology: Topology) -> dict:
+        if self.profile is None:
+            return {"status": "uncalibrated"}
+        return self.profile.topology_estimate(
+            topology, monitor=True, capture_bytes=self.limits.max_capture_bytes
+        )
+
+    def reserved_memory_mb(self, topology: Topology) -> int:
+        floor = topology.estimate_resources().memory_mb
+        estimate = self.prediction(topology)
+        if estimate["status"] not in {"estimated", "extrapolated"}:
+            return floor
+        return max(floor, -(-estimate["with_margin_bytes"] // 1_048_576))
+
+    def admit_topology(
+        self, topology: Topology, deployed: Iterable[Topology],
+        *, data_directory: Path | None = None,
+    ) -> None:
+        active = list(deployed)
+        estimates = [item.estimate_resources() for item in active]
         requested = topology.estimate_resources()
         projected_endpoints = (
             sum(item.endpoint_count for item in estimates) + requested.endpoint_count
@@ -57,8 +84,22 @@ class AdmissionController:
         projected_namespaces = (
             sum(item.l1_namespaces for item in estimates) + requested.l1_namespaces
         )
-        projected_memory_mb = sum(item.memory_mb for item in estimates) + requested.memory_mb
+        projected_memory_mb = sum(self.reserved_memory_mb(t) for t in [*active, topology])
         violations: dict[str, object] = {}
+        cpu = requested.cpu_millicores + sum(item.cpu_millicores for item in estimates)
+        disk = requested.disk_mb + sum(item.disk_mb for item in estimates)
+        if cpu > self.limits.max_cpu_millicores:
+            violations["cpu_millicores"] = {
+                "projected": cpu, "limit": self.limits.max_cpu_millicores,
+            }
+        if disk > self.limits.max_deployment_disk_mb:
+            violations["disk_mb"] = {"projected": disk, "limit": self.limits.max_deployment_disk_mb}
+        if disk and data_directory is not None:
+            free = shutil.disk_usage(data_directory).free // 1_048_576
+            required = disk + self.limits.disk_free_reserve_mb
+            if free < required:
+                violations["disk_free"] = {"required_mb_including_reserve": required,
+                                           "free_mb": free}
         if projected_endpoints > self.limits.max_endpoint_count:
             violations["endpoint_count"] = {
                 "projected": projected_endpoints,

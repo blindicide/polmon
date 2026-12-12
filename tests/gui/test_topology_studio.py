@@ -67,6 +67,31 @@ def test_studio_undo_redo_rename_duplicate_and_delete(qtbot) -> None:
     assert len(model.document["nodes"]) == 2
 
 
+def test_template_group_copy_address_and_diagram_limits(qtbot):
+    studio = TopologyStudio()
+    qtbot.addWidget(studio)
+    studio._template()
+    model = studio.model
+    model.undo_stack.undo()
+    assert not model.document["nodes"] and not model.document["networks"]
+    model.undo_stack.redo()
+    model.group({("node", "l0-1"), ("network", "hub-1")}, "floor-1")
+    model.address("l0-1", "eth0", "192.168.230.50")
+    with pytest.raises(ValueError, match="studio.error.address"):
+        model.address("l0-2", "eth0", "192.168.230.50")
+    model.paste(model.copy_nodes({"l0-1"}))
+    topology = parse_topology(model.source())
+    assert len({n.uuid for n in topology.nodes}) == 3
+    assert topology.nodes[2].group == topology.networks[0].group == "floor-1"
+    assert len({n.interfaces[0].ipv4 for n in topology.nodes}) == 3
+    model.profile("hub-1", 20, 2)
+    assert parse_topology(model.source()).diagram_only
+    model.undo_stack.undo()
+    assert not parse_topology(model.source()).diagram_only
+    model.add_network(role="monitor")
+    assert parse_topology(model.source()).diagram_only
+
+
 def test_studio_rejects_duplicate_names_and_links(qtbot) -> None:
     model = TopologyStudioModel()
     qtbot.addWidget(model)

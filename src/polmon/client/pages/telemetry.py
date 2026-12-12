@@ -40,7 +40,7 @@ from polmon.client.widgets import (
 )
 
 PAGE_SIZE = 1000
-FINISHED = {"succeeded", "failed", "timed_out", "cancelled", "error", "interrupted"}
+FINISHED = {"succeeded", "failed", "timed_out", "cancelled", "error", "interrupted", "unsupported"}
 
 
 class TelemetryPage(Page):

@@ -166,6 +166,7 @@ class Condition(StrictModel):
 
 class Scenario(StrictModel):
     id: str
+    purpose: str | None = Field(default=None, min_length=1, max_length=1024)
     required_topology: str
     initial_conditions: list[InitialCondition] = Field(min_length=1)
     permitted_actions: set[ActionKind] = Field(min_length=1)

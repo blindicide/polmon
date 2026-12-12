@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import math
 import os
@@ -154,7 +155,9 @@ def run_worker(kind: str, params: dict[str, object], *, timeout: float) -> dict[
     A run that exceeds ``timeout`` receives SIGTERM first so its teardown still executes, and is
     killed only if it does not exit within the grace period.
     """
-    command = [sys.executable, "-m", "polmon.benchmarks.worker", kind, json.dumps(params)]
+    entry = (["--run-benchmark", "worker"] if getattr(sys, "frozen", False)
+             else ["-m", "polmon.benchmarks.worker"])
+    command = [sys.executable, *entry, kind, json.dumps(params)]
     process = subprocess.Popen(
         command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
     )
@@ -207,6 +210,8 @@ def run_worker(kind: str, params: dict[str, object], *, timeout: float) -> dict[
 
 def source_revision() -> dict[str, object]:
     """Git commit and dirty flag of the measured source tree, when it is a checkout."""
+    if getattr(sys, "frozen", False):
+        return {"commit": None, "dirty": None, "distribution": "frozen"}
     root = Path(__file__).resolve().parents[3]
     try:
         commit = subprocess.run(
@@ -219,7 +224,11 @@ def source_revision() -> dict[str, object]:
         ).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return {"commit": None, "dirty": None}
-    return {"commit": commit, "dirty": bool(dirty)}
+    digest = hashlib.sha256()
+    for path in sorted((root / "src/polmon").rglob("*.py")):
+        digest.update(path.relative_to(root).as_posix().encode() + b"\0")
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return {"commit": commit, "dirty": bool(dirty), "python_tree_sha256": digest.hexdigest()}
 
 
 def document(
@@ -230,6 +239,7 @@ def document(
     limitations: list[str],
     measurements: list[dict[str, object]],
     started_at: datetime,
+    initial_hardware: dict[str, object] | None = None,
     status: str = "complete",
     error: dict[str, object] | None = None,
 ) -> dict[str, object]:
@@ -244,7 +254,7 @@ def document(
         "error": error,
         "workload": workload,
         "limits": asdict(limits),
-        "hardware": hardware(),
+        "hardware": hardware() if initial_hardware is None else initial_hardware,
         "limitations": limitations,
         "measurements": measurements,
     }

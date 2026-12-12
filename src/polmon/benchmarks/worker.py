@@ -44,6 +44,7 @@ def _terminate(signum: int, _frame: object) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    signal.signal(signal.SIGTERM, _terminate)
     arguments = sys.argv[1:] if argv is None else argv
     if len(arguments) != 2:
         print("usage: python -m polmon.benchmarks.worker KIND PARAMS_JSON", file=sys.stderr)
@@ -58,5 +59,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    signal.signal(signal.SIGTERM, _terminate)
     raise SystemExit(main())

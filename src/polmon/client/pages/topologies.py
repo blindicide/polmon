@@ -319,6 +319,7 @@ class TopologiesPage(Page):
 
         QShortcut(QKeySequence("Ctrl+Shift+V"), self, lambda: self.validate(quiet=False))
         self.session.topologies_changed.connect(self._refresh_loaded)
+        self.session.connection_changed.connect(self._refresh_loaded)
         self.session.resources_changed.connect(self._refresh_summary)
         self.retranslate()
         self.refresh_actions()
@@ -652,7 +653,10 @@ class TopologiesPage(Page):
         topology = result.get("topology") or {}
         assert isinstance(estimate, dict) and isinstance(topology, dict)
         limits = self.session.limits()
-        snapshot = (self.session.resources or {}).get("snapshot") or {}
+        snapshot = dict((self.session.resources or {}).get("snapshot") or {})
+        reservations = (self.session.resources or {}).get("reservations") or {}
+        for field in ("cpu_millicores", "disk_mb"):
+            snapshot[field] = sum(row[field] for row in reservations.values())
         assert isinstance(snapshot, dict)
         deployed_here = self.session.deployed(str(result.get("topology_id")))
 
@@ -660,21 +664,34 @@ class TopologiesPage(Page):
             if limit_key not in limits:
                 return "—", ""
             limit = int(limits[limit_key])  # type: ignore[arg-type]
-            active = 0 if deployed_here else int(snapshot.get(active_key) or 0)
+            active = int(snapshot.get(active_key) or 0)
+            if deployed_here:
+                active = max(0, active - requested)
             free = limit - active
             verdict = "fits" if requested <= free else "exceeds"
             return tr(f"topologies.fit.{verdict}", free=free), verdict
 
-        memory = int(estimate.get("memory_mb") or 0)
+        memory = int(result.get("reserved_memory_mb", estimate.get("memory_mb")) or 0)
         available = snapshot.get("available_memory_bytes")
         reserve = int(limits.get("memory_safety_threshold_mb") or 0)
         memory_fit: tuple[str, str] = ("—", "")
         if isinstance(available, int) and limits:
-            spare = available // 1_048_576 - reserve
+            committed = sum(
+                row.get("reserved_memory_mb", row["memory_mb"])
+                for name, row in reservations.items() if name != result.get("topology_id")
+            )
+            spare = available // 1_048_576 - reserve - committed
             verdict = "fits" if memory <= spare else "exceeds"
             fit_text = tr(f"topologies.fit.memory_{verdict}", spare=format_mebibytes(spare))
             memory_fit = (fit_text, verdict)
         l2 = estimate.get("l2_virtual_machines")
+        vm_fit = ("", "")
+        if l2:
+            vm_fit = (
+                (tr("deployment.review_vm"), "") if (
+                    self.session.capabilities.get("vm") and not self.session.l0_only
+                ) else (tr("topologies.fit.unsupported"), "exceeds")
+            )
         rows = [
             ("summary.topology", result.get("topology_id"), ("", "")),
             ("summary.networks", len(topology.get("networks") or []), ("", "")),
@@ -700,17 +717,35 @@ class TopologiesPage(Page):
             (
                 "summary.l2",
                 l2,
-                (tr("topologies.fit.unsupported"), "exceeds") if l2 else ("", ""),
+                vm_fit,
             ),
             ("summary.memory", format_mebibytes(memory), memory_fit),
-            ("summary.cpu", format_millicores(estimate.get("cpu_millicores")), ("", "")),
-            ("summary.disk", format_mebibytes(estimate.get("disk_mb")), ("", "")),
+            ("summary.cpu", format_millicores(estimate.get("cpu_millicores")),
+             fit(int(estimate.get("cpu_millicores") or 0), "max_cpu_millicores", "cpu_millicores")),
+            ("summary.disk", format_mebibytes(estimate.get("disk_mb")),
+             fit(int(estimate.get("disk_mb") or 0), "max_deployment_disk_mb", "disk_mb")),
             (
                 "summary.deployed",
                 tr("common.yes") if deployed_here else tr("common.no"),
                 ("", ""),
             ),
         ]
+        prediction = result.get("memory_prediction")
+        prediction_labels = {
+            "estimated": "prediction.estimated",
+            "extrapolated": "prediction.extrapolated",
+            "unsupported": "prediction.unsupported",
+        }
+        if isinstance(prediction, dict) and prediction.get("status") in prediction_labels:
+            amount = prediction.get("with_margin_bytes")
+            rows.append((
+                "summary.prediction",
+                format_mebibytes(amount / 2**20) if isinstance(amount, int) else "—",
+                (tr(prediction_labels[prediction["status"]]), ""),
+            ))
+        if result.get("diagram_only"):
+            rows.append(("studio.diagram", tr("common.yes"),
+                         (tr("backend.topology.diagram_only"), "exceeds")))
         fill_table(self.summary, [(tr(key), value, verdict[0]) for key, value, verdict in rows])
         for row, (key, _, (_, verdict)) in enumerate(rows):
             item = self.summary.item(row, 2)

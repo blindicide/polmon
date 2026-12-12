@@ -72,13 +72,14 @@ def test_release_metadata_checks_scoped_notes_versions_and_addon_pin(tmp_path):
 
     root = Path(__file__).parents[2]
     release = runpy.run_path(str(root / "scripts/release_metadata.py"))
-    version = "0.7.2"
-    result = release["metadata"](root, f"v{version}")
+    version = "1.0.0rc1"
+    tag = "v1.0.0-rc.1"
+    result = release["metadata"](root, tag)
     notes = result["notes"]
     assert result["version"] == __version__ == version
-    assert result["prerelease"] is False
+    assert result["prerelease"] is True
     assert result["addon_version"] == "0.1.1"
-    assert result["native_version"] == version
+    assert result["native_version"] == "1.0.0~rc1"
     changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
     section = re.search(
         rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## |\Z)",
@@ -88,18 +89,15 @@ def test_release_metadata_checks_scoped_notes_versions_and_addon_pin(tmp_path):
     assert section is not None
     assert notes == section[1].strip() + "\n"
     assert f"## [{version}]" not in notes
-    assert "integration_verified" in notes
+    assert "does not assert that the final acceptance criteria have" in notes
 
-    assert release["tag_version"](f"v{version}") == (version, False)
-    assert release["tag_version"](f"v{version}-rc.1") == (f"{version}rc1", True)
-    assert release["native_version"](f"{version}rc1") == f"{version}~rc1"
+    assert release["tag_version"](tag) == (version, True)
+    assert release["native_version"](version) == "1.0.0~rc1"
     with pytest.raises(ValueError, match="disagree"):
-        release["metadata"](root, f"v{version}-rc.1")
-    with pytest.raises(ValueError, match="disagree"):
-        release["metadata"](root, "v0.7.1")
+        release["metadata"](root, "v1.0.0")
     assert release["tag_version"]("v0.6.0") == ("0.6.0", False)
     with pytest.raises(ValueError, match="expected"):
-        release["tag_version"](f"v{version}rc1")
+        release["tag_version"]("v1.0.0rc1")
 
     altered = tmp_path / "project"
     required = (
@@ -117,9 +115,9 @@ def test_release_metadata_checks_scoped_notes_versions_and_addon_pin(tmp_path):
     addon = altered / "addons/l1-vm/pyproject.toml"
     addon.write_text(
         addon.read_text(encoding="utf-8").replace(
-            f"polmon=={version}", "polmon==0.7.1"
+            f"polmon=={version}", "polmon==0.7.2"
         ),
         encoding="utf-8",
     )
     with pytest.raises(ValueError, match="addon must pin"):
-        release["metadata"](altered, f"v{version}")
+        release["metadata"](altered, tag)

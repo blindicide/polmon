@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from copy import deepcopy
 from ipaddress import IPv4Address, IPv4Network
 from typing import Literal
@@ -34,6 +35,7 @@ from PySide6.QtWidgets import (
     QGraphicsSimpleTextItem,
     QGraphicsView,
     QHBoxLayout,
+    QInputDialog,
     QLabel,
     QLineEdit,
     QMenu,
@@ -50,6 +52,16 @@ type DeviceKey = tuple[Literal["node", "network"], str]
 type LinkKey = tuple[str, str]  # Идентификаторы сегмента и узла; для прямой связи узел пуст.
 
 LAB_NETWORKS = tuple(IPv4Network(f"192.168.{octet}.0/24") for octet in range(230, 241))
+DIAGRAM_ROLES = {
+    "switch": "studio.switch",
+    "router": "studio.router",
+    "filter": "studio.filter",
+    "monitor": "studio.monitor",
+}
+
+
+def _group_label(title: str, item: dict) -> str:
+    return f"{title} · {item['group']}" if item.get("group") else title
 
 
 def _next_subnet(used: list[str], *, direct: bool = False) -> str:
@@ -193,8 +205,17 @@ class TopologyStudioModel(QWidget):
     def source(self) -> str:
         return yaml.safe_dump(self.document, sort_keys=False, allow_unicode=True)
 
-    def add_network(self, network_id: str | None = None, *, x: float = 0, y: float = 0) -> str:
+    def add_network(
+        self, network_id: str | None = None, *, x: float = 0, y: float = 0,
+        role: str | None = None,
+    ) -> str:
+        if role:
+            if role not in DIAGRAM_ROLES:
+                raise ValueError("studio.error.yaml")
+            network_id = network_id or _slug(role, {n["id"] for n in self.document["networks"]})
         network = self._new_network(self.document, "hub", network_id=network_id)
+        if role:
+            network["diagram_role"] = role
         network["layout"] = {"x": float(x), "y": float(y)}
         self._change(
             tr("studio.command.add_network"),
@@ -370,22 +391,80 @@ class TopologyStudioModel(QWidget):
 
         self._change(tr("studio.clear"), mutate)
 
-    def duplicate(self, node_ids: set[str]) -> list[str]:
+    def group(self, devices: set[DeviceKey], name: str) -> None:
+        if name and not re.fullmatch(r"[a-z][a-z0-9-]{0,31}", name):
+            raise ValueError("studio.error.group")
+
+        def mutate(document: dict) -> None:
+            for kind, identifier in devices:
+                item = next(n for n in document[f"{kind}s"] if n["id"] == identifier)
+                if name:
+                    item["group"] = name
+                else:
+                    item.pop("group", None)
+
+        self._change(tr("studio.group"), mutate)
+
+    def profile(self, network_id: str, delay: float | None, loss: float | None) -> None:
+        def mutate(document: dict) -> None:
+            network = next(n for n in document["networks"] if n["id"] == network_id)
+            for key, value in (("diagram_latency_ms", delay), ("diagram_loss_percent", loss)):
+                if value is None:
+                    network.pop(key, None)
+                else:
+                    network[key] = value
+
+        self._change(tr("studio.profile"), mutate)
+
+    def address(self, node_id: str, port: str, address: str) -> None:
+        def mutate(document: dict) -> None:
+            node = next(n for n in document["nodes"] if n["id"] == node_id)
+            interface = next(i for i in node["interfaces"] if i["id"] == port)
+            network = next(n for n in document["networks"] if n["id"] == interface["network"])
+            subnet = IPv4Network(network["ipv4_subnet"])
+            occupied = {
+                IPv4Address(i["ipv4"]) for n in document["nodes"]
+                for i in n["interfaces"] if i is not interface
+            }
+            try:
+                ip = IPv4Address(address)
+            except ValueError as error:
+                raise ValueError("studio.error.address") from error
+            if ip not in subnet or ip in occupied | {subnet.network_address,
+                                                     subnet.broadcast_address}:
+                raise ValueError("studio.error.address")
+            interface["ipv4"] = str(ip)
+
+        self._change(tr("studio.address"), mutate)
+
+    def copy_nodes(self, node_ids: set[str]) -> list[dict]:
+        return [deepcopy(n) for n in self.document["nodes"] if n["id"] in node_ids]
+
+    def paste(self, nodes: list[dict]) -> list[str]:
         created: list[str] = []
-        for node_id in node_ids:
-            original = next(
-                (item for item in self.document["nodes"] if item["id"] == node_id), None
-            )
-            if original is None:
-                continue
-            created.append(
-                self.add_node(
-                    original["class"],
-                    x=float(original.get("layout", {}).get("x", 0)) + 40,
-                    y=float(original.get("layout", {}).get("y", 0)) + 40,
-                )
-            )
+
+        def mutate(document: dict) -> None:
+            used = {n["id"] for n in document["nodes"]}
+            used.update(str(n.get("name", "")).casefold() for n in document["nodes"])
+            shared = {n["id"] for n in document["networks"] if n.get("kind") != "direct"}
+            for original in nodes:
+                identifier = _slug(original["class"], used)
+                used.add(identifier)
+                layout = original.get("layout") or {}
+                copy = deepcopy(original)
+                copy.update(id=identifier, name=identifier, uuid=str(uuid4()), interfaces=[],
+                            layout={axis: layout.get(axis, 0) + 40 for axis in ("x", "y")})
+                document["nodes"].append(copy)
+                for interface in original["interfaces"]:
+                    if interface["network"] in shared:
+                        self._attach(document, identifier, interface["network"], interface["id"])
+                created.append(identifier)
+
+        self._change(tr("studio.paste"), mutate)
         return created
+
+    def duplicate(self, node_ids: set[str]) -> list[str]:
+        return self.paste(self.copy_nodes(node_ids))
 
     def auto_layout(self) -> None:
         def mutate(document: dict) -> None:
@@ -524,6 +603,7 @@ class TopologyStudio(QWidget):
         self._menu: QMenu | None = None
         self._loading = False
         self._hint_key = ""
+        self._clipboard: list[dict] = []
 
         root = QVBoxLayout(self)
         tools = QHBoxLayout()
@@ -536,6 +616,7 @@ class TopologyStudio(QWidget):
             ("studio.palette.l1", "l1"),
             ("studio.palette.l2", "l2"),
             ("studio.palette.hub", "hub"),
+            *((title, role) for role, title in DIAGRAM_ROLES.items()),
         ):
             action = add_menu.addAction(tr(key))
             action.setObjectName(f"topologyAdd-{kind}")
@@ -560,6 +641,13 @@ class TopologyStudio(QWidget):
             signal.connect(action.setEnabled)
             self.actions.append((action, key))
         edit_menu.addSeparator()
+        for key, callback in (
+            ("studio.copy", self._copy), ("studio.paste", self._paste),
+            ("studio.group", self._group), ("studio.address", self._address),
+            ("studio.profile", self._profile),
+            ("studio.template", self._template),
+        ):
+            self.actions.append((edit_menu.addAction(tr(key), callback), key))
         self.snap_action = edit_menu.addAction(tr("studio.snap"))
         self.snap_action.setCheckable(True)
         self.snap_action.setChecked(True)
@@ -619,6 +707,12 @@ class TopologyStudio(QWidget):
         shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         duplicate = QShortcut(QKeySequence("Ctrl+D"), self.view, self._duplicate)
         duplicate.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        for key, callback in (
+            (QKeySequence.StandardKey.Copy, self._copy),
+            (QKeySequence.StandardKey.Paste, self._paste),
+        ):
+            shortcut = QShortcut(key, self.view, callback)
+            shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self.retranslate()
         self._render()
 
@@ -705,8 +799,9 @@ class TopologyStudio(QWidget):
                 x = round(center.x() / 20) * 20
                 y += 100
         try:
-            if kind == "hub":
-                key = ("network", self.model.add_network(x=x, y=y))
+            if kind == "hub" or kind in DIAGRAM_ROLES:
+                role = None if kind == "hub" else kind
+                key = ("network", self.model.add_network(x=x, y=y, role=role))
             else:
                 key = ("node", self.model.add_node(kind, x=x, y=y))
         except ValueError as error:
@@ -746,7 +841,7 @@ class TopologyStudio(QWidget):
             add(
                 key,
                 str(node.get("name") or node["id"]),
-                str(node["class"]).upper(),
+                _group_label(str(node["class"]).upper(), node),
                 float(layout["x"]),
                 float(layout["y"]),
             )
@@ -764,7 +859,9 @@ class TopologyStudio(QWidget):
                 "x": (index % 4) * 200,
                 "y": bottom + (index // 4) * 120,
             }
-            add(key, identifier, tr("studio.hub"), float(layout["x"]), float(layout["y"]))
+            role = DIAGRAM_ROLES.get(str(network.get("diagram_role")), "studio.hub")
+            add(key, identifier, _group_label(tr(role), network),
+                float(layout["x"]), float(layout["y"]))
             for member in attached:
                 link((identifier, member), ("node", member), key)
         bounds = self.scene.itemsBoundingRect().united(QRectF(-450, -350, 900, 700))
@@ -795,7 +892,13 @@ class TopologyStudio(QWidget):
                 self.selected_label.setText(f"{identifier} · {network['ipv4_subnet']}")
         elif len(links) == 1 and not devices:
             network, member = next(iter(links))
-            self.selected_label.setText(f"{network} · {member}" if member else network)
+            selected = next(n for n in self.model.document["networks"] if n["id"] == network)
+            text = f"{network} · {member}" if member else network
+            if "diagram_latency_ms" in selected or "diagram_loss_percent" in selected:
+                text += " · " + tr("studio.profile_values",
+                                  delay=selected.get("diagram_latency_ms", "—"),
+                                  loss=selected.get("diagram_loss_percent", "—"))
+            self.selected_label.setText(text)
         self.name.setVisible(node_id is not None)
         self.copy_uuid.setVisible(node_id is not None)
         self.name.setProperty("topologyNode", node_id)
@@ -829,7 +932,84 @@ class TopologyStudio(QWidget):
     def _duplicate(self) -> None:
         self.cancel_link()
         devices, _ = self._selected()
-        self.model.duplicate({identifier for kind, identifier in devices if kind == "node"})
+        try:
+            self.model.duplicate({identifier for kind, identifier in devices if kind == "node"})
+        except ValueError as error:
+            self._show_error(error)
+
+    def _copy(self):
+        devices, _ = self._selected()
+        self._clipboard = self.model.copy_nodes({i for k, i in devices if k == "node"})
+
+    def _paste(self):
+        try:
+            self.model.paste(self._clipboard)
+        except ValueError as error:
+            self._show_error(error)
+
+    def _group(self):
+        devices, _ = self._selected()
+        if not devices:
+            return
+        name, ok = QInputDialog.getText(self, tr("studio.group"), tr("studio.group_hint"))
+        if ok:
+            try:
+                self.model.group(devices, name.strip())
+            except ValueError as error:
+                self._show_error(error)
+
+    def _address(self):
+        node_id = self.name.property("topologyNode")
+        if not node_id:
+            return
+        node = next(item for item in self.model.document["nodes"] if item["id"] == node_id)
+        ports = {i["id"]: i["ipv4"] for i in node["interfaces"]}
+        if not ports:
+            return
+        title = tr("studio.address")
+        port, ok = QInputDialog.getItem(self, title, node_id, list(ports), editable=False)
+        if ok:
+            address, ok = QInputDialog.getText(self, title, port, text=ports[port])
+            if ok:
+                try:
+                    self.model.address(node_id, port, address.strip())
+                except ValueError as error:
+                    self._show_error(error)
+
+    def _profile(self):
+        devices, links = self._selected()
+        networks = {key for kind, key in devices if kind == "network"} | {n for n, _ in links}
+        if len(networks) != 1:
+            self._set_hint("studio.select_link")
+            return
+        key = networks.pop()
+        network = next(n for n in self.model.document["networks"] if n["id"] == key)
+        values = []
+        for field, title, maximum in (
+            ("diagram_latency_ms", "studio.delay", 60000),
+            ("diagram_loss_percent", "studio.loss", 100),
+        ):
+            value, ok = QInputDialog.getDouble(
+                self, tr("studio.profile"), tr(title), network.get(field) or 0, 0, maximum, 3
+            )
+            if not ok:
+                return
+            values.append(value or None)
+        self.model.profile(key, *values)
+
+    def _template(self):
+        self.model.undo_stack.beginMacro(tr("studio.template"))
+        try:
+            y = max((p.y() for p in self.positions.values()), default=-120) + 120
+            hub = self.model.add_network(x=0, y=y + 110)
+            for x in (-110, 110):
+                node = self.model.add_node("l0", x=x, y=y)
+                self.model.connect(node, hub)
+        except ValueError as error:
+            self._show_error(error)
+        finally:
+            self.model.undo_stack.endMacro()
+        self.fit()
 
     def _clear(self) -> None:
         if confirm(

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Path, Query, Request, Response, WebSocket
 from fastapi.responses import FileResponse, StreamingResponse
@@ -12,8 +12,12 @@ from pydantic import BaseModel, Field
 from polmon.api.benchmarks import RESULT_NAME, BenchmarkRequest
 from polmon.api.control import ControlPlane
 from polmon.api.vm import VMRequest
+from polmon.core.errors import ConfigurationError
 from polmon.core.report_export import report_csv, report_html
+from polmon.reporting.records import compare, recreate
 from polmon.research.fidelity import CAPABILITIES, PlanRequest, plan
+from polmon.scenarios.references import run_references
+from polmon.telemetry.inspection import inspect_capture
 from polmon.telemetry.store import EXPERIMENT_ID
 from polmon.topology.models import IDENTIFIER
 from polmon.version import __version__
@@ -73,6 +77,11 @@ def fidelity_classes() -> dict:
         cls: {"capabilities": sorted(caps), "planning_only": True}
         for cls, caps in CAPABILITIES.items()
     }
+
+
+@router.post("/references/evaluate")
+def evaluate_references() -> dict:
+    return run_references()
 
 
 @router.post("/fidelity/plan")
@@ -400,6 +409,33 @@ def experiment_report(experiment_id: ExperimentId, request: Request) -> dict[str
     return control(request).experiment_report(experiment_id)
 
 
+@router.get("/experiments/{experiment_id}/inputs")
+def experiment_inputs(experiment_id: ExperimentId, request: Request) -> dict:
+    report = control(request).experiment_report(experiment_id)
+    try:
+        return recreate(report)
+    except (ValueError, KeyError, TypeError) as error:
+        raise ConfigurationError(
+            "Cannot reconstruct experiment inputs", message_code="experiment.report_invalid",
+            params={"experiment_id": experiment_id},
+        ) from error
+
+
+@router.get("/experiments/{experiment_id}/compare/{candidate}")
+def experiment_comparison(
+    experiment_id: ExperimentId, candidate: ExperimentId, request: Request
+) -> dict:
+    first = control(request).experiment_report(experiment_id)
+    second = control(request).experiment_report(candidate)
+    try:
+        return compare(first, second)
+    except (ValueError, KeyError, TypeError) as error:
+        raise ConfigurationError(
+            "Cannot compare experiment reports", message_code="experiment.report_invalid",
+            params={"experiment_id": f"{experiment_id}, {candidate}"},
+        ) from error
+
+
 @router.get("/experiments/{experiment_id}/report/html")
 def experiment_html(experiment_id: ExperimentId, request: Request) -> Response:
     return Response(
@@ -419,6 +455,28 @@ def experiment_csv(experiment_id: ExperimentId, request: Request) -> Response:
 @router.get("/experiments/{experiment_id}/report/markdown")
 def experiment_report_markdown(experiment_id: ExperimentId, request: Request) -> dict[str, object]:
     return control(request).experiment_report_markdown(experiment_id)
+
+
+@router.get("/experiments/{experiment_id}/traffic")
+def experiment_traffic(
+    experiment_id: ExperimentId, request: Request,
+    node: Annotated[str | None, Query(pattern=IDENTIFIER.pattern)] = None,
+    protocol: Literal["ARP", "ICMP", "IPv4", "TCP", "UDP", "Ethernet", "unknown"] | None = None,
+    start_us: Annotated[int, Query(ge=0)] = 0,
+    end_us: Annotated[int | None, Query(ge=0)] = None,
+) -> dict:
+    plane = control(request)
+    path = plane.experiment_capture_path(experiment_id)
+    report = plane.experiment_report(experiment_id)
+    try:
+        return inspect_capture(
+            path, report, node=node, protocol=protocol, start_us=start_us, end_us=end_us
+        )
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        raise ConfigurationError(
+            "Invalid capture or interval", message_code="experiment.capture_invalid",
+            params={"experiment_id": experiment_id},
+        ) from error
 
 
 @router.get("/experiments/{experiment_id}/capture", response_class=FileResponse)

@@ -13,6 +13,7 @@ from polmon.client.formatting import (
     format_datetime,
     format_duration,
     format_mebibytes,
+    format_millicores,
     format_percent,
 )
 from polmon.client.i18n import Msg, tr
@@ -35,6 +36,8 @@ from polmon.version import __version__
 LIMIT_ROWS = (
     ("max_endpoint_count", "limit.max_endpoint_count", str),
     ("max_active_namespaces", "limit.max_active_namespaces", str),
+    ("max_cpu_millicores", "limit.max_cpu_millicores", format_millicores),
+    ("max_deployment_disk_mb", "limit.max_deployment_disk_mb", format_mebibytes),
     ("max_concurrent_experiments", "limit.max_concurrent_experiments", str),
     ("max_capture_bytes", "limit.max_capture_bytes", format_bytes),
     ("max_experiment_duration_seconds", "limit.max_experiment_duration_seconds", format_duration),

@@ -30,6 +30,7 @@ class ScenarioError(PolmonError):
 
 class ExecutionStatus(StrEnum):
     SUCCEEDED = "succeeded"
+    UNSUPPORTED = "unsupported"
     FAILED = "failed"
     TIMED_OUT = "timed_out"
     CANCELLED = "cancelled"
@@ -218,6 +219,13 @@ class ScenarioEngine:
                     observations.append(observation)
                     if on_observation is not None:
                         on_observation(index, action, observation)
+                    if observation.detail == "unsupported":
+                        failed(
+                            f"action '{action.id}' is unsupported by this configuration",
+                            "experiment.action_unsupported", action=action.id,
+                        )
+                        status = ExecutionStatus.UNSUPPORTED
+                        break
                 else:
                     by_action = {item.action_id: item for item in observations}
                     success = all(
@@ -236,7 +244,16 @@ class ScenarioEngine:
         finally:
             for cleanup_action in scenario.cleanup_steps:
                 try:
-                    executor.execute(cleanup_action, topology, max(0.1, scenario.timeout_seconds))
+                    cleanup_result = executor.execute(
+                        cleanup_action, topology, max(0.1, scenario.timeout_seconds)
+                    )
+                    if cleanup_result.detail == "unsupported":
+                        failed(
+                            f"cleanup action '{cleanup_action.id}' is unsupported",
+                            "experiment.action_unsupported", action=cleanup_action.id,
+                        )
+                        if status == ExecutionStatus.SUCCEEDED:
+                            status = ExecutionStatus.UNSUPPORTED
                 except Exception as error:
                     failed(
                         f"cleanup step '{cleanup_action.id}' failed: {type(error).__name__}",
@@ -275,7 +292,7 @@ class ScenarioEngine:
     @staticmethod
     def matches(condition: Condition, observations: dict[str, Observation]) -> bool:
         observation = observations.get(condition.action)
-        if observation is None:
+        if observation is None or observation.detail == "unsupported":
             return False
         if condition.field in {"success", "detail"}:
             return getattr(observation, condition.field) == condition.equals

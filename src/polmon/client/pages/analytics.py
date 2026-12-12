@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 from html import escape
 
-from PySide6.QtCore import QByteArray, QRectF, QTimer
+from PySide6.QtCore import QByteArray, QRectF, Qt, QTimer
 from PySide6.QtGui import QPainter
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QPlainTextEdit, QSplitter, QWidget
@@ -64,8 +64,15 @@ class Plot(QWidget):
 
     def paintEvent(self, event) -> None:  # noqa: N802
         if self.svg:
+            renderer = QSvgRenderer(QByteArray(self.svg.encode()))
+            if not renderer.isValid():
+                return
+            size = renderer.viewBoxF().size()
+            size.scale(QRectF(self.rect()).size(), Qt.AspectRatioMode.KeepAspectRatio)
+            target = QRectF(0, 0, size.width(), size.height())
+            target.moveCenter(QRectF(self.rect()).center())
             painter = QPainter(self)
-            QSvgRenderer(QByteArray(self.svg.encode())).render(painter, QRectF(self.rect()))
+            renderer.render(painter, target)
             painter.end()
 
 
@@ -208,6 +215,21 @@ class OptimizerPage(Page):
         self.calculate = primary_button("optimizer.plan")
         self.calculate.clicked.connect(self.plan)
         self.header_actions.addWidget(self.calculate)
+        self.proposal = ""
+        self.save = button("topologies.save.dialog")
+        self.save.clicked.connect(self.save_proposal)
+        self.header_actions.addWidget(self.save)
+        self.review = button("optimizer.review")
+        self.review.clicked.connect(self.review_proposal)
+        self.header_actions.addWidget(self.review)
+        self.topology = QComboBox()
+        self.topology.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
+        )
+        accessible(self.topology, "column.topology")
+        self.load = button("optimizer.load")
+        self.load.clicked.connect(self.load_topology)
+        self.session.topologies_changed.connect(self.populate)
         self.method = QComboBox()
         accessible(self.method, "optimizer.method")
         for value in ("heuristic", "exact", "manual"):
@@ -215,6 +237,8 @@ class OptimizerPage(Page):
         row = QHBoxLayout()
         row.addWidget(label("optimizer.method"))
         row.addWidget(self.method, 1)
+        row.addWidget(self.topology, 1)
+        row.addWidget(self.load)
         self.root.addLayout(row)
         split = QSplitter()
         self.source = QPlainTextEdit()
@@ -229,13 +253,76 @@ class OptimizerPage(Page):
             "budget": {"memory_mb": 1024, "cpu_millicores": 2000, "disk_mb": 8192},
             "available": ["l0", "l1", "l2"],
         }, indent=2))
-        self.source.textChanged.connect(self.output.clear)
-        self.method.currentIndexChanged.connect(self.output.clear)
+        self.source.textChanged.connect(self.invalidate)
+        self.method.currentIndexChanged.connect(self.invalidate)
+        self.session.connection_changed.connect(self.invalidate)
         split.addWidget(self.source)
         split.addWidget(self.output)
         self.root.addWidget(split, 1)
+        self.populate()
         self.retranslate()
         self.refresh_actions()
+
+    def populate(self):
+        selected = self.topology.currentText()
+        self.topology.clear()
+        self.topology.addItems([str(t["topology_id"]) for t in self.session.backend_topologies])
+        if self.topology.findText(selected) >= 0:
+            self.topology.setCurrentText(selected)
+        self.refresh_actions()
+
+    def invalidate(self):
+        self.proposal = ""
+        self.output.clear()
+        self.refresh_actions()
+
+    def load_topology(self):
+        identifier = self.topology.currentText()
+        client = self.session.client()
+        source = self.source.toPlainText()
+        manual = self.method.currentData() == "manual"
+
+        def work(*_):
+            topology = client.topology(identifier)["topology"]
+            defaults = {"l0": "icmp", "l1": "native_stack", "l2": "independent_kernel"}
+            nodes = [
+                {"id": n["id"], "required": [defaults[n["class"]]],
+                 **({"fixed": n["class"]} if manual else {})}
+                for n in topology["nodes"]
+            ]
+            return {"topology": topology, "nodes": nodes,
+                    "budget": {"memory_mb": 1024, "cpu_millicores": 2000, "disk_mb": 8192},
+                    "available": ["l0", "l1", "l2"]}
+
+        def show(result):
+            if self.source.toPlainText() == source and identifier == self.topology.currentText():
+                self.source.setPlainText(json.dumps(result, indent=2, ensure_ascii=False))
+
+        self.context.run(
+            Msg("optimizer.load"), work, on_success=show, banner=self.banner, operation=True
+        )
+
+    def save_proposal(self):
+        path = self.context.ask_save(self, "topologies.save.dialog", "allocation.yml", "yaml")
+        if path and self.proposal:
+            write_document(self, path, self.proposal, "topology")
+
+    def review_proposal(self):
+        source = self.proposal
+        if not source:
+            return
+        client = self.session.client()
+
+        def display(result):
+            if source == self.proposal:
+                self.context.navigate("deployment", {
+                    "deploy_source": source, "resources": result["resources"], "start": False,
+                })
+
+        self.context.run(
+            Msg("operation.validate_topology"), lambda *_: client.validate_topology(source),
+            on_success=display, banner=self.banner, operation=True,
+        )
 
     def retranslate(self):
         for index, key in enumerate(("optimizer.heuristic", "optimizer.exact", "optimizer.manual")):
@@ -243,6 +330,9 @@ class OptimizerPage(Page):
 
     def refresh_actions(self):
         self.calculate.setEnabled(self.session.connected and not self.context.busy)
+        self.load.setEnabled(self.calculate.isEnabled() and self.topology.count() > 0)
+        self.save.setEnabled(bool(self.proposal))
+        self.review.setEnabled(bool(self.proposal) and self.calculate.isEnabled())
 
     def plan(self):
         source = self.source.toPlainText()
@@ -257,9 +347,11 @@ class OptimizerPage(Page):
 
         def display(result):
             if source == self.source.toPlainText() and method == self.method.currentData():
+                self.proposal = result.pop("topology_yaml", "")
                 self.output.setPlainText(json.dumps(result, indent=2, ensure_ascii=False))
+                self.refresh_actions()
 
-        self.output.clear()
+        self.invalidate()
         self.context.run(
             Msg("optimizer.plan"), work, on_success=display, banner=self.banner, operation=True
         )

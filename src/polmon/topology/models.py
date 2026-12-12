@@ -81,6 +81,10 @@ class Network(StrictModel):
     ipv4_subnet: IPv4Network
     kind: Literal["hub", "direct"] | None = None
     layout: LayoutPosition | None = None
+    group: str | None = Field(default=None, pattern=IDENTIFIER.pattern)
+    diagram_role: Literal["switch", "router", "filter", "monitor"] | None = None
+    diagram_latency_ms: float | None = Field(default=None, ge=0, le=60_000)
+    diagram_loss_percent: float | None = Field(default=None, ge=0, le=100)
 
     _validate_id = field_validator("id")(_identifier)
 
@@ -116,6 +120,7 @@ class Interface(StrictModel):
 
 class Node(StrictModel):
     id: str
+    group: str | None = Field(default=None, pattern=IDENTIFIER.pattern)
     name: str | None = None
     uuid: UUID = Field(default_factory=uuid4)
     layout: LayoutPosition | None = None
@@ -315,6 +320,13 @@ class Topology(StrictModel):
                 mac_owners[interface.mac] = owner
                 ip_owners[interface.ipv4] = owner
         return self
+
+    @property
+    def diagram_only(self) -> bool:
+        return any(
+            network.diagram_role is not None or network.diagram_latency_ms is not None
+            or network.diagram_loss_percent is not None for network in self.networks
+        )
 
     def estimate_resources(self) -> ResourceEstimate:
         resources = [node.resources or DEFAULT_RESOURCES[node.node_class] for node in self.nodes]

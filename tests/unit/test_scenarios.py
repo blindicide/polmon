@@ -55,6 +55,26 @@ def test_failed_observations_produce_failed_result_and_cleanup() -> None:
     assert result.cleanup_performed
 
 
+def test_unsupported_is_not_a_successful_negative_observation():
+    class Unsupported:
+        def execute(self, action, topology, timeout_seconds):
+            return Observation(action.id, False, "unsupported")
+
+    scenario = load_scenario(SCENARIO)
+    scenario.sequence = scenario.sequence[:1]
+    scenario.failure_conditions.clear()
+    scenario.success_conditions = scenario.success_conditions[:1]
+    scenario.success_conditions[0].equals = False
+    result = ScenarioEngine().run(
+        scenario, load_topology(TOPOLOGY), Unsupported(), lambda: None, precondition=ALL_MET
+    )
+    assert result.status is ExecutionStatus.UNSUPPORTED and result.cleanup_performed
+    assert result.error_details[0]["message_code"] == "experiment.action_unsupported"
+    assert not ScenarioEngine.matches(
+        scenario.success_conditions[0], {item.action_id: item for item in result.observations}
+    )
+
+
 def test_executor_timeout_terminates_sequence_and_cleans_up() -> None:
     result = ScenarioEngine().run(
         load_scenario(SCENARIO),

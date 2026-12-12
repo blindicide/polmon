@@ -9,8 +9,10 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from polmon.reporting.records import manifest, resource_summary
 from polmon.scenarios.engine import Observation, ScenarioEngine, ScenarioResult
 from polmon.scenarios.models import Condition, Scenario
+from polmon.telemetry.inspection import protocol_counts
 from polmon.telemetry.models import CaptureSummary, EventCategory, TelemetryEvent
 from polmon.telemetry.store import EXPERIMENT_ID
 from polmon.topology.models import Topology
@@ -35,6 +37,7 @@ _OUTCOME_LABELS = {
     "not_met": "NOT MET",
     "triggered": "TRIGGERED",
     "not_triggered": "not triggered",
+    "unsupported": "UNSUPPORTED",
 }
 
 
@@ -43,7 +46,8 @@ def _condition(
 ) -> dict[str, object]:
     observed = observations.get(condition.action)
     actual = None
-    if observed is not None:
+    unsupported = observed is not None and observed.detail == "unsupported"
+    if observed is not None and not unsupported:
         actual = (
             getattr(observed, condition.field)
             if condition.field in {"success", "detail"}
@@ -58,7 +62,7 @@ def _condition(
         "expected": condition.equals if set(criteria) == {"equals"} else criteria,
         "actual": actual,
         "matched": matched,
-        "outcome": _OUTCOMES[(role, matched)],
+        "outcome": "unsupported" if unsupported else _OUTCOMES[(role, matched)],
     }
 
 
@@ -80,6 +84,8 @@ def build_experiment_report(
     result: ScenarioResult,
     events: list[TelemetryEvent],
     capture: CaptureSummary,
+    *,
+    measurement: dict | None = None,
 ) -> dict[str, object]:
     observations = {item.action_id: item for item in result.observations}
     comparisons = [
@@ -93,6 +99,7 @@ def build_experiment_report(
         ),
     ]
     rendered_events = [_event(event) for event in events]
+    samples = [event.payload for event in events if event.category == EventCategory.RESOURCE]
     return {
         "schema_version": 1,
         "polmon_version": __version__,
@@ -104,6 +111,8 @@ def build_experiment_report(
             "logical_cpus": os.cpu_count(),
         },
         "experiment_id": experiment_id,
+        "reproducibility": manifest(topology, scenario, measurement or {}),
+        "resource_summary": resource_summary(samples),
         "topology": topology.model_dump(mode="json", by_alias=True),
         "scenario": scenario.model_dump(mode="json"),
         "execution": {
@@ -116,11 +125,7 @@ def build_experiment_report(
         "expected_vs_actual": comparisons,
         "errors": list(result.errors),
         "error_details": [dict(item) for item in result.error_details],
-        "resource_statistics": [
-            event["payload"]
-            for event in rendered_events
-            if event["category"] == EventCategory.RESOURCE.value
-        ],
+        "resource_statistics": samples,
         "capture": {
             "path": str(capture.path),
             "frame_count": capture.frame_count,
@@ -174,6 +179,12 @@ def _markdown(document: dict[str, object]) -> str:
             "",
             "```json",
             json.dumps(resources, indent=2, sort_keys=True),
+            "```",
+            "",
+            "## Reproducibility",
+            "",
+            "```json",
+            json.dumps(document["reproducibility"], indent=2, sort_keys=True),
             "```",
             "",
             "## Capture",
@@ -230,12 +241,16 @@ def write_experiment_report(
     result: ScenarioResult,
     events: list[TelemetryEvent],
     capture: CaptureSummary,
+    *,
+    measurement: dict | None = None,
 ) -> ReportArtifacts:
     if not EXPERIMENT_ID.fullmatch(experiment_id):
         raise ValueError("invalid experiment identifier")
     document = build_experiment_report(
-        experiment_id, topology, scenario, result, events, capture
+        experiment_id, topology, scenario, result, events, capture, measurement=measurement
     )
+    if measurement and measurement.get("capture") in {"synthetic", "hybrid"}:
+        document["protocol_counts"] = protocol_counts(capture.path, document)
     root = Path(directory)
     json_path = root / f"{experiment_id}.json"
     markdown_path = root / f"{experiment_id}.md"

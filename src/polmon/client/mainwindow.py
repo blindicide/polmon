@@ -51,6 +51,7 @@ from polmon.client.locales import AUTONYMS
 from polmon.client.pages import Context, Page
 from polmon.client.pages.analytics import AnalyticsPage, OptimizerPage
 from polmon.client.pages.benchmarks import BenchmarksPage
+from polmon.client.pages.comparison import ComparisonPage
 from polmon.client.pages.console import ConsolePage
 from polmon.client.pages.dashboard import DashboardPage
 from polmon.client.pages.deployment import DeploymentPage
@@ -60,6 +61,7 @@ from polmon.client.pages.reports import ReportsPage
 from polmon.client.pages.scenarios import ScenariosPage
 from polmon.client.pages.telemetry import TelemetryPage
 from polmon.client.pages.topologies import TopologiesPage
+from polmon.client.pages.traffic import TrafficPage
 from polmon.client.pages.vm import VMPage
 from polmon.client.state import ConnectionState, Session
 from polmon.client.tasks import CancelToken, TaskRunner
@@ -101,6 +103,8 @@ PAGES = (
     VMPage,
     AnalyticsPage,
     OptimizerPage,
+    ComparisonPage,
+    TrafficPage,
 )
 PAGE_SHORTCUTS = {
     "dashboard": "Ctrl+1",

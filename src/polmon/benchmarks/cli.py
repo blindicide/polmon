@@ -4,24 +4,29 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import statistics
 import sys
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 
 from polmon.benchmarks import l1, synthetic, target
+from polmon.benchmarks.analysis import analyze
 from polmon.benchmarks.common import (
     DEFAULT_OUTPUT_DIR,
     BenchmarkLimitError,
     BenchmarkLimits,
     document,
+    hardware,
     result_prefix,
     run_worker,
     write_results,
 )
 from polmon.core.errors import PolmonError
+from polmon.core.figures import interval_svg
 from polmon.core.progress import Progress
 from polmon.topology.models import Topology
 from polmon.version import __version__
@@ -101,6 +106,13 @@ def build_parser() -> argparse.ArgumentParser:
     summary = commands.add_parser("summarize", help="render raw result JSON files as Markdown")
     summary.add_argument("files", nargs="+", type=Path)
     summary.add_argument("--output", type=Path, help="write Markdown here instead of stdout")
+
+    analysis = commands.add_parser("analyze", help="repeat statistics for one retained series")
+    analysis.add_argument("file", type=Path)
+    analysis.add_argument("--seed", type=int, default=0)
+    analysis.add_argument("--output", type=Path, help="write JSON here instead of stdout")
+    analysis.add_argument("--plot", metavar="METRIC", help="raw metric name for --svg")
+    analysis.add_argument("--svg", type=Path, help="write a mean and interval plot")
     return parser
 
 
@@ -117,9 +129,9 @@ def _limits(args: argparse.Namespace) -> BenchmarkLimits:
 def _validate_common(args: argparse.Namespace) -> None:
     if args.repeats < 1:
         raise SystemExit("--repeats must be at least 1")
-    if args.idle_seconds < 0 or args.idle_seconds > 60:
+    if not 0 <= args.idle_seconds <= 60:
         raise SystemExit("--idle-seconds must be between 0 and 60")
-    if args.max_run_seconds <= 0:
+    if not math.isfinite(args.max_run_seconds) or args.max_run_seconds <= 0:
         raise SystemExit("--max-run-seconds must be positive")
     if not 0 <= args.settle_seconds <= 60:
         raise SystemExit("--settle-seconds must be between 0 and 60")
@@ -150,16 +162,20 @@ def _run_plan(
 ) -> int:
     started = datetime.now(UTC)
     rows: list[dict[str, object]] = []
+    snapshot = partial(
+        document,
+        kind,
+        workload=workload,
+        limits=limits,
+        limitations=limitations,
+        measurements=rows,
+        started_at=started,
+        initial_hardware=hardware(),
+    )
     if precheck is not None:
         available, reason = precheck()
         if not available:
-            payload = document(
-                kind,
-                workload=workload,
-                limits=limits,
-                limitations=limitations,
-                measurements=[],
-                started_at=started,
+            payload = snapshot(
                 status="not_run",
                 error={
                     "message": f"NOT RUN — environment unavailable: {reason}",
@@ -180,35 +196,22 @@ def _run_plan(
                 time.sleep(args.settle_seconds)
             row = run_worker(kind, params, timeout=limits.max_run_seconds)
             rows.append(row)
+            if row.get("cleanup_complete") is not True:
+                raise PolmonError(
+                    f"cleanup incomplete at {detail}",
+                    message_code="benchmark.cleanup_incomplete",
+                    params={"run": index},
+                    details={"run": index, "parameters": params},
+                )
             limits.check_memory(row)
             progress.update(index, detail)
     except PolmonError as error:
-        payload = document(
-            kind,
-            workload=workload,
-            limits=limits,
-            limitations=limitations,
-            measurements=rows,
-            started_at=started,
-            status="aborted",
-            error=error.document(),
-        )
+        payload = snapshot(status="aborted", error=error.document())
         _emit(args, payload, started)
         print(f"aborted: {error.message} {json.dumps(error.details)}", file=sys.stderr)
         return EXIT_ABORTED
-    payload = document(
-        kind,
-        workload=workload,
-        limits=limits,
-        limitations=limitations,
-        measurements=rows,
-        started_at=started,
-    )
+    payload = snapshot()
     _emit(args, payload, started)
-    incomplete = [row for row in rows if not row.get("cleanup_complete")]
-    if incomplete:
-        print(f"cleanup incomplete in {len(incomplete)} run(s)", file=sys.stderr)
-        return EXIT_ABORTED
     return EXIT_OK
 
 
@@ -374,6 +377,8 @@ L0_COLUMNS = [
     ("p50 ms", "latency_p50_ms", 1, 3),
     ("p95 ms", "latency_p95_ms", 1, 3),
     ("loss %", "packet_loss_percent", 1, 1),
+    ("warm jitter ms", "warm_jitter_ms", 1, 3),
+    ("frame bytes/s", "frame_bytes_per_second", 1, 1),
     ("CPU %", "cpu_utilization_percent", 1, 1),
 ]
 L1_COLUMNS = [
@@ -489,17 +494,54 @@ def command_summarize(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def analyze_series(raw: bytes, *, seed: int = 0) -> dict:
+    columns = {"l0": L0_COLUMNS, "l1": L1_COLUMNS, "target": TARGET_COLUMNS}
+    return analyze(raw, {k: [c[1] for c in v] for k, v in columns.items()}, seed=seed)
+
+
+def command_analyze(args: argparse.Namespace) -> int:
+    if bool(args.plot) != bool(args.svg):
+        raise ValueError("--plot and --svg must be supplied together")
+    paths = [path for path in (args.file, args.output, args.svg) if path]
+    existing = [path for path in paths if path.exists()]
+    if len({path.resolve() for path in paths}) != len(paths) or any(
+        path.samefile(other) for i, path in enumerate(existing) for other in existing[:i]
+    ):
+        raise ValueError("input and output paths must be distinct")
+    raw = args.file.read_bytes()
+    result = analyze_series(raw, seed=args.seed)
+    text = json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    if args.svg:
+        metrics = result["groups"][0]["metrics"]
+        if args.plot not in metrics:
+            raise ValueError("choose a metric: " + ", ".join(metrics))
+        svg = interval_svg(result, args.plot)
+        args.svg.parent.mkdir(parents=True, exist_ok=True)
+        args.svg.write_text(svg, encoding="utf-8")
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(text, encoding="utf-8")
+    else:
+        sys.stdout.write(text)
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
+    if argv and argv[0] == "worker":
+        from polmon.benchmarks.worker import main as worker_main
+
+        return worker_main(argv[1:])
     args = build_parser().parse_args(argv)
     handlers = {
         "l0": command_l0,
         "l1": command_l1,
         "target": command_target,
         "summarize": command_summarize,
+        "analyze": command_analyze,
     }
     try:
         return handlers[args.command](args)
-    except (ValueError, BenchmarkLimitError) as error:
+    except (OSError, ValueError, BenchmarkLimitError) as error:
         print(f"error: {error}", file=sys.stderr)
         return EXIT_ABORTED
 

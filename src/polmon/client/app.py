@@ -162,6 +162,10 @@ def main(argv: list[str] | None = None) -> int:
         from polmon.backends.namespace.static_http import main as http_main
 
         return http_main(raw[1:])
+    if raw and raw[0] == "--run-benchmark":
+        from polmon.benchmarks.cli import main as benchmark_main
+
+        return benchmark_main(raw[1:])
     if raw and raw[0] == "--run-vm":
         # Fixed addon dispatch must run before Qt and client argument parsing.
         from polmon_l1_vm.cli import main as vm_main

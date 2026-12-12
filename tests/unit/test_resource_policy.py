@@ -5,6 +5,7 @@ import pytest
 from polmon.api.control import ControlPlane
 from polmon.backends.mock import MockBackend
 from polmon.core.diagnostics import ResourceSnapshot
+from polmon.research.prediction import MemoryProfile
 from polmon.resources import (
     AdmissionController,
     ResourceLimitError,
@@ -60,6 +61,43 @@ def test_admission_rejects_endpoint_namespace_memory_duration_and_concurrency() 
         "concurrent_experiments",
         "duration_seconds",
     }
+
+
+def test_cpu_and_disk_budget_counts_active_topologies(tmp_path):
+    topology = load_topology(L1_TOPOLOGY)
+    estimate = topology.estimate_resources()
+    limits = ResourceLimits(
+        max_cpu_millicores=estimate.cpu_millicores,
+        max_deployment_disk_mb=estimate.disk_mb,
+        disk_free_reserve_mb=0,
+    )
+    admission = AdmissionController(limits, snapshot=snapshot)
+    admission.admit_topology(topology, [], data_directory=tmp_path)
+    with pytest.raises(ResourceLimitError) as error:
+        admission.admit_topology(topology, [topology], data_directory=tmp_path)
+    assert set(error.value.details) == {"cpu_millicores", "disk_mb"}
+    assert error.value.details["disk_mb"]["projected"] == 2 * estimate.disk_mb
+    limits.disk_free_reserve_mb = 10_485_760
+    with pytest.raises(ResourceLimitError) as low_disk:
+        admission.admit_topology(topology, [], data_directory=tmp_path)
+    assert "disk_free" in low_disk.value.details
+
+
+def test_empirical_admission_never_replaces_static_reserve_with_a_smaller_value():
+    topology = load_topology(L1_TOPOLOGY)
+    terms = dict(l1=0, interfaces=0, networks=0, services=0, monitor=0, capture_bytes=0)
+    limits = ResourceLimits()
+    with pytest.raises(ValueError):
+        AdmissionController(limits, profile=MemoryProfile("python_heap_deployed_bytes", 0, terms))
+    low = MemoryProfile("incremental_memory_bytes", 1, terms)
+    assert AdmissionController(limits, profile=low).reserved_memory_mb(topology) == (
+        topology.estimate_resources().memory_mb
+    )
+    high = MemoryProfile("incremental_memory_bytes", 1800 * 2**20, terms, margin=1)
+    controller = AdmissionController(limits, snapshot=snapshot, profile=high)
+    assert controller.reserved_memory_mb(topology) == 1801
+    with pytest.raises(ResourceLimitError):
+        controller.admit_topology(topology, [])
 
 
 def test_resource_monitor_samples_and_requests_cancellation() -> None:
