@@ -1,12 +1,16 @@
-"""Страница виртуальных машин L1: реальные виджеты, бэкенд и поддельная команда дополнения."""
+"""Страница виртуальных машин L2: реальные виджеты, бэкенд и поддельная команда дополнения."""
 
+import hashlib
+import json
 import os
 import sys
+from pathlib import Path
 
 from conftest import connect, wait_connected
 
 from polmon.api import vm as vm_module
 from polmon.api.vm import VMJobs
+from polmon.topology import load_topology
 
 FAKE = """
 import json, os, signal, sys, time
@@ -16,6 +20,10 @@ behavior = os.environ.get("FAKE", "ok")
 if action == "readiness":
     print(json.dumps({"ready": True, "modes": {"userns": True, "netns": False}, "missing": [],
                       "version": "0.8.0", "integration_verified": False}))
+elif action == "plan":
+    print(json.dumps({"topology_id": "vm-clones", "vm_nodes": ["alpha", "bravo"],
+                      "namespace_nodes": [], "l0_nodes": [], "guest_vcpus": 2,
+                      "estimated_memory_mb": 640, "planning_only": True}))
 elif action == "run":
     if behavior == "hang":
         time.sleep(60)
@@ -29,6 +37,9 @@ elif action == "run":
     print(json.dumps({"ready_seconds": 4.5, "probes": {"alpha": [True], "beta": [True, False]},
                       "sample": {"nodes": {"alpha": node, "beta": node},
                                  "guest_memory_mb_each": 256, "uptime_seconds": 12.0}}))
+elif action == "display":
+    print(json.dumps({"guests": {"alpha": {"serial": "boot log",
+                      "frame": {"width": 1, "height": 1, "rgb": "/wAA"}}}}))
 elif action == "recover":
     print(json.dumps({"recovered": True}))
 """
@@ -83,7 +94,73 @@ def test_page_shows_readiness_and_keeps_unavailable_mode_disabled(
     assert page.run_button.isEnabled() and not page.cancel_button.isEnabled()
 
 
-def test_run_fills_the_guest_table(window, qtbot, live_backend, tmp_path) -> None:
+def test_plan_without_image_is_distinct_from_run(window, qtbot, live_backend, tmp_path):
+    install_fake(live_backend, tmp_path, image=False)
+    page = open_page(qtbot, window, live_backend)
+    qtbot.waitUntil(page.plan_button.isEnabled, timeout=10_000)
+    assert not page.run_button.isEnabled()
+    page.plan_button.click()
+    qtbot.waitUntil(lambda: "vm-clones" in page.job_detail.text(), timeout=10_000)
+    assert "L2 × 2" in page.job_detail.text() and "640" in page.job_detail.text()
+    assert page.guests.rowCount() == 0
+
+
+def test_optimizer_reviews_exact_mixed_draft_without_deploy_or_overwrite(
+    window, qtbot, live_backend, tmp_path
+):
+    jobs = install_fake(live_backend, tmp_path, image=False)
+    original = Path(__file__).parents[2] / "examples/topologies/three-classes.yml"
+    live_backend.plane.load_topology(original.read_text())
+    page = open_page(qtbot, window, live_backend)
+    window.navigate("optimizer")
+    optimizer = window.pages["optimizer"]
+    qtbot.waitUntil(optimizer.load.isEnabled)
+    optimizer.load.click()
+    qtbot.waitUntil(lambda: "three-classes" in optimizer.source.toPlainText())
+    config = json.loads(optimizer.source.toPlainText())
+    next(n for n in config["topology"]["nodes"] if n["id"] == "guest")["name"] = "draft-guest"
+    optimizer.source.setPlainText(json.dumps(config))
+    optimizer.calculate.click()
+    qtbot.waitUntil(optimizer.review.isEnabled)
+    optimizer.review.click()
+    deployment = window.pages["deployment"]
+    qtbot.waitUntil(
+        lambda: window.current_page == deployment and deployment.deploy_button.isEnabled()
+    )
+    assert not jobs.jobs() and not live_backend.plane.deployments
+    deployment.deploy_button.click()
+    qtbot.waitUntil(lambda: window.current_page == page and page.plan_button.isEnabled())
+    assert page.draft["id"] == "three-classes" and not jobs.jobs()
+    page.plan_button.click()
+    qtbot.waitUntil(lambda: page.jobs.rowCount() == 1)
+    planned = load_topology(jobs.directory / "topology.yml")
+    assert next(n for n in planned.nodes if n.id == "guest").name == "draft-guest"
+    assert live_backend.plane.topologies["three-classes"] == load_topology(original)
+    assert jobs.jobs()[0]["action"] == "plan" and not live_backend.plane.deployments
+
+
+def test_mixed_rows_report_endpoint_direction_and_preserve_missing_values():
+    from polmon.client.formatting import format_bytes
+    from polmon.client.pages.vm import _guest_rows
+
+    sample = {
+        "nodes": {"guest": {"interface_perspective": "host_tap",
+                            "interfaces": {"eth0": {"rx_bytes": 12, "tx_bytes": 50}}}},
+        "mixed": {"peers": {
+            "peer": {"fidelity": "l1", "interfaces": {
+                "eth0": {"rx_bytes": 0, "tx_bytes": 10}, "eth1": {"rx_bytes": 0},
+            }},
+            "synthetic": {"fidelity": "l0", "interfaces": None},
+        }},
+    }
+    rows = _guest_rows({"result": {"sample": sample}})
+    assert [row[0] for row in rows] == ["L2 · guest", "L1 · peer", "L0 · synthetic"]
+    assert rows[0][-2:] == [format_bytes(50), format_bytes(12)]
+    assert rows[1][-2:] == [format_bytes(0), "—"]
+    assert rows[2][-2:] == ["—", "—"]
+
+
+def test_run_fills_the_guest_table(window, qtbot, live_backend, tmp_path, monkeypatch) -> None:
     install_fake(live_backend, tmp_path)
     page = open_page(qtbot, window, live_backend)
     qtbot.waitUntil(lambda: page.view.state == "content", timeout=10_000)
@@ -93,6 +170,13 @@ def test_run_fills_the_guest_table(window, qtbot, live_backend, tmp_path) -> Non
     assert page.jobs.rowCount() == 1
     assert page.summary.text() and page.summary.text() != str(page.summary.toolTip())
     assert not window.context.busy
+    path = tmp_path / "vm.json"
+    monkeypatch.setattr(window.context, "ask_save", lambda *_: path)
+    page.jobs.selectRow(0)
+    page.export_job.click()
+    document = json.loads(path.read_text())
+    assert document["archived"] and "stderr_tail" not in document
+    assert document["result"]["probes"]["alpha"] == [True]
 
 
 def test_failed_job_reports_the_addon_code(window, qtbot, live_backend, tmp_path) -> None:
@@ -105,6 +189,38 @@ def test_failed_job_reports_the_addon_code(window, qtbot, live_backend, tmp_path
     assert page.guests_state.state == "empty"
 
 
+def test_archived_inputs_preserve_mixed_nodes_without_switching_privilege(
+    window, qtbot, live_backend, tmp_path
+):
+    jobs = install_fake(live_backend, tmp_path)
+    topology = load_topology(Path(__file__).parents[2] / "examples/topologies/three-classes.yml")
+    config = {
+        "topology": topology.model_dump(mode="json", by_alias=True),
+        "legacy_vm_nodes": [], "mode": "netns", "hold_seconds": 30,
+        "image_sha256": vm_module.MANIFEST["sha256"],
+        "limits": {"disk_mb": 1536, "memory_mb": 320, "checkpoint": True, "vcpus": 1},
+    }
+    digest = hashlib.sha256(json.dumps(config, sort_keys=True, separators=(",", ":")).encode())
+    record = vm_module.VMJob("a123456789ab", vm_module.VMRequest(action="run", mode="netns"), None)
+    record.state = "succeeded"
+    record.result = {"configuration": config, "configuration_sha256": digest.hexdigest()}
+    jobs._archive(record)
+    live_backend.plane.vm = VMJobs(
+        jobs.directory, command=jobs._command, environment=jobs._environment,
+        bundled=jobs._bundled, available=lambda: True,
+    )
+    page = open_page(qtbot, window, live_backend)
+    qtbot.waitUntil(lambda: page.jobs.rowCount() == 1, timeout=10000)
+    page.jobs.selectRow(0)
+    page.recreate.click()
+    qtbot.waitUntil(lambda: page.memory.value() == 320, timeout=10000)
+    assert page.checkpoint.isChecked() and page.disk.value() == 1536 and page.hold.value() == 30
+    assert page.mode.currentData() == "userns" and page.jobs.rowCount() == 1
+    page.plan_button.click()
+    qtbot.waitUntil(lambda: page.jobs.rowCount() == 2, timeout=10000)
+    assert load_topology(jobs.directory / "topology.yml") == topology
+
+
 def test_running_job_can_be_cancelled(window, qtbot, live_backend, tmp_path) -> None:
     install_fake(live_backend, tmp_path, behavior="hang")
     page = open_page(qtbot, window, live_backend)
@@ -115,3 +231,22 @@ def test_running_job_can_be_cancelled(window, qtbot, live_backend, tmp_path) -> 
     page.cancel_button.click()
     qtbot.waitUntil(lambda: page.job_badge.status == "cancelled", timeout=30_000)
     qtbot.waitUntil(lambda: page.run_button.isEnabled(), timeout=10_000)
+
+
+def test_held_guest_view_is_read_only_and_cleared_on_cancel(
+    window, qtbot, live_backend, tmp_path
+):
+    install_fake(live_backend, tmp_path, behavior="hang")
+    page = open_page(qtbot, window, live_backend)
+    qtbot.waitUntil(page.run_button.isEnabled, timeout=10_000)
+    page.hold.setValue(30)
+    page.run_button.click()
+    qtbot.waitUntil(page.display_button.isEnabled, timeout=10_000)
+    page.display_button.click()
+    viewer = page.viewer
+    qtbot.waitUntil(lambda: viewer.console.toPlainText() == "boot log", timeout=10_000)
+    assert viewer.console.isReadOnly()
+    assert viewer.screen.pixmap().toImage().pixelColor(0, 0).name() == "#ff0000"
+    page.cancel_button.click()
+    qtbot.waitUntil(lambda: not viewer.isVisible(), timeout=10_000)
+    assert not viewer.timer.isActive() and not viewer.views and not viewer.console.toPlainText()

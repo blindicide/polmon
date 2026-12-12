@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import platform
 import re
@@ -24,6 +25,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EVIDENCE_PREFIX = "REAL-VM-EVIDENCE "
 PASS, FAIL, NOT_RUN = "PASS", "FAIL", "NOT_RUN"
+REQUIRED_CASES = {
+    "two_guests", "checkpoint", "guest_crash", "readiness_timeout",
+    "partial_launch_failure", "cancel", "timeout", "owner_crash",
+    "backend_crash_and_startup_recovery", "mixed", "mixed_rollback", "nested_recovery",
+}
 
 
 def classify(junit_text: str | None, returncode: int) -> tuple[str, dict]:
@@ -32,15 +38,57 @@ def classify(junit_text: str | None, returncode: int) -> tuple[str, dict]:
         return NOT_RUN, {"tests": 0}
     if not junit_text:
         return FAIL, {"tests": 0, "reason": "no junit report"}
-    suite = ET.fromstring(junit_text)
-    if suite.tag == "testsuites":
-        suite = suite[0]
-    counts = {key: int(suite.get(key, 0)) for key in ("tests", "failures", "errors", "skipped")}
+    try:
+        root = ET.fromstring(junit_text)
+        suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
+        counts = {key: sum(int(s.get(key, 0)) for s in suites)
+                  for key in ("tests", "failures", "errors", "skipped")}
+    except (ET.ParseError, ValueError):
+        return FAIL, {"tests": 0, "reason": "invalid junit report"}
     if counts["failures"] or counts["errors"] or returncode not in (0, 5):
         return FAIL, counts
-    if counts["tests"] == 0 or counts["skipped"]:
+    if returncode == 5 or counts["tests"] == 0 or counts["skipped"]:
         return NOT_RUN, counts
     return PASS, counts
+
+
+def incomplete_evidence(mode: str, counts: dict, evidence: list[dict]) -> str | None:
+    """A filtered green pytest invocation must not qualify the full guest matrix."""
+    if counts["tests"] < len(REQUIRED_CASES):
+        return "incomplete test selection"
+    if any(not isinstance(row, dict) or row.get("mode") != mode for row in evidence):
+        return "invalid evidence mode"
+    cases = {item.get("case"): item for item in evidence}
+    missing = REQUIRED_CASES - cases.keys()
+    if missing:
+        return "missing evidence: " + ", ".join(sorted(missing))
+    if len(cases) != len(evidence):
+        return "duplicate evidence"
+    if any(cases[case].get("cleanup") is not True for case in REQUIRED_CASES):
+        return "cleanup not confirmed"
+    def positive(number):
+        return type(number) in (float, int) and math.isfinite(number) and number > 0
+
+    for case, expected in (("two_guests", {"alpha", "bravo"}), ("mixed", {"guest"})):
+        nodes = cases[case].get("sample", {}).get("nodes", {})
+        if set(nodes) != expected or any(
+            item.get("fidelity") != "l2" or not positive(item.get("rss_bytes"))
+            for item in nodes.values()
+        ):
+            return f"missing guest measurements: {case}"
+    peers = cases["mixed"]["sample"].get("mixed", {}).get("peers", {})
+    if {key: value.get("fidelity") for key, value in peers.items()} != {
+        "namespace": "l1", "synthetic": "l0",
+    }:
+        return "missing mixed peer attribution"
+    saved = cases["checkpoint"]
+    witness = saved.get("guest_state", {}).get("alpha", {})
+    if (witness.get("status") != "verified" or witness.get("same_instance") is not True
+            or witness.get("first_after_save") != 1 or witness.get("first_after_restore") != 1
+            or not all(positive(saved.get(field)) for field in
+                       ("save_seconds", "restore_seconds", "frame_width", "frame_height"))):
+        return "checkpoint or display evidence incomplete"
+    return None
 
 
 def overall(statuses: list[str]) -> str:
@@ -107,6 +155,17 @@ def run_mode(mode: str, output: Path, image: Path | None, manifest: Path | None)
     log.write_text(done.stdout + done.stderr)
     status, counts = classify(junit.read_text() if junit.exists() else None, done.returncode)
     reason = next((line for line in done.stderr.splitlines() if line.startswith("NOT RUN")), None)
+    try:
+        evidence = evidence_lines(done.stdout)
+        if status == PASS:
+            problem = incomplete_evidence(mode, counts, evidence)
+            if problem:
+                status = FAIL
+                counts["reason"] = problem
+    except (ValueError, AttributeError, TypeError):
+        evidence = []
+        status = FAIL
+        counts["reason"] = "invalid guest evidence"
     return {
         "mode": mode,
         "status": status,
@@ -114,7 +173,7 @@ def run_mode(mode: str, output: Path, image: Path | None, manifest: Path | None)
         "seconds": round(time.monotonic() - started, 1),
         "not_run_reason": reason if status == NOT_RUN else None,
         "log_tail": (done.stdout + done.stderr)[-2000:] if status == FAIL else None,
-        "evidence": evidence_lines(done.stdout),
+        "evidence": evidence,
     }
 
 

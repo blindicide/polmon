@@ -64,7 +64,7 @@ def configured_backend(tmp_path, mode):
 @pytest.mark.parametrize("mode", MODES)
 def test_real_mixed_communication_isolation_and_cleanup(tmp_path, mode):
     vm = configured_backend(tmp_path, mode)
-    topology = load_topology(ROOT / "examples/topologies/l1-vm-mixed.yml")
+    topology = load_topology(ROOT / "examples/topologies/three-classes.yml")
     guest, namespace, synthetic = topology.nodes
     before = host_network()
     directory = None
@@ -79,6 +79,7 @@ def test_real_mixed_communication_isolation_and_cleanup(tmp_path, mode):
             holders.append(vm.lab.holder_identity)
         vm.start()
         vm.wait_ready()
+        ready_seconds = time.monotonic() - ready_at
         qemus = list(vm.identities.values())
         assert len(vm.qemu_pids) == 1
         assert vm.probe_http(str(guest.interfaces[0].ipv4), 8080, guest.id)
@@ -119,11 +120,11 @@ def test_real_mixed_communication_isolation_and_cleanup(tmp_path, mode):
                 probe.settimeout(1)
                 with pytest.raises(OSError):
                     probe.connect((str(node.interfaces[0].ipv4), 8080))
-        print("REAL-VM-EVIDENCE " + json.dumps({
+        evidence = {
             "case": "mixed", "mode": mode,
-            "ready_seconds": round(time.monotonic() - ready_at, 2),
+            "ready_seconds": round(ready_seconds, 2),
             "sample": vm.sample(), "integration_verified": False,
-        }, default=list))
+        }
     except BaseException:
         for log in vm.directory.glob("*.log"):
             print(f"--- {log.name}\n{log.read_text(errors='replace')[-6000:]}")
@@ -139,6 +140,7 @@ def test_real_mixed_communication_isolation_and_cleanup(tmp_path, mode):
     assert directory is not None and not directory.exists()
     assert host_network() == before
     vm.destroy()  # Idempotence is part of deterministic cleanup.
+    print("REAL-VM-EVIDENCE " + json.dumps({**evidence, "cleanup": True}, default=list))
 
 
 @pytest.mark.integration
@@ -171,6 +173,10 @@ def test_real_mixed_partial_namespace_creation_rolls_back(tmp_path, mode, monkey
         assert host_network() == before
     finally:
         vm.destroy()
+
+    print("REAL-VM-EVIDENCE " + json.dumps({
+        "mode": mode, "case": "mixed_rollback", "cleanup": True,
+    }))
 
 
 @pytest.mark.integration
@@ -212,3 +218,6 @@ os._exit(77)
         assert host_network() == before
     finally:
         recover(vm.directory)
+    print("REAL-VM-EVIDENCE " + json.dumps({
+        "mode": mode, "case": "nested_recovery", "cleanup": True,
+    }))

@@ -1,4 +1,4 @@
-"""Изолированные KVM-гости для узлов L1: жизненный цикл, ограничения, измерения."""
+"""Изолированные KVM-гости L2: жизненный цикл, ограничения, измерения."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from polmon.orchestration.base import BackendInspection, ExecutionBackend
 from polmon.topology.models import Node, NodeClass, StrictModel, Topology
 from polmon.version import __version__
 from polmon_l1_vm import qmp
-from polmon_l1_vm.host import admit, alive, process_start, terminate
+from polmon_l1_vm.host import admit, alive, cpu_capacity, process_start, terminate
 from polmon_l1_vm.images import ImageManifest, OverlayStore, VMError, verify_image
 from polmon_l1_vm.lab import MODES, Lab, file_identity
 from polmon_l1_vm.recovery import SOCKET_PREFIX, STATE_NAME, write_state
@@ -34,15 +34,19 @@ LOG_LIMIT_BYTES = 262_144
 
 
 class VMLimits(StrictModel):
-    max_vms: int = Field(default=2, ge=1, le=4)
+    max_vms: int = Field(default=2, ge=1, le=12)
     memory_mb: int = Field(default=256, ge=128, le=512)
-    max_total_memory_mb: int = Field(default=768, ge=256, le=1536)
+    vcpus: int = Field(default=1, ge=1, le=2)
+    disk_mb: int | None = Field(default=None, ge=256, le=4096)
+    checkpoint: bool = False
+    display: bool = False
+    max_total_memory_mb: int = Field(default=768, ge=256, le=4608)
     memory_reserve_mb: int = Field(default=256, ge=256, le=4096)
     disk_reserve_mb: int = Field(default=512, ge=128, le=4096)
-    max_total_disk_mb: int = Field(default=4096, ge=128, le=8192)
+    max_total_disk_mb: int = Field(default=4096, ge=128, le=24576)
     boot_timeout_seconds: int = Field(default=90, ge=10, le=180)
-    # Один vCPU на гостя; ни подмены на TCG, ни переподписки.
-    max_vcpus: int = Field(default=2, ge=1, le=4)
+    # Общий предел для всех гостей; ни подмены на TCG, ни переподписки.
+    max_vcpus: int = Field(default=2, ge=1, le=12)
 
 
 def _userns_works() -> bool:
@@ -177,8 +181,13 @@ class VMBackend(ExecutionBackend):
         self.admission: dict = {}
         self.started_at: float | None = None
         self.ready = False
+        self.checkpoint_saved = False
+        self._witnesses: dict[str, tuple[str, int]] = {}
+        self.restore_evidence: dict[str, dict] = {}
 
     def validate(self, topology: Topology) -> None:
+        if topology.diagram_only:
+            raise VMError("vm.diagram_only")
         if not 1 <= len(topology.nodes) <= self.limits.max_vms:
             raise VMError("vm.node_limit")
         if not 1 <= len(topology.networks) <= 4:
@@ -200,18 +209,38 @@ class VMBackend(ExecutionBackend):
                 raise VMError("vm.service_unsupported")
             if len(node.services) > 4:
                 raise VMError("vm.service_limit")
-        if len(topology.nodes) > self.limits.max_vcpus:
+        vcpus = len(topology.nodes) * self.limits.vcpus
+        if vcpus > self.limits.max_vcpus:
             raise VMError("vm.cpu_limit")
         requested = len(topology.nodes) * (self.limits.memory_mb + 64)
         if requested > self.limits.max_total_memory_mb:
             raise VMError("vm.memory_limit")
-        if len(topology.nodes) > (os.cpu_count() or 1):
+        if vcpus > cpu_capacity():
             raise VMError("vm.host_cpu_limit")
+        if self.limits.disk_mb is not None:
+            self._disk_budget(len(topology.nodes), self.limits.disk_mb * 1_048_576)
+
+    def _disk_budget(self, count: int, virtual_bytes: int) -> int:
+        # A saved state can retain every old block plus guest RAM and device state.
+        if self.limits.checkpoint:
+            virtual_bytes = 2 * virtual_bytes + (self.limits.memory_mb + 64) * 1_048_576
+        if count * -(-virtual_bytes // 1_048_576) > self.limits.max_total_disk_mb:
+            raise VMError("vm.disk_limit")
+        return virtual_bytes
 
     def plan(self, topology: Topology) -> dict:
         self.validate(topology)
         return {
             "runtime_implemented": True,
+            "planning_only": True,
+            "topology_id": topology.id,
+            "vm_nodes": [node.id for node in topology.nodes],
+            "namespace_nodes": [],
+            "l0_nodes": [],
+            "guest_vcpus": len(topology.nodes) * self.limits.vcpus,
+            "guest_disk_mb_each": self.limits.disk_mb,
+            "checkpoint_requested": self.limits.checkpoint,
+            "guest_memory_mb_each": self.limits.memory_mb,
             "guest_fidelity": "l2",
             "legacy_selection": all(n.node_class == NodeClass.L1 for n in topology.nodes),
             "integration_verified": False,
@@ -267,6 +296,7 @@ class VMBackend(ExecutionBackend):
                 },
                 "child_namespaces": self.child_namespaces,
                 "ready": self.ready,
+                "display": self.limits.display,
             },
         )
 
@@ -280,6 +310,10 @@ class VMBackend(ExecutionBackend):
             raise VMError("vm.directory_not_empty")
         self.image_info = verify_image(self.base, self.manifest, self.runner)
         self.base_identity = self._base_identity()
+        original_size = self.image_info["virtual_bytes"]
+        disk_size = self.limits.disk_mb * 1_048_576 if self.limits.disk_mb else original_size
+        if disk_size < original_size:
+            raise VMError("vm.disk_shrink")
         self.admission = admit(
             count=len(topology.nodes),
             memory_mb=self.limits.memory_mb,
@@ -287,7 +321,7 @@ class VMBackend(ExecutionBackend):
             directory=self.directory,
             disk_reserve_mb=self.limits.disk_reserve_mb,
             max_total_disk_mb=self.limits.max_total_disk_mb,
-            virtual_bytes=self.image_info["virtual_bytes"],
+            virtual_bytes=self._disk_budget(len(topology.nodes), disk_size),
         )
         self.topology = topology
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -311,12 +345,17 @@ class VMBackend(ExecutionBackend):
             self.lab.create()
             self._journal()
             for node in topology.nodes:
-                self.overlays.create(node.id)
+                overlay = self.overlays.create(node.id)
                 self._journal()
+                if disk_size > original_size:
+                    self.runner.run(
+                        ["qemu-img", "resize", "-f", "qcow2", str(overlay), str(disk_size)],
+                        timeout=30,
+                    )
                 self.seeds.append(
                     create_seed(
                         self.directory, node, self._seed_topology(topology), self.runner,
-                        peer_report=self.peer_report
+                        peer_report=self.peer_report, checkpoint=self.limits.checkpoint,
                     )
                 )
                 self._journal()
@@ -365,7 +404,7 @@ class VMBackend(ExecutionBackend):
             "-m",
             str(self.limits.memory_mb),
             "-smp",
-            "1",
+            str(self.limits.vcpus),
             "-nodefaults",
             "-no-user-config",
             "-display",
@@ -387,6 +426,8 @@ class VMBackend(ExecutionBackend):
             "-sandbox",
             "on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny",
         ]
+        if self.limits.display:
+            argv += ["-device", "VGA,vgamem_mb=8"]
         for index, interface in enumerate(node.interfaces):
             tap = self.lab.names.taps[(node.id, interface.id)]
             argv += [
@@ -574,6 +615,70 @@ class VMBackend(ExecutionBackend):
         self.ready = True
         self._journal()
 
+    def _witness(self, node: Node) -> tuple[str, int]:
+        reply = self.fetch_http(
+            str(node.interfaces[0].ipv4), node.services[0].port, "/polmon-checkpoint"
+        )
+        if reply is not None and reply[0] == 200:
+            match = re.fullmatch(r"([0-9a-f]{32}):([1-9][0-9]{0,9})", reply[1])
+            if match:
+                return match[1], int(match[2])
+        raise VMError("vm.checkpoint_failed")
+
+    def _verify_witnesses(self, *, restore: bool) -> None:
+        assert self.topology is not None
+        for node in self.topology.nodes:
+            if not node.services:
+                self.restore_evidence[node.id] = {"status": "unavailable", "reason": "no_http"}
+                continue
+            observed = self._witness(node)
+            if not restore:
+                self._witnesses[node.id] = observed
+                continue
+            saved = self._witnesses.get(node.id)
+            if observed != saved:
+                raise VMError("vm.checkpoint_failed")
+            self.restore_evidence[node.id] = {
+                "status": "verified", "first_after_save": saved[1],
+                "first_after_restore": observed[1], "same_instance": True,
+            }
+
+    def checkpoint(self, *, restore: bool = False) -> float:
+        """One coordinated guest-only checkpoint. Any partial failure requires teardown."""
+        if (
+            not self.limits.checkpoint or self.phase != "started" or not self.ready
+            or self.socket_dir is None or self.topology is None
+            or restore != self.checkpoint_saved
+        ):
+            raise VMError("vm.checkpoint_failed")
+        started = time.monotonic()
+        self.ready = False
+        self._journal()
+        sockets = []
+        for node in self.topology.nodes:
+            identity = self.identities.get(node.id)
+            if not identity or not alive(identity):
+                raise VMError("vm.qemu_exited")
+            path = str(self.socket_dir / f"{node.id}.qmp")
+            qmp.command(path, "stop")
+            sockets.append(path)
+        for path in sockets:
+            qmp.checkpoint(path, restore=restore)
+        for path in sockets:
+            qmp.command(path, "cont")
+            status = qmp.command(path, "query-status")
+            if not isinstance(status, dict) or status.get("running") is not True:
+                raise VMError("vm.checkpoint_failed")
+        self.wait_ready()
+        try:
+            self._verify_witnesses(restore=restore)
+        except BaseException:
+            self.ready = False
+            self._journal()
+            raise
+        self.checkpoint_saved = True
+        return time.monotonic() - started
+
     def _additional_ready(self) -> None:
         """Subclasses validate their peers before publishing all-lab readiness."""
 
@@ -587,6 +692,10 @@ class VMBackend(ExecutionBackend):
             entry: dict = {"pid": None, "cpu_seconds": None, "rss_bytes": None, "io": None}
             if identity and alive(identity):
                 entry.update(self._process_sample(identity[0]))
+            entry.update(
+                fidelity="l2", uuid=str(node.uuid), attribution="guest_process",
+                interface_perspective="host_tap",
+            )
             entry["interfaces"] = {
                 interface.id: self._link_counters(node.id, interface.id)
                 for interface in node.interfaces
@@ -598,6 +707,8 @@ class VMBackend(ExecutionBackend):
             nodes[node.id] = entry
         return {
             "nodes": nodes,
+            "sampled_at": time.time(),
+            "topology_id": self.topology.id,
             "guest_memory_mb_each": self.limits.memory_mb,
             "uptime_seconds": None
             if self.started_at is None
@@ -634,14 +745,19 @@ class VMBackend(ExecutionBackend):
         tap = self.lab.names.taps[(node_id, interface_id)]
         try:
             result = self.lab.run(["ip", "-s", "-j", "link", "show", "dev", tap], timeout=5)
-            stats = json.loads(result.stdout)[0]["stats64"]
+            return self._counters(json.loads(result.stdout)[0])
+        except (RuntimeError, ValueError, KeyError, IndexError, TypeError):
+            return None
+
+    @staticmethod
+    def _counters(link: dict) -> dict | None:
+        try:
+            stats = link["stats64"]
             return {
-                "rx_bytes": stats["rx"]["bytes"],
-                "rx_packets": stats["rx"]["packets"],
-                "tx_bytes": stats["tx"]["bytes"],
-                "tx_packets": stats["tx"]["packets"],
+                f"{direction}_{unit}": stats[direction][unit]
+                for direction in ("rx", "tx") for unit in ("bytes", "packets")
             }
-        except (RuntimeError, ValueError, KeyError, IndexError):
+        except (KeyError, TypeError):
             return None
 
     def inspect(self) -> BackendInspection:
@@ -656,6 +772,6 @@ class VMBackend(ExecutionBackend):
                 "mode": self.mode,
                 "qemu_pids": self.qemu_pids,
                 "configured_memory_mb_per_vm": self.limits.memory_mb,
-                "configured_vcpus_per_vm": 1,
+                "configured_vcpus_per_vm": self.limits.vcpus,
             },
         )

@@ -9,13 +9,14 @@ import time
 from pathlib import Path
 
 import pytest
-from polmon_l1_vm.backend import VMBackend, http_probe_command, readiness
+from polmon_l1_vm.backend import VMBackend, VMLimits, http_probe_command, readiness
+from polmon_l1_vm.display import inspect_displays
 from polmon_l1_vm.images import ImageManifest
 
 from polmon.backends.namespace.runner import CommandRunner
 from polmon.topology import load_topology
 
-TOPOLOGY = Path(__file__).parents[2] / "examples/topologies/l1-vm-addon.yml"
+TOPOLOGY = Path(__file__).parents[2] / "examples/topologies/l2-guests.yml"
 MODES = [
     pytest.param("userns", id="userns"),
     pytest.param("netns", id="netns", marks=pytest.mark.privileged),
@@ -56,12 +57,53 @@ def diagnose(vm, topology) -> None:
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", MODES)
+def test_guest_checkpoint_and_service_recovery(tmp_path, mode):
+    status = readiness()
+    if not status["ready"] or not status["modes"].get(mode):
+        pytest.skip(f"NOT RUN — mode {mode}: {status['missing']}")
+    base = os.environ.get("POLMON_VM_TEST_IMAGE")
+    manifest = os.environ.get("POLMON_VM_TEST_MANIFEST")
+    if not base or not manifest:
+        pytest.skip("NOT RUN — pinned image unconfigured")
+    topology = load_topology(TOPOLOGY)
+    topology.nodes = topology.nodes[:1]
+    vm = VMBackend(
+        base=Path(base), manifest=ImageManifest.model_validate_json(Path(manifest).read_text()),
+        directory=tmp_path / "checkpoint", mode=mode,
+        limits=VMLimits(checkpoint=True, display=True, max_total_disk_mb=8192),
+    )
+    try:
+        vm.create(topology)
+        vm.start()
+        vm.wait_ready()
+        view = inspect_displays(vm.directory)["guests"]["alpha"]
+        assert view["frame"] and view["frame"]["rgb"]
+        assert isinstance(view["serial"], str)
+        save_seconds = vm.checkpoint()
+        restore_seconds = vm.checkpoint(restore=True)
+        assert save_seconds > 0 and restore_seconds > 0
+        assert vm.restore_evidence["alpha"] == {
+            "status": "verified", "first_after_save": 1,
+            "first_after_restore": 1, "same_instance": True,
+        }
+        assert vm.ready and vm.probe_http(str(topology.nodes[0].interfaces[0].ipv4), 8080, "alpha")
+    finally:
+        vm.destroy()
+    assert not vm.qemu_pids and not list(vm.directory.iterdir())
+    print("REAL-VM-EVIDENCE " + json.dumps({
+        "mode": mode, "case": "checkpoint", "cleanup": True,
+        "save_seconds": save_seconds, "restore_seconds": restore_seconds,
+        "frame_width": view["frame"]["width"], "frame_height": view["frame"]["height"],
+        "guest_state": vm.restore_evidence,
+    }))
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", MODES)
 def test_real_two_guest_lifecycle_identity_isolation_and_cleanup(tmp_path, mode):
     status = readiness()
-    if not status["modes"].get(mode):
+    if not status["ready"] or not status["modes"].get(mode):
         pytest.skip(f"NOT RUN — environment unavailable: mode {mode} ({status['missing']})")
-    if status["missing"] and not any(status["modes"].values()):
-        pytest.skip("NOT RUN — environment unavailable: " + ",".join(status["missing"]))
     image_name = os.environ.get("POLMON_VM_TEST_IMAGE")
     manifest_name = os.environ.get("POLMON_VM_TEST_MANIFEST")
     if not image_name or not manifest_name:
@@ -123,7 +165,6 @@ def test_real_two_guest_lifecycle_identity_isolation_and_cleanup(tmp_path, mode)
             assert entry["rss_bytes"] and entry["cpu_seconds"] > 0
             assert entry["interfaces"]["eth0"]["rx_packets"] > 0
             assert entry["overlay_allocated_bytes"] > initial[node.id]
-        print("REAL-VM-EVIDENCE " + json.dumps({"mode": mode, "sample": sample}, default=list))
 
         # Запись гостя остаётся в его собственном перекрытии; базовый образ не тронут.
         vm.stop()
@@ -160,3 +201,6 @@ def test_real_two_guest_lifecycle_identity_isolation_and_cleanup(tmp_path, mode)
     if holder is not None:
         assert not Path(f"/proc/{holder[0]}").exists()
     assert host_links() == links_before
+    print("REAL-VM-EVIDENCE " + json.dumps({
+        "mode": mode, "case": "two_guests", "sample": sample, "cleanup": True,
+    }, default=list))

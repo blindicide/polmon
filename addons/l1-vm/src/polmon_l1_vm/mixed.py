@@ -417,9 +417,37 @@ class MixedBackend(VMBackend):
         self.transport.synthetic.destroy()
         super().destroy()
 
+    def _namespace_sample(self, node: Node) -> dict:
+        # Services are threads in the shared parent, not in the namespace holder.
+        interfaces = {interface.id: None for interface in node.interfaces}
+        identity = self.holders.get(node.id)
+        if identity and alive(identity):
+            try:
+                result = self.namespace_run(node.id, ["ip", "-s", "-j", "link"], timeout=3)
+                for link in json.loads(result.stdout):
+                    name = link["ifname"]
+                    if name in interfaces:
+                        interfaces[name] = self._counters(link)
+            except (RuntimeError, ValueError, KeyError, TypeError, OSError):
+                pass
+        return {
+            "fidelity": "l1", "uuid": str(node.uuid), "attribution": "shared_process",
+            "cpu_seconds": None, "rss_bytes": None,
+            "interface_perspective": "endpoint", "interfaces": interfaces,
+        }
+
     def sample(self) -> dict:
         report = super().sample()
+        assert self.full_topology is not None
+        peers = {node.id: self._namespace_sample(node) for node in self.namespace_nodes}
+        for node in self.full_topology.nodes:
+            if node.node_class == NodeClass.L0:
+                peers[node.id] = {
+                    "fidelity": "l0", "uuid": str(node.uuid), "attribution": "shared_process",
+                    "cpu_seconds": None, "rss_bytes": None, "interfaces": None,
+                }
         report["mixed"] = {
+            "peers": peers,
             "vm_nodes": sorted(self.vm_nodes),
             "namespace_pids": {node: pid for node, (pid, _) in self.holders.items()},
             "l0": self.transport.synthetic.inspect().details,

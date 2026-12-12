@@ -1,5 +1,6 @@
 """Задания виртуальных машин за HTTP API: поддельная команда дополнения вместо настоящих гостей."""
 
+import hashlib
 import json
 import os
 import sys
@@ -87,8 +88,9 @@ def with_image(jobs: VMJobs) -> None:
 def test_pinned_data_matches_the_shipped_examples(tmp_path):
     manifest = json.loads((ROOT / "examples/vm/alpine-3.24.1-manifest.json").read_text())
     assert manifest == MANIFEST
-    shipped = yaml.safe_load((ROOT / "examples/topologies/l1-vm-addon.yml").read_text())
+    shipped = yaml.safe_load((ROOT / "examples/topologies/l2-guests.yml").read_text())
     assert yaml.safe_load(TOPOLOGY) == shipped
+    assert {node["class"] for node in shipped["nodes"]} == {"l2"}
     (tmp_path / "topology.yml").write_text(TOPOLOGY)
     assert load_topology(tmp_path / "topology.yml").id == "vm-clones"
     assert vm_module.IMAGE_NAME.endswith(".qcow2") and "/" not in vm_module.IMAGE_NAME
@@ -141,6 +143,11 @@ def test_acquire_then_verify_then_run_succeeds_and_leaves_no_run_directory(fake)
     assert ran["state"] == "succeeded" and ran["result"]["probes"] == {"alpha": [True]}
     assert list((jobs.directory / "runs").iterdir()) == []
     assert [item["action"] for item in jobs.jobs()] == ["run", "verify", "acquire"]
+    assert ran["archived"]
+    restarted = fake()
+    assert restarted.jobs() == [ran]
+    assert restarted.job(ran["job_id"])["result"] == ran["result"]
+    assert restarted.running() is None
 
 
 def test_failed_job_carries_the_addon_error_code(fake):
@@ -150,12 +157,18 @@ def test_failed_job_carries_the_addon_error_code(fake):
     job = finished(jobs, str(jobs.start(VMRequest(action="run"))["job_id"]))
     assert job["state"] == "failed" and job["message_code"] == "vm.host_memory"
     assert job["exit_code"] == 2
+    recovered = fake().job(job["job_id"])
+    assert recovered["state"] == "failed" and recovered["stderr_tail"] == []
+    assert recovered["message_code"] == "vm.host_memory"
     assert list((jobs.directory / "runs").iterdir()) == []
 
 
-def test_unavailable_mode_is_refused_before_anything_starts(fake):
+@pytest.mark.parametrize("host_ready", [True, False])
+def test_unavailable_mode_is_refused_before_anything_starts(fake, monkeypatch, host_ready):
     jobs = fake()
     with_image(jobs)
+    if not host_ready:
+        monkeypatch.setattr(jobs, "readiness", lambda: {"ready": False, "modes": {"netns": True}})
     with pytest.raises(ConfigurationError) as error:
         jobs.start(VMRequest(action="run", mode="netns"))
     assert error.value.message_code == "vm.mode_unavailable"
@@ -256,6 +269,7 @@ def test_recovery_preserves_unjournaled_files(fake):
 @pytest.mark.parametrize("options", [
     {"hold_seconds": -1}, {"hold_seconds": 601},
     {"vm_nodes": ["--help"]}, {"vm_nodes": ["alpha", "alpha"]},
+    {"memory_mb": 513}, {"vcpus": 0}, {"disk_mb": 4097}, {"checkpoint": "true"},
 ])
 def test_run_request_rejects_unbounded_or_invalid_options(options):
     with pytest.raises(ValueError):
@@ -264,9 +278,43 @@ def test_run_request_rejects_unbounded_or_invalid_options(options):
 
 def test_non_run_actions_reject_run_only_options():
     with pytest.raises(ValueError):
+        VMRequest(action="plan", hold_seconds=1)
+    with pytest.raises(ValueError):
         VMRequest(action="verify", hold_seconds=1)
     with pytest.raises(ValueError):
         VMRequest(action="acquire", vm_nodes=["alpha"])
+
+
+@pytest.mark.parametrize("action", ["plan", "run"])
+def test_vm_jobs_require_unambiguous_guest_selection(action):
+    legacy = load_topology(ROOT / "examples/topologies/l1-vm-mixed.yml")
+    explicit = load_topology(ROOT / "examples/topologies/three-classes.yml")
+    for topology, selection in (
+        (None, ["alpha"]), (legacy, []), (legacy, ["synthetic"]),
+        (legacy, ["absent"]), (explicit, ["guest"]),
+    ):
+        with pytest.raises(ValueError):
+            VMRequest(action=action, topology=topology, vm_nodes=selection)
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux VM addon")
+def test_real_mixed_planner_without_image_or_hypervisor(tmp_path):
+    jobs = VMJobs(tmp_path / "vm", bundled=lambda: tmp_path / "absent")
+    topology = load_topology(ROOT / "examples/topologies/three-classes.yml")
+    started = jobs.start(VMRequest(
+        action="plan", topology=topology, checkpoint=True, disk_mb=1536, memory_mb=320,
+    ))
+    job = finished(jobs, str(started["job_id"]))
+    assert job["state"] == "succeeded", job
+    result = job["result"]
+    assert result["planning_only"] and not result["integration_verified"]
+    assert result["topology_id"] == topology.id
+    assert result["vm_nodes"] == ["guest"]
+    assert result["namespace_nodes"] == ["namespace"]
+    assert result["l0_nodes"] == ["synthetic"]
+    assert result["guest_vcpus"] == 1 and result["estimated_memory_mb"] == 384
+    assert result["checkpoint_requested"] and result["guest_disk_mb_each"] == 1536
+    assert not jobs.image_path.exists() and not list((jobs.directory / "runs").iterdir())
 
 
 def test_custom_topology_is_bounded_before_job_preparation():
@@ -280,6 +328,32 @@ def test_custom_topology_is_bounded_before_job_preparation():
     ])
     with pytest.raises(ValueError, match="bounded lab size"):
         VMRequest(action="run", topology=topology)
+
+
+def test_archived_mixed_configuration_round_trip_without_starting_a_job(fake):
+    jobs = fake()
+    topology = load_topology(ROOT / "examples/topologies/three-classes.yml")
+    request = VMRequest(action="run", topology=topology, mode="netns", checkpoint=True,
+                        disk_mb=1536, memory_mb=320, hold_seconds=60)
+    config = {
+        "topology": topology.model_dump(mode="json", by_alias=True),
+        "legacy_vm_nodes": [], "mode": "netns", "hold_seconds": 60,
+        "image_sha256": MANIFEST["sha256"],
+        "limits": {"disk_mb": 1536, "memory_mb": 320, "checkpoint": True, "vcpus": 1},
+    }
+    job = VMJob("123456789abc", request, None)
+    job.state = "succeeded"
+    raw = json.dumps(config, sort_keys=True, separators=(",", ":")).encode()
+    job.result = {"configuration": config, "configuration_sha256": hashlib.sha256(raw).hexdigest()}
+    jobs.directory.mkdir()
+    jobs._archive(job)
+    restarted = fake()
+    assert restarted.recreate(job.job_id) == request
+    assert restarted.running() is None and not (jobs.directory / "runs").exists()
+    restarted._previous[job.job_id]["result"]["configuration"]["hold_seconds"] = 1
+    with pytest.raises(ConfigurationError) as error:
+        restarted.recreate(job.job_id)
+    assert error.value.message_code == "vm.configuration_invalid"
 
 
 def test_custom_topology_selection_hold_and_parent_identity_are_forwarded(fake):

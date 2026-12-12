@@ -1,1 +1,1 @@
-"""Optional VM-backed L1 addon. Importing POLMON never imports this package."""
+"""Optional L2 VM addon with a legacy package name. Imported only on demand."""

@@ -11,12 +11,35 @@ from pathlib import Path
 import yaml
 
 from polmon.backends.namespace.runner import CommandRunner
-from polmon.topology.models import Node, NodeClass, Topology
+from polmon.topology.models import Node, Topology
 from polmon_l1_vm.images import VMError
 
 # Метка тома, по которой cloud-init находит источник NoCloud.
 SEED_VOLUME_ID = "cidata"
 PEER_REPORT_PATH = "/var/www/polmon/peers.txt"
+
+# Only checkpoint jobs need a witness. State lives inside the guest process:
+# a reboot changes the instance identifier; a no-op restore advances the counter.
+WITNESS_SERVER = """\
+import http.server, secrets, sys
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path != "/polmon-checkpoint":
+            return super().do_GET()
+        self.server.counter += 1
+        data = f"{self.server.instance}:{self.server.counter}".encode("ascii")
+        self.send_response(200)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+with http.server.HTTPServer((sys.argv[1], int(sys.argv[2])), Handler) as server:
+    server.instance = secrets.token_hex(16)
+    server.counter = 0
+    server.serve_forever()
+"""
 
 # Проверка связи гость-гость: каждый гость сам запрашивает страницы соседей и публикует итог.
 PEER_SCRIPT = """\
@@ -43,7 +66,9 @@ while True:
 """
 
 
-def seed_documents(node: Node, topology: Topology, *, peer_report: bool = False) -> dict[str, str]:
+def seed_documents(
+    node: Node, topology: Topology, *, peer_report: bool = False, checkpoint: bool = False
+) -> dict[str, str]:
     networks = {network.id: network.ipv4_subnet for network in topology.networks}
     config = []
     for index, interface in enumerate(node.interfaces):
@@ -63,11 +88,16 @@ def seed_documents(node: Node, topology: Topology, *, peer_report: bool = False)
     # В BusyBox образа Alpine нет апплета httpd, а пакеты в гость не скачиваются:
     # используется python3 из базового образа (он нужен самому cloud-init).
     commands = []
-    for service in node.services:
+    for index, service in enumerate(node.services):
         server = (
             f"setsid python3 -m http.server {service.port} --bind {node.interfaces[0].ipv4}"
             " --directory /var/www/polmon </dev/null >/dev/null 2>&1 &"
         )
+        if checkpoint and index == 0:
+            server = (
+                "cd /var/www/polmon && setsid python3 /usr/local/bin/polmon-witness.py "
+                f"{node.interfaces[0].ipv4} {service.port} </dev/null >/dev/null 2>&1 &"
+            )
         commands.append(["sh", "-c", server])
     files = [
         {
@@ -76,6 +106,12 @@ def seed_documents(node: Node, topology: Topology, *, peer_report: bool = False)
             "permissions": "0644",
         }
     ]
+    if checkpoint and node.services:
+        files.append({
+            "path": "/usr/local/bin/polmon-witness.py",
+            "content": WITNESS_SERVER,
+            "permissions": "0644",
+        })
     mine = {interface.network for interface in node.interfaces}
     peers = [
         [other.id, str(other.uuid), str(other.interfaces[0].ipv4), other.services[0].port]
@@ -98,7 +134,7 @@ def seed_documents(node: Node, topology: Topology, *, peer_report: bool = False)
             f" {PEER_REPORT_PATH} </dev/null >/dev/null 2>&1 &"
         )
         commands.append(["sh", "-c", report])
-    if peer_report and any(other.node_class == NodeClass.L0 for other in topology.nodes):
+    if peer_report and node.services and len(topology.nodes) > 1:
         from polmon_l1_vm.mixed_guest import PING_REPORT_PATH, PING_SCRIPT
 
         ping_peers = [
@@ -139,6 +175,7 @@ def create_seed(
     runner: CommandRunner,
     *,
     peer_report: bool = False,
+    checkpoint: bool = False,
 ) -> Path:
     """Собирает ISO-образ NoCloud для одного узла; существующий файл не перезаписывается."""
     if not re.fullmatch(r"[a-z][a-z0-9-]{0,31}", node.id):
@@ -148,7 +185,8 @@ def create_seed(
     os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
     staging = Path(tempfile.mkdtemp(prefix=".seed-", dir=directory))
     try:
-        for name, content in seed_documents(node, topology, peer_report=peer_report).items():
+        documents = seed_documents(node, topology, peer_report=peer_report, checkpoint=checkpoint)
+        for name, content in documents.items():
             (staging / name).write_text(content, encoding="utf-8")
         runner.run(
             [

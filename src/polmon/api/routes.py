@@ -488,6 +488,17 @@ def vm_job(job_id: JobId, request: Request) -> dict[str, object]:
     return control(request).vm.job(job_id)
 
 
+@router.get("/vm/jobs/{job_id}/recreate")
+def recreate_vm_job(job_id: JobId, request: Request) -> dict:
+    return control(request).vm.recreate(job_id).model_dump(mode="json", by_alias=True)
+
+
+@router.get("/vm/jobs/{job_id}/display")
+def vm_display(job_id: JobId, request: Request, response: Response) -> dict:
+    response.headers["Cache-Control"] = "no-store"
+    return control(request).vm.display(job_id)
+
+
 @router.post("/vm/jobs/{job_id}/cancel")
 def cancel_vm_job(job_id: JobId, request: Request) -> dict[str, object]:
     return control(request).vm.cancel(job_id)

@@ -25,7 +25,9 @@ def _connect(path: str, timeout: float) -> socket.socket:
     return stream
 
 
-def command(path: str, name: str, *, timeout: float = 3.0) -> dict:
+def command(
+    path: str, name: str, *, timeout: float = 3.0, arguments: dict | None = None
+) -> object:
     deadline = time.monotonic() + timeout
     received = 0
     try:
@@ -35,11 +37,15 @@ def command(path: str, name: str, *, timeout: float = 3.0) -> dict:
             def message() -> dict:
                 nonlocal received
                 while time.monotonic() < deadline:
+                    stream.settimeout(max(0.001, deadline - time.monotonic()))
                     line = reader.readline(MAX_BYTES + 1)
                     received += len(line)
                     if not line or received > MAX_BYTES:
                         raise VMError("vm.qmp_failed")
-                    return json.loads(line)
+                    result = json.loads(line)
+                    if not isinstance(result, dict):
+                        raise VMError("vm.qmp_failed")
+                    return result
                 raise VMError("vm.qmp_timeout")
 
             message()  # приветствие сервера
@@ -47,7 +53,10 @@ def command(path: str, name: str, *, timeout: float = 3.0) -> dict:
             while "return" not in (reply := message()):
                 if "error" in reply:
                     raise VMError("vm.qmp_failed")
-            stream.sendall(json.dumps({"execute": name}).encode() + b"\n")
+            request = {"execute": name}
+            if arguments is not None:
+                request["arguments"] = arguments
+            stream.sendall(json.dumps(request).encode() + b"\n")
             while True:
                 reply = message()
                 if "return" in reply:
@@ -56,3 +65,14 @@ def command(path: str, name: str, *, timeout: float = 3.0) -> dict:
                     raise VMError("vm.qmp_failed")
     except (OSError, ValueError) as error:
         raise VMError("vm.qmp_failed") from error
+
+
+def checkpoint(path: str, *, restore: bool) -> None:
+    """Fixed internal QCOW2 checkpoint; monitor diagnostics can accompany QMP success."""
+    action = "loadvm" if restore else "savevm"
+    response = command(
+        path, "human-monitor-command", timeout=45,
+        arguments={"command-line": f"{action} polmon-initial"},
+    )
+    if not isinstance(response, str) or response.strip():
+        raise VMError("vm.checkpoint_failed")

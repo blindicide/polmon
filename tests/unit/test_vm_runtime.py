@@ -1,5 +1,6 @@
 """Жизненный цикл ВМ без гостя: допуск, QMP, команда QEMU, откат и восстановление."""
 
+import json
 import os
 import socket
 import subprocess
@@ -73,6 +74,22 @@ def test_admission_checks_memory_disk_and_kvm(monkeypatch):
         _admit()
 
 
+def test_guest_admission_counts_ancestor_cgroup_limits(tmp_path, monkeypatch):
+    child = tmp_path / "child"
+    child.mkdir()
+    monkeypatch.setattr(host, "_cgroups", lambda: (child, tmp_path))
+    monkeypatch.setattr(host.os, "cpu_count", lambda: 16)
+    monkeypatch.setattr(host.os, "sched_getaffinity", lambda _: set(range(8)), raising=False)
+    (child / "cpu.max").write_text("max 100000")
+    (tmp_path / "cpu.max").write_text("250000 100000")
+    assert host.cpu_capacity() == 2
+    if sys.platform == "linux":
+        (child / "memory.max").write_text("max")
+        (tmp_path / "memory.max").write_text(str(1024 * 2**20))
+        (tmp_path / "memory.current").write_text(str(1000 * 2**20))
+        assert host.memory_available_mb() == 24
+
+
 # -- QMP ----------------------------------------------------------------------------------
 
 
@@ -129,6 +146,80 @@ def test_qmp_sends_negotiation_then_command_and_returns_result(monkeypatch):
         b'{"execute":"qmp_capabilities"}\n',
         b'{"execute": "query-status"}\n',
     ]
+
+
+@pytest.mark.parametrize("restore", [False, True])
+def test_fixed_checkpoint_monitor_request(monkeypatch, restore):
+    def script(connection, reader, received):
+        connection.sendall(b'{"QMP":{}}\n')
+        received.append(reader.readline())
+        connection.sendall(b'{"return":{}}\n')
+        received.append(reader.readline())
+        connection.sendall(b'{"return":""}\n')
+
+    server = QmpServer(script, monkeypatch)
+    try:
+        qmp.checkpoint(server.path, restore=restore)
+    finally:
+        server.close()
+    assert json.loads(server.received[1]) == {
+        "execute": "human-monitor-command",
+        "arguments": {"command-line": ("loadvm" if restore else "savevm") + " polmon-initial"},
+    }
+
+
+def test_checkpoint_rejects_text_error_and_reserves_disk(monkeypatch, tmp_path):
+    monkeypatch.setattr(qmp, "command", lambda *_a, **_kw: "Error: no snapshot support")
+    with pytest.raises(VMError, match="vm.checkpoint_failed"):
+        qmp.checkpoint("unused", restore=False)
+    vm = VMBackend(base=tmp_path / "base", manifest=MANIFEST, directory=tmp_path / "run",
+                   limits=module.VMLimits(checkpoint=True, disk_mb=1536))
+    with pytest.raises(VMError, match="vm.disk_limit"):
+        vm.validate(load_topology(EXAMPLE))
+    with pytest.raises(VMError, match="vm.checkpoint_failed"):
+        vm.checkpoint(restore=True)
+
+
+@pytest.mark.parametrize("reply", ["a" * 32 + ":2", "b" * 32 + ":1", "invalid", ""])
+def test_checkpoint_witness_rejects_noop_reboot_or_missing_response(tmp_path, monkeypatch, reply):
+    vm = VMBackend(base=tmp_path / "base", manifest=MANIFEST, directory=tmp_path / "run")
+    vm.topology = load_topology(EXAMPLE)
+    vm.topology.nodes = vm.topology.nodes[:1]
+    responses = iter([(200, "a" * 32 + ":1"), (200, reply) if reply else None])
+    monkeypatch.setattr(vm, "fetch_http", lambda *_: next(responses))
+    vm._verify_witnesses(restore=False)
+    with pytest.raises(VMError, match="vm.checkpoint_failed"):
+        vm._verify_witnesses(restore=True)
+    assert not vm.restore_evidence
+
+
+def test_read_only_guest_view_validates_pixels_and_liveness(tmp_path, monkeypatch):
+    import base64
+
+    from polmon_l1_vm import display
+
+    log = tmp_path / "alpha-qemu.log"
+    log.write_bytes(b"x" * 20000 + b"\x00hello\n")
+    state = {"display": True, "ready": True, "processes": {"alpha": [123, "44"]},
+             "files": [log.name]}
+    monkeypatch.setattr(display, "read_state", lambda _: state)
+    monkeypatch.setattr(display, "_socket_dir", lambda _: tmp_path)
+    monkeypatch.setattr(display, "alive", lambda _: True)
+    images = iter([b"P6\n2 1\n255\nabcdef", b"P6\n4097 1\n255\n", b"P6\n2 1\n255\nabc"])
+
+    def dump(path, command, *, timeout, arguments):
+        assert path == str(tmp_path / "alpha.qmp") and command == "screendump"
+        Path(arguments["filename"]).write_bytes(next(images))
+
+    monkeypatch.setattr(qmp, "command", dump)
+    guest = display.inspect_displays(tmp_path)["guests"]["alpha"]
+    assert guest["serial"].endswith("hello\n") and len(guest["serial"]) == 16383
+    assert base64.b64decode(guest["frame"]["rgb"]) == b"abcdef"
+    for _ in range(2):
+        assert display.inspect_displays(tmp_path)["guests"]["alpha"]["frame"] is None
+    assert list(tmp_path.iterdir()) == [log]
+    monkeypatch.setattr(display, "alive", lambda _: False)
+    assert display.inspect_displays(tmp_path)["guests"] == {}
 
 
 def test_qmp_failures_are_bounded_and_coded(monkeypatch):

@@ -56,11 +56,45 @@ def _zombie(pid: int) -> bool:
     return stat.rsplit(")", 1)[1].split()[0] == "Z"
 
 
+def _cgroups():
+    """Include ancestor limits when the unified hierarchy is visible to the process."""
+    root = Path("/sys/fs/cgroup")
+    try:
+        for line in Path("/proc/self/cgroup").read_text().splitlines():
+            if line.startswith("0::/"):
+                current = (root / line[4:]).resolve()
+                while current.is_relative_to(root):
+                    yield current
+                    current = current.parent
+                break
+    except OSError:
+        return
+
+
+def cpu_capacity() -> int:
+    count = os.cpu_count() or 1
+    if hasattr(os, "sched_getaffinity"):
+        count = min(count, len(os.sched_getaffinity(0)))
+    for folder in _cgroups():
+        with contextlib.suppress(OSError, ValueError, ZeroDivisionError):
+            quota, period = (folder / "cpu.max").read_text().split()
+            if quota != "max":
+                count = min(count, int(quota) // int(period))
+    return count
+
+
 def memory_available_mb() -> int | None:
     try:
         for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
             if line.startswith("MemAvailable:"):
-                return int(line.split()[1]) // 1024
+                available = int(line.split()[1]) // 1024
+                for folder in _cgroups():
+                    with contextlib.suppress(OSError, ValueError):
+                        maximum = (folder / "memory.max").read_text().strip()
+                        if maximum != "max":
+                            used = int((folder / "memory.current").read_text())
+                            available = min(available, max(0, int(maximum) - used) // 2**20)
+                return available
     except (OSError, ValueError, IndexError):
         pass
     return None

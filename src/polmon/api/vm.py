@@ -1,4 +1,4 @@
-"""Задания виртуальных машин L1 за HTTP API.
+"""Задания виртуальных машин L2 за HTTP API.
 
 Каждое задание запускает команду дополнения ``polmon-l1-vm`` отдельным процессом в собственной
 группе процессов, поэтому ограничения, допуск и очистка самого дополнения действуют без
@@ -10,10 +10,12 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import importlib.util
 import json
 import os
 import signal
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -22,7 +24,7 @@ import uuid
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from threading import RLock, Thread, Timer
+from threading import Lock, RLock, Thread, Timer
 from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
@@ -35,7 +37,7 @@ from polmon.topology.models import NodeClass, StrictModel, Topology
 MANIFEST = {
     "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
     "source_url": (
-        "https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/cloud/"
+        "https://dl-cdn.alpinelinux.org/alpine/v3.24/releases/cloud/"
         "generic_alpine-3.24.1-x86_64-bios-cloudinit-r0.qcow2"
     ),
     "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
@@ -44,26 +46,26 @@ MANIFEST = {
         "licenses, see https://alpinelinux.org/cloud/"
     ),
 }
-# Лаборатория из двух гостей; тест сверяет её с examples/topologies/l1-vm-addon.yml.
+# Лаборатория из двух гостей; тест сверяет её с examples/topologies/l2-guests.yml.
 TOPOLOGY = """id: vm-clones
 networks:
   - {id: lab, ipv4_subnet: 192.168.240.0/24}
 nodes:
   - id: alpha
-    class: l1
+    class: l2
     interfaces:
       - {id: eth0, network: lab, mac: '02:50:4f:06:00:01', ipv4: 192.168.240.11}
     services:
       - {id: web, protocol: tcp, port: 8080, implementation: static_http}
   - id: bravo
-    class: l1
+    class: l2
     interfaces:
       - {id: eth0, network: lab, mac: '02:50:4f:06:00:02', ipv4: 192.168.240.12}
     services:
       - {id: web, protocol: tcp, port: 8080, implementation: static_http}
 """
 IMAGE_NAME = MANIFEST["source_url"].rsplit("/", 1)[1]
-JOB_SECONDS = {"acquire": 1_000.0, "verify": 300.0, "run": 900.0}
+JOB_SECONDS = {"acquire": 1_000.0, "verify": 300.0, "plan": 30.0, "run": 900.0}
 TERMINATION_GRACE_SECONDS = 30.0
 MAX_RETAINED_JOBS = 20
 READINESS_FIELDS = ("version", "ready", "modes", "missing", "integration_verified")
@@ -71,30 +73,41 @@ NO_MODES = {"userns": False, "netns": False}
 
 
 class VMRequest(StrictModel):
-    action: Literal["acquire", "verify", "run"]
+    action: Literal["acquire", "verify", "plan", "run"]
     mode: Literal["userns", "netns"] = "userns"
     hold_seconds: int = Field(default=0, ge=0, le=600)
+    memory_mb: int = Field(default=256, strict=True, ge=128, le=512)
+    vcpus: int = Field(default=1, strict=True, ge=1, le=2)
+    disk_mb: int | None = Field(default=None, strict=True, ge=256, le=4096)
+    checkpoint: bool = Field(default=False, strict=True)
     topology: Topology | None = None
     vm_nodes: list[Annotated[str, Field(pattern=r"^[a-z][a-z0-9-]{0,31}$")]] = Field(
         default_factory=list, max_length=4
     )
 
     @model_validator(mode="after")
-    def run_options_only(self) -> VMRequest:
-        if self.action != "run" and (
-            self.topology is not None or self.vm_nodes or self.hold_seconds
+    def validate_options(self) -> VMRequest:
+        if self.action != "run" and self.hold_seconds:
+            raise ValueError("hold time applies only to run jobs")
+        if self.action in {"acquire", "verify"} and (
+            self.topology or self.vm_nodes
+            or self.model_fields_set & {"memory_mb", "vcpus", "disk_mb", "checkpoint"}
         ):
-            raise ValueError("topology, VM selection and hold time apply only to run jobs")
+            raise ValueError("image jobs do not accept lab options")
         if len(set(self.vm_nodes)) != len(self.vm_nodes):
             raise ValueError("VM node selection contains duplicates")
-        if self.topology and self.vm_nodes and any(
-            n.node_class == NodeClass.L2 for n in self.topology.nodes
-        ):
-            raise ValueError("explicit L2 nodes cannot be combined with legacy VM selection")
         if self.topology is not None and (
             len(self.topology.nodes) > 32 or len(self.topology.networks) > 4
         ):
             raise ValueError("VM job topology exceeds the bounded lab size")
+        if self.vm_nodes:
+            if not self.topology or any(n.node_class == NodeClass.L2 for n in self.topology.nodes):
+                raise ValueError("legacy VM selection requires a custom topology without L2")
+            native = {n.id for n in self.topology.nodes if n.node_class == NodeClass.L1}
+            if not set(self.vm_nodes) <= native:
+                raise ValueError("legacy VM selection must name existing L1 nodes")
+        elif self.topology and not any(n.node_class == NodeClass.L2 for n in self.topology.nodes):
+            raise ValueError("declare L2 guests or explicitly select legacy guests with vm_nodes")
         return self
 
 
@@ -187,6 +200,7 @@ class VMJob:
         self.timer: Timer | None = None
         self.cancel_requested = False
         self.expired = False
+        self.archived = False
 
     def view(self) -> dict[str, object]:
         end = self.finished if self.finished is not None else time.monotonic()
@@ -195,6 +209,7 @@ class VMJob:
             "action": self.request.action,
             "mode": self.request.mode,
             "state": self.state,
+            "archived": self.archived,
             "started_at": self.started_at.isoformat(),
             "elapsed_seconds": round(end - self.started, 3),
             "limit_seconds": JOB_SECONDS[self.request.action],
@@ -253,6 +268,25 @@ class VMJobs:
         self._threads: dict[str, Thread] = {}
         self._recovering = False
         self._lock = RLock()
+        self._display_lock = Lock()
+        self._previous: dict[str, dict] = {}
+        self._history = self.directory / "run-history.sqlite3"
+        if self._history.is_file() and not self._history.is_symlink():
+            try:
+                with contextlib.closing(sqlite3.connect(self._history, timeout=1)) as db:
+                    rows = db.execute(
+                        "SELECT id, document FROM runs ORDER BY rowid DESC LIMIT ?",
+                        (MAX_RETAINED_JOBS,),
+                    )
+                    for job_id, text in rows:
+                        document = json.loads(text)
+                        if (isinstance(document, dict) and document.get("job_id") == job_id
+                                and document.get("action") == "run"
+                                and document.get("state") in {"failed", "succeeded", "cancelled"}):
+                            self._previous[job_id] = document
+            except (sqlite3.Error, ValueError):
+                # History is not an ownership journal; never prevent crash recovery.
+                self._previous.clear()
 
     @property
     def available(self) -> bool:
@@ -347,13 +381,18 @@ class VMJobs:
             raise ConfigurationError(
                 "the pinned image is already present", message_code="vm.image_exists"
             )
-        if request.action != "acquire" and not present:
+        if request.action in {"verify", "run"} and not present:
             raise ConfigurationError(
                 "the pinned image has not been downloaded", message_code="vm.image_missing"
             )
         if request.action == "run":
-            modes = self.readiness().get("modes")
-            if not isinstance(modes, dict) or not modes.get(request.mode):
+            status = self.readiness()
+            modes = status.get("modes")
+            if (
+                not status.get("ready")
+                or not isinstance(modes, dict)
+                or not modes.get(request.mode)
+            ):
                 raise ConfigurationError(
                     f"VM network mode '{request.mode}' is unavailable on this host",
                     message_code="vm.mode_unavailable",
@@ -415,17 +454,27 @@ class VMJobs:
             return self._command("acquire-image", *manifest, *image)
         if action == "verify":
             return self._command("verify-image", *manifest, *image)
-        assert job.directory is not None
-        options = ["--hold-seconds", str(job.request.hold_seconds)]
+        options = ["--memory-mb", str(job.request.memory_mb), "--vcpus", str(job.request.vcpus)]
+        if job.request.disk_mb is not None:
+            options += ["--disk-mb", str(job.request.disk_mb)]
         for node in job.request.vm_nodes:
             options += ["--vm-node", node]
+        topology = ["--topology", str(self.directory / "topology.yml")]
+        flags = ["--checkpoint"] if job.request.checkpoint else []
+        if action == "plan":
+            # The planner needs a prospective path, but never creates a run directory.
+            return self._command(
+                "plan", *topology, "--directory", str(self.directory / "runs" / job.job_id),
+                *manifest, *image, *options, *flags,
+            )
+        assert job.directory is not None
+        options += ["--hold-seconds", str(job.request.hold_seconds)]
         parent_start = process_start_ticks(os.getpid())
         if parent_start is not None:
             options += ["--parent-pid", str(os.getpid()), "--parent-start", str(parent_start)]
         return self._command(
             "run",
-            "--topology",
-            str(self.directory / "topology.yml"),
+            *topology,
             "--directory",
             str(job.directory),
             *manifest,
@@ -433,6 +482,7 @@ class VMJobs:
             "--mode",
             job.request.mode,
             *options,
+            *flags,
         )
 
     def _trim(self) -> None:
@@ -440,6 +490,28 @@ class VMJobs:
         for job in finished[: max(0, len(self._jobs) - MAX_RETAINED_JOBS)]:
             self._jobs.pop(job.job_id, None)
             self._threads.pop(job.job_id, None)
+        while len(self._previous) + len(self._jobs) > MAX_RETAINED_JOBS:
+            self._previous.pop(next(reversed(self._previous)))
+
+    def _archive(self, job: VMJob) -> None:
+        """Only terminal lab records; no serial, framebuffer or process diagnostics."""
+        if job.request.action != "run" or self._history.is_symlink():
+            return
+        record = job.view() | {"archived": True, "stderr_tail": []}
+        try:
+            text = json.dumps(record, separators=(",", ":"), allow_nan=False)
+            if len(text) > 2_097_152:
+                return
+            with contextlib.closing(sqlite3.connect(self._history, timeout=1)) as db, db:
+                db.execute("CREATE TABLE IF NOT EXISTS runs (id TEXT PRIMARY KEY, document TEXT)")
+                db.execute("INSERT INTO runs VALUES (?, ?)", (job.job_id, text))
+                db.execute(
+                    "DELETE FROM runs WHERE rowid NOT IN "
+                    "(SELECT rowid FROM runs ORDER BY rowid DESC LIMIT ?)", (MAX_RETAINED_JOBS,)
+                )
+            job.archived = True
+        except (sqlite3.Error, ValueError):
+            job.archived = False
 
     def _expire(self, job: VMJob) -> None:
         with self._lock:
@@ -515,14 +587,69 @@ class VMJobs:
             if left_behind:
                 # Остаток виден оператору; восстановление уберёт его позже.
                 job.message_params = {**job.message_params, "left_behind": True}
+            self._archive(job)
 
     def job(self, job_id: str) -> dict[str, object]:
         with self._lock:
+            if job_id in self._previous:
+                return self._previous[job_id].copy()
             return self._known(job_id).view()
+
+    def display(self, job_id: str) -> dict:
+        with self._lock:
+            if job_id in self._previous:
+                return {"guests": {}, "status": "inactive"}
+            job = self._known(job_id)
+            directory = job.directory
+            if job.state != "running" or not directory or not job.request.hold_seconds:
+                return {"guests": {}, "status": "inactive"}
+        if not self._display_lock.acquire(blocking=False):
+            return {"guests": {}, "status": "busy"}
+        try:
+            completed = self._call("display", "--directory", str(directory), timeout=8)
+            document = _last_document(completed.stdout)
+            if completed.returncode == 0 and document and isinstance(document.get("guests"), dict):
+                with self._lock:
+                    if job.state == "running":
+                        status = "available" if document["guests"] else "waiting"
+                        return document | {"status": status}
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        finally:
+            self._display_lock.release()
+        return {"guests": {}, "status": "unavailable"}
+
+    def recreate(self, job_id: str) -> VMRequest:
+        """Recover inputs only. The caller must submit them through normal admission."""
+        job = self.job(job_id)
+        try:
+            if job["action"] != "run" or job["state"] != "succeeded":
+                raise ValueError
+            result = job["result"]
+            config = result["configuration"]
+            raw = json.dumps(config, sort_keys=True, separators=(",", ":"), allow_nan=False)
+            if hashlib.sha256(raw.encode()).hexdigest() != result["configuration_sha256"]:
+                raise ValueError
+            if config["image_sha256"] != MANIFEST["sha256"] or config["mode"] != job["mode"]:
+                raise ValueError
+            limits = config["limits"]
+            return VMRequest(
+                action="run", topology=config["topology"], vm_nodes=config["legacy_vm_nodes"],
+                mode=config["mode"], hold_seconds=config["hold_seconds"],
+                memory_mb=limits["memory_mb"], vcpus=limits["vcpus"],
+                disk_mb=limits["disk_mb"], checkpoint=limits["checkpoint"],
+            )
+        except (TypeError, KeyError, ValueError) as error:
+            raise ConfigurationError(
+                "The saved VM configuration is incomplete, incompatible or has changed.",
+                message_code="vm.configuration_invalid",
+            ) from error
 
     def jobs(self) -> list[dict[str, object]]:
         with self._lock:
-            return [job.view() for job in reversed(self._jobs.values())]
+            return [job.view() for job in reversed(self._jobs.values())] + [
+                job.copy() for job in self._previous.values()
+            ]
 
     def _known(self, job_id: str) -> VMJob:
         job = self._jobs.get(job_id)

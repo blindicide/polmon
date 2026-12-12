@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QListWidget, QSplitter, QW
 from polmon.client import theme
 from polmon.client.errors import Problem
 from polmon.client.formatting import duration, format_duration, format_mebibytes
-from polmon.client.i18n import Msg, bind_tip, status_msg, tr
+from polmon.client.i18n import Msg, bind_text, bind_tip, status_msg, tr
 from polmon.client.pages import Context, Page
 from polmon.client.pages.dashboard import ResourceTiles
 from polmon.client.tasks import CancelToken, ProgressUpdate
@@ -146,6 +146,8 @@ class DeploymentPage(Page):
 
         self.session.topologies_changed.connect(self._refresh_targets)
         self.session.deployments_changed.connect(self._refresh_table)
+        self.session.connection_changed.connect(self._refresh_targets)
+        self.session.connection_changed.connect(self._refresh_table)
         self._refresh_targets()
         self._refresh_table()
 
@@ -268,6 +270,9 @@ class DeploymentPage(Page):
         self.destroy_button.setEnabled(connected and deployed)
         self.reset_button.setEnabled(connected and bool(self.session.deployments))
         estimate = self._estimate(topology_id, source)
+        review = self._vm_review(estimate)
+        bind_text(self.deploy_button, "deployment.review_vm" if review else "deployment.deploy")
+        bind_tip(self.deploy_button, "vm.plan.tip" if review else "deployment.deploy.tip")
         if estimate:
             self.estimate.setText(
                 tr(
@@ -275,6 +280,7 @@ class DeploymentPage(Page):
                     endpoints=estimate.get("endpoint_count", "—"),
                     l0=estimate.get("l0_endpoints", "—"),
                     namespaces=estimate.get("l1_namespaces", "—"),
+                    guests=estimate.get("l2_virtual_machines", "—"),
                     memory=format_mebibytes(estimate.get("memory_mb")),
                 )
             )
@@ -284,6 +290,12 @@ class DeploymentPage(Page):
             self.estimate.setText(tr("deployment.hint_choose"))
 
     # -- operations ---------------------------------------------------------------------------
+
+    def _vm_review(self, estimate: dict | None) -> bool:
+        return bool(
+            not self.session.l0_only and self.session.capabilities.get("vm")
+            and estimate and estimate.get("l2_virtual_machines")
+        )
 
     def deploy(self) -> None:
         topology_id, source = self._target()
@@ -298,6 +310,16 @@ class DeploymentPage(Page):
             problem = fidelity_refusal()
             self.banner.show_problem(problem, "warning")
             self.session.log(Msg("log.refused", problem=problem), "warning")
+            return
+        if self._vm_review(estimate):
+            # Review the exact draft; do not overwrite a saved topology or launch a guest here.
+            self.context.run(
+                Msg("operation.validate_topology"),
+                lambda *_: (client.validate_topology(source) if source is not None
+                            else client.topology(topology_id)),
+                on_success=lambda data: self.context.navigate("vm", {"draft": data["topology"]}),
+                banner=self.banner, operation=True,
+            )
             return
         endpoints = estimate.get("endpoint_count") if isinstance(estimate, dict) else None
         expected = (

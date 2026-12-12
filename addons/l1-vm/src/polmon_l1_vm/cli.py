@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import hashlib
 import http.client
 import ipaddress
 import json
@@ -18,7 +19,7 @@ from threading import Event, Thread
 from polmon.topology import load_topology
 from polmon.topology.models import NodeClass, Topology
 from polmon.version import __version__
-from polmon_l1_vm.backend import VMBackend, readiness
+from polmon_l1_vm.backend import VMBackend, VMLimits, readiness
 from polmon_l1_vm.host import alive
 from polmon_l1_vm.images import ImageManifest, VMError, acquire_image, verify_image
 from polmon_l1_vm.lab import MODES
@@ -75,13 +76,45 @@ def _backend(args: argparse.Namespace, topology: Topology) -> VMBackend:
         from polmon_l1_vm.mixed import MixedBackend
 
         backend, extra = MixedBackend, {"vm_nodes": selection}
+    study = {}
+    capacity = getattr(args, "study_capacity", None)
+    if capacity is not None:
+        if (len(explicit) != len(topology.nodes) or len(explicit) != capacity
+                or args.checkpoint or getattr(args, "hold_seconds", 0)
+                or args.memory_mb != 256 or args.vcpus != 1 or args.disk_mb != 1536):
+            raise VMError("vm.mixed_unsupported")
+        study = {
+            "max_vms": capacity, "max_vcpus": capacity,
+            "max_total_memory_mb": capacity * 384, "max_total_disk_mb": capacity * 2048,
+            "memory_reserve_mb": 1024, "disk_reserve_mb": 1024,
+        }
     return backend(
+        limits=VMLimits(
+            memory_mb=args.memory_mb, vcpus=args.vcpus, disk_mb=args.disk_mb,
+            checkpoint=args.checkpoint,
+            display=bool(getattr(args, "hold_seconds", 0)),
+            **study,
+        ),
         base=args.image,
         manifest=_manifest(args.manifest),
         directory=args.directory,
         mode=getattr(args, "mode", "userns"),
         **extra,
     )
+
+
+def _observe(vm: VMBackend, seconds: int) -> list[dict]:
+    """At most twelve additional samples; never extend the hold by sleeping after a sample."""
+    started = time.monotonic()
+    deadline = started + seconds
+    interval = max(5, (seconds + 11) // 12)
+    history = []
+    while time.monotonic() < deadline and len(history) < 12:
+        time.sleep(max(0, min(interval, deadline - time.monotonic())))
+        if not all(alive(identity) for identity in vm.identities.values()):
+            raise VMError("vm.qemu_exited")
+        history.append(vm.sample())
+    return history
 
 
 def _run(args: argparse.Namespace) -> dict:
@@ -93,10 +126,25 @@ def _run(args: argparse.Namespace) -> dict:
         vm.create(topology)
         vm.start()
         vm.wait_ready()
+        ready_seconds = round(time.monotonic() - started, 1)
+        checkpoint = {}
+        if args.checkpoint:
+            checkpoint = {"scope": "l2_guests_only", "save_seconds": vm.checkpoint()}
+        configuration = {
+            "topology": topology.model_dump(mode="json", by_alias=True),
+            "legacy_vm_nodes": sorted(args.vm_node),
+            "mode": args.mode, "hold_seconds": args.hold_seconds,
+            "limits": vm.limits.model_dump(mode="json"),
+            "image_sha256": vm.manifest.sha256,
+        }
+        encoded = json.dumps(configuration, sort_keys=True, separators=(",", ":")).encode()
         report = {
+            "polmon_version": __version__,
+            "configuration": configuration,
+            "configuration_sha256": hashlib.sha256(encoded).hexdigest(),
             "guest_fidelity": "l2",
             "integration_verified": False,
-            "ready_seconds": round(time.monotonic() - started, 1),
+            "ready_seconds": ready_seconds,
             "probes": {
                 node.id: [
                     vm.probe_http(str(node.interfaces[0].ipv4), service.port, node.id)
@@ -106,8 +154,13 @@ def _run(args: argparse.Namespace) -> dict:
             },
             "sample": vm.sample(),
         }
-        if args.hold_seconds:
-            time.sleep(args.hold_seconds)
+        report["observations"] = _observe(vm, args.hold_seconds)
+        if args.checkpoint:
+            checkpoint["restore_seconds"] = vm.checkpoint(restore=True)
+            checkpoint["guest_state"] = vm.restore_evidence
+            report["checkpoint"] = checkpoint
+            report["restored_sample"] = vm.sample()
+        report["duration_before_cleanup_seconds"] = time.monotonic() - started
         return report
     finally:
         vm.destroy()
@@ -132,10 +185,16 @@ def main(argv: list[str] | None = None) -> int:
         commands[name].add_argument("--topology", type=Path, required=True)
         commands[name].add_argument("--directory", type=Path, required=True)
         commands[name].add_argument("--vm-node", action="append", default=[])
+        commands[name].add_argument("--memory-mb", type=int, default=256)
+        commands[name].add_argument("--vcpus", type=int, default=1)
+        commands[name].add_argument("--disk-mb", type=int)
+        commands[name].add_argument("--checkpoint", action="store_true")
+        commands[name].add_argument("--study-capacity", type=int, choices=(1, 2, 4, 8, 12))
     for name in ("plan", "run", "verify-image", "acquire-image"):
         commands[name].add_argument("--manifest", type=Path, required=True)
         commands[name].add_argument("--image", type=Path, required=True)
-    for name in ("recover", "inspect"):
+    commands["display"] = sub.add_parser("display")
+    for name in ("recover", "inspect", "display"):
         commands[name].add_argument("--directory", type=Path, required=True)
     commands["run"].add_argument("--mode", choices=MODES, default="userns")
     commands["run"].add_argument("--parent-pid", type=int)
@@ -200,6 +259,10 @@ def main(argv: list[str] | None = None) -> int:
             result = recover(args.directory)
         elif args.action == "inspect":
             result = inspect_run(args.directory)
+        elif args.action == "display":
+            from polmon_l1_vm.display import inspect_displays
+
+            result = inspect_displays(args.directory)
         elif args.action == "run":
             with _parent_guard(args.parent_pid, args.parent_start):
                 result = _run(args)

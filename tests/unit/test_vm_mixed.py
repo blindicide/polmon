@@ -372,6 +372,32 @@ def test_three_classes_plan_uses_only_explicit_guests(backend, capsys):
     assert not backend.directory.exists()
 
 
+def test_mixed_sample_attributes_only_owned_interfaces(backend, monkeypatch):
+    topology = load_topology(ROOT / "examples/topologies/three-classes.yml")
+    backend.validate(topology)
+    backend.topology = backend.vm_topology
+    backend.holders["namespace"] = (123, "1")
+    monkeypatch.setattr(mixed, "alive", lambda identity: True)
+    monkeypatch.setattr(backend, "_link_counters", lambda *_: None)
+    stats = {"rx": {"bytes": 42, "packets": 1}, "tx": {"bytes": 0, "packets": 0}}
+    read = Mock(return_value=SimpleNamespace(stdout=json.dumps([
+        {"ifname": "eth0", "stats64": stats}, {"ifname": "lo", "stats64": stats},
+    ])))
+    monkeypatch.setattr(backend, "namespace_run", read)
+    sample = backend.sample()
+    assert sample["nodes"]["guest"]["interface_perspective"] == "host_tap"
+    assert sample["nodes"]["guest"]["attribution"] == "guest_process"
+    peers = sample["mixed"]["peers"]
+    assert peers["synthetic"]["interfaces"] is None
+    assert all(p["attribution"] == "shared_process" and p["rss_bytes"] is None
+               for p in peers.values())
+    assert peers["namespace"]["interfaces"] == {
+        "eth0": {"rx_bytes": 42, "rx_packets": 1, "tx_bytes": 0, "tx_packets": 0}
+    }
+    read.side_effect = RuntimeError("timeout")
+    assert backend.sample()["mixed"]["peers"]["namespace"]["interfaces"] == {"eth0": None}
+
+
 def test_real_cli_run_report_probes_full_topology_with_mock_lifecycle(backend, monkeypatch, capsys):
     """Real CLI parser/report path; no additional KVM boot is claimed by this unit test."""
     from polmon_l1_vm.cli import main

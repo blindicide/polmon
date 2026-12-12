@@ -2,10 +2,25 @@
 
 from __future__ import annotations
 
+import base64
 import contextlib
+import json
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QSplitter, QVBoxLayout, QWidget
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QImage, QPixmap
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QDialog,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QPlainTextEdit,
+    QSpinBox,
+    QSplitter,
+    QVBoxLayout,
+    QWidget,
+)
 
 from polmon.client import theme
 from polmon.client.api import ApiClientError
@@ -18,13 +33,14 @@ from polmon.client.formatting import (
     mebibytes,
     size,
 )
-from polmon.client.i18n import Joined, Msg, bind_fn, status_msg, tr
-from polmon.client.pages import Context, Page
+from polmon.client.i18n import Joined, Msg, bind_fn, bind_text, status_msg, tr
+from polmon.client.pages import Context, Page, write_document
 from polmon.client.tasks import Cancelled, CancelToken, ProgressUpdate
 from polmon.client.widgets import (
     Card,
     StateView,
     StatusBadge,
+    accessible,
     button,
     fill_table,
     label,
@@ -33,11 +49,23 @@ from polmon.client.widgets import (
 )
 
 MODES = ("userns", "netns")
-ACTIONS = ("acquire", "verify", "run")
+ACTIONS = ("acquire", "verify", "plan", "run")
 TERMINAL = {"succeeded", "failed", "cancelled"}
 POLL_SECONDS = 1.0
 LOST_POLLS = 12
 EMPTY = "—"
+
+
+def _interface_total(interfaces: object, key: str) -> int | None:
+    if not isinstance(interfaces, dict) or not interfaces:
+        return None
+    total = 0
+    for counters in interfaces.values():
+        value = counters.get(key) if isinstance(counters, dict) else None
+        if not isinstance(value, int) or value < 0:
+            return None
+        total += value
+    return total
 
 
 def _guest_rows(job: dict[str, object] | None) -> list[list[object]]:
@@ -46,24 +74,31 @@ def _guest_rows(job: dict[str, object] | None) -> list[list[object]]:
     if not isinstance(result, dict):
         return []
     sample = result.get("sample")
-    nodes = sample.get("nodes") if isinstance(sample, dict) else None
+    if not isinstance(sample, dict):
+        return []
+    nodes = sample.get("nodes")
+    mixed = sample.get("mixed")
+    peers = mixed.get("peers") if isinstance(mixed, dict) else None
+    entries = dict(nodes) if isinstance(nodes, dict) else {}
+    if isinstance(peers, dict):
+        entries.update(peers)
     probes = result.get("probes")
     rows: list[list[object]] = []
-    for node_id, entry in (nodes if isinstance(nodes, dict) else {}).items():
+    for node_id, entry in entries.items():
         entry = entry if isinstance(entry, dict) else {}
         checks = probes.get(node_id) if isinstance(probes, dict) else None
         if isinstance(checks, list) and checks:
             probe = "ok" if all(item is True for item in checks) else "failed"
         else:
             probe = "unknown"
-        counters = [
-            value for value in (entry.get("interfaces") or {}).values() if isinstance(value, dict)
-        ]
-        received = sum(int(item.get("rx_bytes") or 0) for item in counters) if counters else None
-        sent = sum(int(item.get("tx_bytes") or 0) for item in counters) if counters else None
+        received = _interface_total(entry.get("interfaces"), "rx_bytes")
+        sent = _interface_total(entry.get("interfaces"), "tx_bytes")
+        # A host TAP receives frames sent by the guest and vice versa.
+        if entry.get("interface_perspective") == "host_tap":
+            received, sent = sent, received
         rows.append(
             [
-                node_id,
+                f"{str(entry.get('fidelity', 'l2')).upper()} · {node_id}",
                 probe,
                 format_duration(entry.get("cpu_seconds")),
                 format_bytes(entry.get("rss_bytes")),
@@ -75,6 +110,68 @@ def _guest_rows(job: dict[str, object] | None) -> list[list[object]]:
     return rows
 
 
+class GuestViewer(QDialog):
+    """Keep the live display separate from retained experiment records."""
+
+    def __init__(self, parent: QWidget) -> None:
+        super().__init__(parent)
+        self.resize(820, 720)
+        self.views = {}
+        self.nodes = QComboBox()
+        self.screen = QLabel()
+        self.screen.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.console = QPlainTextEdit()
+        self.console.setReadOnly(True)
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.nodes)
+        layout.addWidget(self.screen, 3)
+        layout.addWidget(self.console, 1)
+        self.nodes.currentIndexChanged.connect(self.render)
+        self.timer = QTimer(self)
+        self.timer.setInterval(4000)
+        self.finished.connect(self.clear)
+        accessible(self.nodes, "column.node")
+        accessible(self.console, "vm.serial")
+        accessible(self.screen, "vm.display")
+
+    def clear(self) -> None:
+        self.timer.stop()
+        self.views = {}
+        self.nodes.clear()
+        self.console.clear()
+        self.screen.clear()
+
+    def update_views(self, data: dict) -> None:
+        current = self.nodes.currentText()
+        self.views = data.get("guests") or {}
+        self.nodes.blockSignals(True)
+        self.nodes.clear()
+        self.nodes.addItems(list(self.views))
+        if current in self.views:
+            self.nodes.setCurrentText(current)
+        self.nodes.blockSignals(False)
+        self.render()
+
+    def render(self) -> None:
+        view = self.views.get(self.nodes.currentText(), {})
+        self.console.setPlainText(str(view.get("serial", ""))[-16384:])
+        scroll = self.console.verticalScrollBar()
+        scroll.setValue(scroll.maximum())
+        self.screen.setText(tr("vm.no_frame"))
+        frame = view.get("frame")
+        if not isinstance(frame, dict):
+            return
+        w, h, encoded = frame.get("width"), frame.get("height"), frame.get("rgb")
+        if not (type(w) is int and type(h) is int and 0 < w <= 800 and 0 < h <= 600
+                and isinstance(encoded, str) and len(encoded) <= 1_920_000):
+            return
+        with contextlib.suppress(ValueError):
+            pixels = base64.b64decode(encoded, validate=True)
+            if len(pixels) == 3 * w * h:
+                image = QImage(pixels, w, h, 3 * w, QImage.Format.Format_RGB888)
+                self.screen.setPixmap(QPixmap.fromImage(image.copy()))
+
+
 class VMPage(Page):
     key = "vm"
 
@@ -84,6 +181,11 @@ class VMPage(Page):
         self.job_line: Msg | str = Msg("vm.job.idle")
         # Последний ответ бэкенда: status, readiness и jobs; None, пока он не получен.
         self.snapshot: dict[str, object] | None = None
+        self.viewer = GuestViewer(self)
+        self.viewer.timer.timeout.connect(self._display)
+        self.display_pending = False
+        self.saved_inputs: dict | None = None
+        self.draft: dict | None = None
 
         # Ряд карточек (готовность | образ | лаборатория), под ним результаты на всю ширину.
         content = QWidget()
@@ -112,6 +214,28 @@ class VMPage(Page):
         self.image_detail.setObjectName("vmImageDetail")
         self.image_detail.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         image.add(self.image_detail)
+        settings = QFormLayout()
+        self.memory = QSpinBox()
+        self.memory.setRange(128, 512)
+        self.memory.setValue(256)
+        self.cores = QSpinBox()
+        self.cores.setRange(1, 2)
+        self.disk = QSpinBox()
+        self.disk.setRange(255, 4096)
+        self.hold = QSpinBox()
+        self.hold.setRange(0, 600)
+        self.hold.valueChanged.connect(self.refresh_actions)
+        bind_fn(self.disk, lambda box: box.setSpecialValueText(tr("vm.disk_base")))
+        for field, title in (
+            (self.memory, "vm.memory"), (self.cores, "vm.cores"), (self.disk, "vm.disk"),
+            (self.hold, "vm.hold"),
+        ):
+            accessible(field, title)
+            settings.addRow(label(title), field)
+        image.body.addLayout(settings)
+        self.checkpoint = QCheckBox()
+        bind_text(self.checkpoint, "vm.checkpoint")
+        image.add(self.checkpoint)
         image.body.addStretch(1)
         top.addWidget(image, 4)
 
@@ -156,6 +280,8 @@ class VMPage(Page):
         mode_row.addWidget(self.mode, 1)
         lab.body.addLayout(mode_row)
         lab_buttons = QHBoxLayout()
+        self.plan_button = button("vm.plan", tip="vm.plan.tip", name="planVM")
+        self.plan_button.clicked.connect(lambda: self.start("plan"))
         self.run_button = primary_button("vm.run", tip="vm.run.tip", name="runVM")
         self.cancel_button = button("common.cancel", tip="vm.cancel.tip", name="cancelVM")
         self.recover_button = button("vm.recover", "quiet", tip="vm.recover.tip", name="recoverVM")
@@ -166,7 +292,11 @@ class VMPage(Page):
         lab_buttons.addWidget(self.cancel_button)
         lab_buttons.addStretch(1)
         lab.body.addLayout(lab_buttons)
-        lab.body.addWidget(self.recover_button, 0, Qt.AlignmentFlag.AlignLeft)
+        tools = QHBoxLayout()
+        tools.addWidget(self.plan_button)
+        tools.addWidget(self.recover_button)
+        tools.addStretch(1)
+        lab.body.addLayout(tools)
         self.job_detail = label(name="muted", wrap=True)
         self.job_detail.setObjectName("vmJobDetail")
         lab.add(self.job_detail)
@@ -176,6 +306,16 @@ class VMPage(Page):
         column.addLayout(top)
 
         results = Card("vm.results", hint="vm.results.hint", name="vmResults")
+        self.display_button = button("vm.display", "quiet", tip="vm.display.tip")
+        self.display_button.clicked.connect(self._open_display)
+        results.add_action(self.display_button)
+        self.export_job = button("reports.save_json", "quiet")
+        self.export_job.setEnabled(False)
+        self.export_job.clicked.connect(self._save_job)
+        results.add_action(self.export_job)
+        self.recreate = button("vm.recreate", "quiet", tip="vm.recreate.tip")
+        self.recreate.clicked.connect(self._load_inputs)
+        results.add_action(self.recreate)
         self.summary = label(name="muted", wrap=True)
         self.summary.setObjectName("vmSummary")
         results.add(self.summary)
@@ -209,6 +349,7 @@ class VMPage(Page):
             name="vmJobs",
         )
         self.guests_state = StateView(self.guests)
+        self.jobs.itemSelectionChanged.connect(self._select_job)
         self.jobs_state = StateView(self.jobs)
         split.addWidget(self.guests_state)
         split.addWidget(self.jobs_state)
@@ -240,8 +381,9 @@ class VMPage(Page):
         return bool(status.get("available")) and not status.get("as_root")
 
     def _mode_ready(self, mode: object) -> bool:
-        modes = self._section("readiness").get("modes")
-        return isinstance(modes, dict) and bool(modes.get(str(mode)))
+        status = self._section("readiness")
+        modes = status.get("modes")
+        return bool(status.get("ready") and isinstance(modes, dict) and modes.get(str(mode)))
 
     def _image_present(self) -> bool:
         image = self._section("status").get("image")
@@ -253,6 +395,10 @@ class VMPage(Page):
 
     def _connection_changed(self) -> None:
         if not self.session.connected:
+            self.viewer.close()
+            self.saved_inputs = None
+            self.draft = None
+            self._topologies()
             self.snapshot = None
             self.job_id = None
             self.job_badge.set_status("")
@@ -271,16 +417,32 @@ class VMPage(Page):
             if isinstance(resources, dict) and resources.get("l2_virtual_machines"):
                 name = str(item["topology_id"])
                 self.lab_topology.addItem(name, name)
+        if self.saved_inputs:
+            self.lab_topology.addItem(
+                tr("vm.saved_inputs", job=self.saved_inputs["job_id"]), "@record"
+            )
+        if self.draft:
+            self.lab_topology.addItem(tr("vm.draft", name=self.draft["id"]), "@draft")
         if selected is not None:
             self.lab_topology.setCurrentIndex(self.lab_topology.findData(selected))
         self.refresh_actions()
 
     def retranslate(self) -> None:
+        self.viewer.setWindowTitle(tr("vm.display.tip"))
         self.lab_topology.setAccessibleName(tr("column.topology"))
         if not self.lab_topology.count():
             self._topologies()
             self.lab_topology.currentIndexChanged.connect(self.refresh_actions)
         self.lab_topology.setItemText(0, tr("vm.demo"))
+        if self.draft:
+            self.lab_topology.setItemText(
+                self.lab_topology.findData("@draft"), tr("vm.draft", name=self.draft["id"])
+            )
+        if self.saved_inputs:
+            self.lab_topology.setItemText(
+                self.lab_topology.findData("@record"),
+                tr("vm.saved_inputs", job=self.saved_inputs["job_id"]),
+            )
         self.job_detail.setText(str(self.job_line))
         if not self.session.connected:
             self.view.show_empty(Msg("common.offline"), Msg("common.offline_hint"))
@@ -339,6 +501,58 @@ class VMPage(Page):
         if item is not None and not item.isEnabled():
             self.mode.setCurrentIndex(0)
 
+    def _selected_record(self) -> dict | None:
+        rows = self.jobs.selectionModel().selectedRows()
+        if not rows or not self.snapshot:
+            return None
+        job_id = rows[0].data(Qt.ItemDataRole.UserRole)
+        return next((job for job in self.snapshot.get("jobs", [])
+                     if isinstance(job, dict) and job.get("job_id") == job_id), None)
+
+    def _select_job(self) -> None:
+        record = self._selected_record()
+        self.export_job.setEnabled(bool(record and record.get("state") in TERMINAL))
+        self.refresh_actions()
+        if record and record.get("action") == "run":
+            self._render_guests(record)
+
+    def _load_inputs(self) -> None:
+        record = self._selected_record()
+        if not record:
+            return
+        job_id = record["job_id"]
+        client = self.session.client()
+
+        def loaded(data: object) -> None:
+            if not isinstance(data, dict) or not self.session.connected or self.context.busy:
+                return
+            self.saved_inputs = {"job_id": job_id, "request": data}
+            self._topologies()
+            self.lab_topology.setCurrentIndex(self.lab_topology.findData("@record"))
+            self.memory.setValue(data["memory_mb"])
+            self.cores.setValue(data["vcpus"])
+            self.disk.setValue(data["disk_mb"] or self.disk.minimum())
+            self.hold.setValue(data["hold_seconds"])
+            self.checkpoint.setChecked(data["checkpoint"])
+            # Never elevate to a privileged network mode as a side effect of loading.
+            self.job_line = Msg("vm.inputs_loaded", mode=Msg(f"vm.mode.short.{data['mode']}"))
+            self.job_detail.setText(str(self.job_line))
+
+        self.context.run(
+            Msg("vm.recreate"), lambda *_: client.vm_inputs(job_id),
+            on_success=loaded, banner=self.banner,
+        )
+
+    def _save_job(self) -> None:
+        record = self._selected_record()
+        if not record or record.get("state") not in TERMINAL:
+            return
+        filename = f"vm-{record['job_id']}.json"
+        path = self.context.ask_save(self, "reports.save_json", filename, "json")
+        if path:
+            export = {k: v for k, v in record.items() if k != "stderr_tail"}
+            write_document(self, path, json.dumps(export, indent=2, ensure_ascii=False), "report")
+
     def _render_results(self) -> None:
         jobs = [job for job in self.snapshot.get("jobs") or [] if isinstance(job, dict)]  # type: ignore[union-attr]
         rows = [
@@ -357,10 +571,15 @@ class VMPage(Page):
             self.jobs_state.show_content()
         else:
             self.jobs_state.show_empty(Msg("vm.no_jobs"), Msg("vm.no_jobs_hint"))
-        last = next(
+        selected = self._selected_record()
+        self.export_job.setEnabled(bool(selected and selected.get("state") in TERMINAL))
+        last = selected if selected and selected.get("action") == "run" else next(
             (job for job in jobs if job.get("action") == "run" and job.get("state") == "succeeded"),
             None,
         )
+        self._render_guests(last)
+
+    def _render_guests(self, last: dict | None) -> None:
         guests = _guest_rows(last)
         fill_table(self.guests, guests, colors={1: "status"})
         if guests and last is not None:
@@ -415,10 +634,52 @@ class VMPage(Page):
         self.retranslate()
         self.refresh_actions()
 
+    def _open_display(self) -> None:
+        self.viewer.show()
+        self.viewer.timer.start()
+        self._display()
+
+    def _display(self) -> None:
+        job_id = self.job_id
+        if not job_id or self.display_pending or not self.viewer.isVisible():
+            return
+        client = self.session.client()
+        self.display_pending = True
+
+        def finish(data: object) -> None:
+            self.display_pending = False
+            if job_id == self.job_id and self.viewer.isVisible():
+                self.viewer.update_views(data if isinstance(data, dict) else {})
+
+        handle = self.context.run(
+            Msg("vm.display"), lambda *_: client.vm_display(job_id),
+            on_success=finish, on_failure=finish, quiet=True,
+        )
+        if handle is None:
+            self.display_pending = False
+
     def start(self, action: str) -> None:
         request: dict[str, object] = {"action": action, "mode": str(self.mode.currentData())}
         client = self.session.client()
-        selected = self.lab_topology.currentData() if action == "run" else None
+        selected = self.lab_topology.currentData() if action in {"plan", "run"} else None
+        if selected == "@draft":
+            if not self.draft:
+                return
+            request["topology"] = self.draft
+            selected = None
+        if selected == "@record":
+            if not self.saved_inputs:
+                return
+            inputs = self.saved_inputs["request"]
+            request.update(topology=inputs["topology"], vm_nodes=inputs["vm_nodes"])
+            selected = None
+        if action == "run":
+            request["hold_seconds"] = self.hold.value()
+        if action in {"plan", "run"}:
+            request.update(memory_mb=self.memory.value(), vcpus=self.cores.value(),
+                           checkpoint=self.checkpoint.isChecked())
+            if self.disk.value() > self.disk.minimum():
+                request["disk_mb"] = self.disk.value()
 
         def work(token: CancelToken, report) -> dict[str, object]:  # noqa: ANN001
             if selected:
@@ -478,6 +739,7 @@ class VMPage(Page):
         self.refresh_actions()
 
     def _failed(self, error: BaseException) -> None:
+        self.viewer.close()
         self.job_id = None
         self.job_badge.set_status("cancelled" if isinstance(error, Cancelled) else "error")
         self.refresh()
@@ -485,6 +747,9 @@ class VMPage(Page):
     def _progress(self, update: ProgressUpdate) -> None:
         job = update.payload if isinstance(update.payload, dict) else {}
         self.job_id = str(job.get("job_id") or self.job_id or "")
+        self.display_button.setEnabled(bool(
+            self.job_id and job.get("action") == "run" and self.hold.value()
+        ))
         self.job_line = Msg(
             "vm.job.progress",
             job=Msg.raw(self.job_id),
@@ -511,12 +776,41 @@ class VMPage(Page):
 
     def _finished(self, job: object) -> None:
         assert isinstance(job, dict)
+        self.viewer.close()
+        self.display_button.setEnabled(False)
         state = str(job.get("state"))
         self.job_id = None
         self.job_badge.set_status(state)
         parts: list[object] = [
             Msg("vm.job.finished", job=Msg.raw(str(job.get("job_id"))), state=status_msg(state))
         ]
+        result = job.get("result")
+        if (
+            job.get("action") == "plan" and state == "succeeded" and isinstance(result, dict)
+            and result.get("planning_only") is True
+        ):
+            parts.append(
+                Msg(
+                    "vm.plan.summary",
+                    topology=Msg.raw(str(result["topology_id"])),
+                    l0=len(result["l0_nodes"]),
+                    l1=len(result["namespace_nodes"]),
+                    l2=len(result["vm_nodes"]),
+                    cpu=result["guest_vcpus"],
+                    memory=mebibytes(result["estimated_memory_mb"]),
+                )
+            )
+        if isinstance(result, dict) and isinstance(result.get("checkpoint"), dict):
+            parts.append(Msg(
+                "vm.restored", elapsed=duration(result["checkpoint"].get("restore_seconds"))
+            ))
+            evidence = result["checkpoint"].get("guest_state", {})
+            if evidence:
+                parts.append(Msg(
+                    "vm.witness", verified=sum(
+                        row.get("status") == "verified" for row in evidence.values()
+                    ), total=len(evidence),
+                ))
         if job.get("message_code") or job.get("message"):
             parts.append(
                 backend_message(
@@ -567,7 +861,16 @@ class VMPage(Page):
         usable = self.usable
         present = self._image_present()
         self.refresh_button.setEnabled(connected)
+        record = self._selected_record()
+        self.recreate.setEnabled(bool(idle and record and record.get("action") == "run"
+                                      and record.get("state") == "succeeded"
+                                      and (record.get("result") or {}).get("configuration")))
         self.lab_topology.setEnabled(idle)
+        for field in (self.memory, self.cores, self.disk, self.checkpoint, self.hold):
+            field.setEnabled(idle)
+        self.display_button.setEnabled(bool(connected and running and self.job_id and
+                                            self.hold.value()))
+        self.plan_button.setEnabled(idle and usable and self.lab_topology.currentIndex() >= 0)
         self.run_button.setEnabled(
             idle and usable and present and self._mode_ready(self.mode.currentData())
             and self.lab_topology.currentIndex() >= 0
@@ -577,4 +880,10 @@ class VMPage(Page):
 
     def activated(self, argument: object = None) -> None:
         if self.session.connected and self.advertised:
+            if isinstance(argument, dict) and isinstance(argument.get("draft"), dict):
+                self.draft = argument["draft"]
+                self._topologies()
+                self.lab_topology.setCurrentIndex(self.lab_topology.findData("@draft"))
+                self.job_line = Msg("vm.review_draft")
+                self.job_detail.setText(str(self.job_line))
             self.refresh()
