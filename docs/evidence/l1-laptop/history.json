@@ -1,0 +1,208 @@
+{
+  "cpu_basis": "100 percent is one logical CPU; interval deltas, not lifetime load",
+  "dropped_samples": 0,
+  "interval_seconds": 0.25,
+  "max_bytes": 2097152,
+  "measurement": "host-procfs; configured fields are limits, null is unavailable",
+  "retention": 120,
+  "rss_caveat": "RSS includes shared pages; totals are not PSS or kernel memory",
+  "samples": [
+    {
+      "deployments": [
+        {
+          "complete": true,
+          "cpu_percent": null,
+          "cpu_seconds": 1.81,
+          "deployment": "_control",
+          "node_count": 1,
+          "read_bytes": 37224448,
+          "rss_bytes": 84140032,
+          "write_bytes": 135168
+        },
+        {
+          "complete": false,
+          "cpu_percent": null,
+          "cpu_seconds": 0.08,
+          "deployment": "l1-two-node",
+          "node_count": 2,
+          "read_bytes": null,
+          "rss_bytes": 21082112,
+          "write_bytes": null
+        }
+      ],
+      "host": {
+        "available_memory_bytes": 7454838784,
+        "swap_used_bytes": 0
+      },
+      "monotonic_seconds": 3662.116701558,
+      "nodes": [
+        {
+          "configured_memory_bytes": null,
+          "cpu_percent": null,
+          "cpu_seconds": 1.81,
+          "deployment": "_control",
+          "disk_allocated_bytes": null,
+          "disk_virtual_bytes": null,
+          "fidelity": "shared-control",
+          "guest_memory_bytes": null,
+          "network": null,
+          "node_id": "shared",
+          "node_uuid": "shared",
+          "process_count": 1,
+          "process_tree_complete": true,
+          "read_bytes": 37224448,
+          "rss_bytes": 84140032,
+          "shared_process_excluded": false,
+          "write_bytes": 135168
+        },
+        {
+          "configured_memory_bytes": null,
+          "cpu_percent": null,
+          "cpu_seconds": null,
+          "deployment": "l1-two-node",
+          "disk_allocated_bytes": null,
+          "disk_virtual_bytes": null,
+          "fidelity": "l1",
+          "guest_memory_bytes": null,
+          "network": null,
+          "node_id": "client",
+          "node_uuid": "60d4138d-0909-4b09-a440-2649adae92ca",
+          "process_count": 0,
+          "process_tree_complete": false,
+          "read_bytes": null,
+          "rss_bytes": null,
+          "shared_process_excluded": false,
+          "write_bytes": null
+        },
+        {
+          "configured_memory_bytes": null,
+          "cpu_percent": null,
+          "cpu_seconds": 0.08,
+          "deployment": "l1-two-node",
+          "disk_allocated_bytes": null,
+          "disk_virtual_bytes": null,
+          "fidelity": "l1",
+          "guest_memory_bytes": null,
+          "network": {
+            "rx_bytes": 573,
+            "rx_packets": 8,
+            "tx_bytes": 595,
+            "tx_packets": 7
+          },
+          "node_id": "server",
+          "node_uuid": "56105f6f-7e46-4102-9dcf-216720225035",
+          "process_count": 2,
+          "process_tree_complete": true,
+          "read_bytes": null,
+          "rss_bytes": 21082112,
+          "shared_process_excluded": false,
+          "write_bytes": null
+        }
+      ],
+      "sampling_gap": false,
+      "sequence": 1,
+      "timestamp": "2026-12-15T22:53:45.904799+00:00",
+      "version": "1.0.0rc1"
+    },
+    {
+      "deployments": [
+        {
+          "complete": true,
+          "cpu_percent": 3.1351527414729,
+          "cpu_seconds": 1.82,
+          "deployment": "_control",
+          "node_count": 1,
+          "read_bytes": 37224448,
+          "rss_bytes": 84271104,
+          "write_bytes": 155648
+        },
+        {
+          "complete": false,
+          "cpu_percent": 0.0,
+          "cpu_seconds": 0.08,
+          "deployment": "l1-two-node",
+          "node_count": 2,
+          "read_bytes": null,
+          "rss_bytes": 21082112,
+          "write_bytes": null
+        }
+      ],
+      "host": {
+        "available_memory_bytes": 7421534208,
+        "swap_used_bytes": 0
+      },
+      "monotonic_seconds": 3662.435665284,
+      "nodes": [
+        {
+          "configured_memory_bytes": null,
+          "cpu_percent": 3.1351527414729,
+          "cpu_seconds": 1.82,
+          "deployment": "_control",
+          "disk_allocated_bytes": null,
+          "disk_virtual_bytes": null,
+          "fidelity": "shared-control",
+          "guest_memory_bytes": null,
+          "network": null,
+          "node_id": "shared",
+          "node_uuid": "shared",
+          "process_count": 1,
+          "process_tree_complete": true,
+          "read_bytes": 37224448,
+          "rss_bytes": 84271104,
+          "shared_process_excluded": false,
+          "write_bytes": 155648
+        },
+        {
+          "configured_memory_bytes": null,
+          "cpu_percent": null,
+          "cpu_seconds": null,
+          "deployment": "l1-two-node",
+          "disk_allocated_bytes": null,
+          "disk_virtual_bytes": null,
+          "fidelity": "l1",
+          "guest_memory_bytes": null,
+          "network": null,
+          "node_id": "client",
+          "node_uuid": "60d4138d-0909-4b09-a440-2649adae92ca",
+          "process_count": 0,
+          "process_tree_complete": false,
+          "read_bytes": null,
+          "rss_bytes": null,
+          "shared_process_excluded": false,
+          "write_bytes": null
+        },
+        {
+          "configured_memory_bytes": null,
+          "cpu_percent": 0.0,
+          "cpu_seconds": 0.08,
+          "deployment": "l1-two-node",
+          "disk_allocated_bytes": null,
+          "disk_virtual_bytes": null,
+          "fidelity": "l1",
+          "guest_memory_bytes": null,
+          "network": {
+            "rx_bytes": 573,
+            "rx_packets": 8,
+            "tx_bytes": 681,
+            "tx_packets": 8
+          },
+          "node_id": "server",
+          "node_uuid": "56105f6f-7e46-4102-9dcf-216720225035",
+          "process_count": 2,
+          "process_tree_complete": true,
+          "read_bytes": null,
+          "rss_bytes": 21082112,
+          "shared_process_excluded": false,
+          "write_bytes": null
+        }
+      ],
+      "sampling_gap": false,
+      "sequence": 2,
+      "timestamp": "2026-12-15T22:53:46.222964+00:00",
+      "version": "1.0.0rc1"
+    }
+  ],
+  "schema_version": 1,
+  "stored_bytes": 3684,
+  "version": "1.0.0rc1"
+}

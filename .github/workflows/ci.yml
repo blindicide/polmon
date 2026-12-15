@@ -18,6 +18,49 @@ env:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
 
 jobs:
+  l1-lifecycle:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Подготовить одноразовый стенд L1
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends iproute2 iputils-ping util-linux \
+            openssh-server xvfb x11vnc x11-apps
+          python -m venv .venv
+          .venv/bin/python -m pip install -e ".[dev]"
+      - name: Проверить развёртывание, измерения, остановку и восстановление
+        env:
+          PYTEST_ADDOPTS: -p no:pytest-qt
+        run: |
+          scripts/privileged-tests.sh -q -s -ra --junitxml=l1.xml \
+            tests/integration/test_namespace_networking.py \
+            tests/integration/test_live_resource_analytics.py \
+            tests/integration/test_backend_shutdown.py \
+            tests/integration/test_crash_recovery.py 2>&1 | tee l1.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse("l1.xml").findall(".//testcase")
+          if len(cases) != 6 or any(c.find("skipped") is not None for c in cases):
+              raise SystemExit("Неполная проверка L1")
+          PY
+        shell: bash
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: l1-lifecycle
+          path: |
+            l1.xml
+            l1.txt
+          if-no-files-found: error
+
   test:
     name: test (${{ matrix.os }})
     strategy:
