@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="12" time="239.626" timestamp="2026-12-15T04:10:35.020416+03:00" hostname="starship"><testcase classname="tests.integration.test_vm_guest" name="test_guest_checkpoint_and_service_recovery[userns]" time="34.126" /><testcase classname="tests.integration.test_vm_guest" name="test_real_two_guest_lifecycle_identity_isolation_and_cleanup[userns]" time="41.641" /><testcase classname="tests.integration.test_vm_failures" name="test_real_guest_crash_is_detected_and_survivor_is_cleaned[userns]" time="31.948" /><testcase classname="tests.integration.test_vm_failures" name="test_real_guest_readiness_timeout_cleans_up[userns]" time="11.388" /><testcase classname="tests.integration.test_vm_failures" name="test_real_partial_launch_failure_stops_already_started_guest[userns]" time="1.340" /><testcase classname="tests.integration.test_vm_failures" name="test_real_api_job_faults_reclaim_guests[userns-cancel]" time="33.638" /><testcase classname="tests.integration.test_vm_failures" name="test_real_api_job_faults_reclaim_guests[userns-timeout]" time="32.686" /><testcase classname="tests.integration.test_vm_failures" name="test_real_api_job_faults_reclaim_guests[userns-owner_crash]" time="2.781"><failure message="polmon_l1_vm.images.VMError: vm.state_invalid">directory = PosixPath('/tmp/pytest-of-op/pytest-4/test_real_api_job_faults_recla2/jobs/runs/07ae9b095192')
+
+    def read_state(directory: Path) -&gt; dict | None:
+        path = directory / STATE_NAME
+        if path.is_symlink() or not path.is_file():
+            return None
+        if path.stat().st_size &gt; 65_536:
+            raise VMError("vm.state_invalid")
+        try:
+&gt;           state = json.loads(path.read_text(encoding="utf-8"))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+addons/l1-vm/src/polmon_l1_vm/recovery.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;json.decoder.JSONDecoder object at 0x7aafc984ae70&gt;, s = '', idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+&gt;           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+/usr/lib/python3.12/json/decoder.py:355: JSONDecodeError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-op/pytest-4/test_real_api_job_faults_recla2')
+guest_environment = ('userns', PosixPath('/home/op/Documents/projects/polmon-v1-remote/packaging/vm-image/generic_alpine-3.24.1-x86_64-bio...ne, services=[ServiceDefinition(id='web', protocol=&lt;Protocol.TCP: 'tcp'&gt;, port=8080, implementation='static_http')])]))
+fault = 'owner_crash'
+
+    @pytest.mark.integration
+    @pytest.mark.parametrize("fault", ["cancel", "timeout", "owner_crash"])
+    def test_real_api_job_faults_reclaim_guests(tmp_path, guest_environment, fault):
+        mode, image, _, topology = guest_environment
+        topology.nodes = topology.nodes[:1]
+        before = host_links()
+        jobs = VMJobs(tmp_path / "jobs", bundled=lambda: image)
+        try:
+            started = jobs.start(VMRequest(
+                action="run", mode=mode, topology=topology, hold_seconds=600,
+            ))
+            job = jobs._jobs[started["job_id"]]
+&gt;           state = wait_for(lambda: ready_state(job.directory))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_vm_failures.py:156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_vm_failures.py:26: in wait_for
+    value = check()
+            ^^^^^^^
+tests/integration/test_vm_failures.py:156: in &lt;lambda&gt;
+    state = wait_for(lambda: ready_state(job.directory))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_vm_failures.py:50: in ready_state
+    state = read_state(path)
+            ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = PosixPath('/tmp/pytest-of-op/pytest-4/test_real_api_job_faults_recla2/jobs/runs/07ae9b095192')
+
+    def read_state(directory: Path) -&gt; dict | None:
+        path = directory / STATE_NAME
+        if path.is_symlink() or not path.is_file():
+            return None
+        if path.stat().st_size &gt; 65_536:
+            raise VMError("vm.state_invalid")
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError as error:
+&gt;           raise VMError("vm.state_invalid") from error
+E           polmon_l1_vm.images.VMError: vm.state_invalid
+
+addons/l1-vm/src/polmon_l1_vm/recovery.py:48: VMError</failure></testcase><testcase classname="tests.integration.test_vm_failures" name="test_real_backend_death_stops_owned_job_and_successor_recovers[userns]" time="2.342"><failure message="polmon_l1_vm.images.VMError: vm.state_invalid">directory = PosixPath('/tmp/pytest-of-op/pytest-4/test_real_backend_death_stops_0/jobs/runs/ba3cbe3ce162')
+
+    def read_state(directory: Path) -&gt; dict | None:
+        path = directory / STATE_NAME
+        if path.is_symlink() or not path.is_file():
+            return None
+        if path.stat().st_size &gt; 65_536:
+            raise VMError("vm.state_invalid")
+        try:
+&gt;           state = json.loads(path.read_text(encoding="utf-8"))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+addons/l1-vm/src/polmon_l1_vm/recovery.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;json.decoder.JSONDecoder object at 0x7aafc984ae70&gt;, s = '', idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+&gt;           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+/usr/lib/python3.12/json/decoder.py:355: JSONDecodeError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-op/pytest-4/test_real_backend_death_stops_0')
+guest_environment = ('userns', PosixPath('/home/op/Documents/projects/polmon-v1-remote/packaging/vm-image/generic_alpine-3.24.1-x86_64-bio...ne, services=[ServiceDefinition(id='web', protocol=&lt;Protocol.TCP: 'tcp'&gt;, port=8080, implementation='static_http')])]))
+
+    @pytest.mark.integration
+    def test_real_backend_death_stops_owned_job_and_successor_recovers(tmp_path, guest_environment):
+        mode, image, _, topology = guest_environment
+        topology.nodes = topology.nodes[:1]
+        directory = tmp_path / "jobs"
+        before = host_links()
+        backend = subprocess.Popen(
+            [sys.executable, "-c", BACKEND_DRIVER, str(directory), str(image), mode,
+             topology.model_dump_json(by_alias=True)],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=addon_environment(),
+        )
+        state = None
+        try:
+            marker = directory / "driver-job.json"
+            wait_for(marker.exists, timeout=30)
+            job = json.loads(marker.read_text())
+            run = directory / "runs" / job["job_id"]
+&gt;           state = wait_for(lambda: ready_state(run))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_vm_failures.py:209: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_vm_failures.py:26: in wait_for
+    value = check()
+            ^^^^^^^
+tests/integration/test_vm_failures.py:209: in &lt;lambda&gt;
+    state = wait_for(lambda: ready_state(run))
+                             ^^^^^^^^^^^^^^^^
+tests/integration/test_vm_failures.py:50: in ready_state
+    state = read_state(path)
+            ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = PosixPath('/tmp/pytest-of-op/pytest-4/test_real_backend_death_stops_0/jobs/runs/ba3cbe3ce162')
+
+    def read_state(directory: Path) -&gt; dict | None:
+        path = directory / STATE_NAME
+        if path.is_symlink() or not path.is_file():
+            return None
+        if path.stat().st_size &gt; 65_536:
+            raise VMError("vm.state_invalid")
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError as error:
+&gt;           raise VMError("vm.state_invalid") from error
+E           polmon_l1_vm.images.VMError: vm.state_invalid
+
+addons/l1-vm/src/polmon_l1_vm/recovery.py:48: VMError</failure></testcase><testcase classname="tests.integration.test_vm_mixed" name="test_real_mixed_communication_isolation_and_cleanup[userns]" time="40.644" /><testcase classname="tests.integration.test_vm_mixed" name="test_real_mixed_partial_namespace_creation_rolls_back[userns]" time="2.874" /><testcase classname="tests.integration.test_vm_mixed" name="test_mixed_nested_namespace_journal_survives_owner_crash_before_vm_start[userns]" time="3.465" /></testsuite></testsuites>

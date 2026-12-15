@@ -1,0 +1,395 @@
+{
+  "environment": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "groups": {
+    "estimated": {
+      "n": 10,
+      "predicted_bytes": {
+        "bias": -2321.0666657845204,
+        "largest_shortfall": 5188.26666666667,
+        "mae": 2321.0666657845204,
+        "n": 10,
+        "overestimates": 0,
+        "rmse": 2626.2711029696484,
+        "underestimates": 10
+      },
+      "with_margin_bytes": {
+        "bias": 2867.4,
+        "largest_shortfall": 0,
+        "mae": 2867.4,
+        "n": 10,
+        "overestimates": 9,
+        "rmse": 3119.578240724217,
+        "underestimates": 0
+      }
+    },
+    "extrapolated": {
+      "n": 10,
+      "predicted_bytes": {
+        "bias": 2184.5333342154795,
+        "largest_shortfall": 0,
+        "mae": 2184.5333342154795,
+        "n": 10,
+        "overestimates": 10,
+        "rmse": 2333.08262323761,
+        "underestimates": 0
+      },
+      "with_margin_bytes": {
+        "bias": 7373.0,
+        "largest_shortfall": 0,
+        "mae": 7373.0,
+        "n": 10,
+        "overestimates": 10,
+        "rmse": 7418.348198891718,
+        "underestimates": 0
+      }
+    },
+    "unsupported": {
+      "n": 0
+    }
+  },
+  "input_sha256": "5feabfad03eb6fc3631e76b90bc2795d1190a151010143a53975bb7f7f442af9",
+  "measurement": "L0: max(0, RSS после deploy − RSS после load_topology), без трафика",
+  "profile": {
+    "coefficients": {
+      "l0": 0.0,
+      "monitor": 30310.3999982357
+    },
+    "constants": {
+      "capture_bytes": 1048576,
+      "guest_ram_mb": 0,
+      "l1": 0,
+      "l2": 0,
+      "networks": 1,
+      "services": 0
+    },
+    "fixed": 5461.333335097629,
+    "margin": 5188.26666666667,
+    "metric": "incremental_memory_bytes",
+    "ram_per_guest": null,
+    "ranges": {
+      "l0": [
+        10,
+        100
+      ],
+      "monitor": [
+        0,
+        1
+      ]
+    },
+    "single_interface": true
+  },
+  "test": [
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 36864,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 35771.73333333333,
+      "run": "idle-3",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0,
+        "monitor": 30310.3999982357
+      },
+      "with_margin_bytes": 40960
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 32768,
+      "metric": "incremental_memory_bytes",
+      "outside_ranges": [
+        "l0"
+      ],
+      "predicted_bytes": 35771.73333333333,
+      "run": "idle-6",
+      "status": "extrapolated",
+      "terms": {
+        "l0": 0.0,
+        "monitor": 30310.3999982357
+      },
+      "with_margin_bytes": 40960
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 36864,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 35771.73333333333,
+      "run": "idle-7",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0,
+        "monitor": 30310.3999982357
+      },
+      "with_margin_bytes": 40960
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 32768,
+      "metric": "incremental_memory_bytes",
+      "outside_ranges": [
+        "l0"
+      ],
+      "predicted_bytes": 35771.73333333333,
+      "run": "idle-10",
+      "status": "extrapolated",
+      "terms": {
+        "l0": 0.0,
+        "monitor": 30310.3999982357
+      },
+      "with_margin_bytes": 40960
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 36864,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 35771.73333333333,
+      "run": "idle-15",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0,
+        "monitor": 30310.3999982357
+      },
+      "with_margin_bytes": 40960
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 8192,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 5461.333335097629,
+      "run": "idle-20",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0
+      },
+      "with_margin_bytes": 10650
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 8192,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 5461.333335097629,
+      "run": "idle-22",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0
+      },
+      "with_margin_bytes": 10650
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 36864,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 35771.73333333333,
+      "run": "idle-24",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0,
+        "monitor": 30310.3999982357
+      },
+      "with_margin_bytes": 40960
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 32768,
+      "metric": "incremental_memory_bytes",
+      "outside_ranges": [
+        "l0"
+      ],
+      "predicted_bytes": 35771.73333333333,
+      "run": "idle-25",
+      "status": "extrapolated",
+      "terms": {
+        "l0": 0.0,
+        "monitor": 30310.3999982357
+      },
+      "with_margin_bytes": 40960
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 32768,
+      "metric": "incremental_memory_bytes",
+      "outside_ranges": [
+        "l0"
+      ],
+      "predicted_bytes": 35771.73333333333,
+      "run": "idle-26",
+      "status": "extrapolated",
+      "terms": {
+        "l0": 0.0,
+        "monitor": 30310.3999982357
+      },
+      "with_margin_bytes": 40960
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 32768,
+      "metric": "incremental_memory_bytes",
+      "outside_ranges": [
+        "l0"
+      ],
+      "predicted_bytes": 35771.73333333333,
+      "run": "idle-27",
+      "status": "extrapolated",
+      "terms": {
+        "l0": 0.0,
+        "monitor": 30310.3999982357
+      },
+      "with_margin_bytes": 40960
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 8192,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 5461.333335097629,
+      "run": "idle-29",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0
+      },
+      "with_margin_bytes": 10650
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 4096,
+      "metric": "incremental_memory_bytes",
+      "outside_ranges": [
+        "l0"
+      ],
+      "predicted_bytes": 5461.333335097629,
+      "run": "idle-30",
+      "status": "extrapolated",
+      "terms": {
+        "l0": 0.0
+      },
+      "with_margin_bytes": 10650
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 40960,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 35771.73333333333,
+      "run": "idle-33",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0,
+        "monitor": 30310.3999982357
+      },
+      "with_margin_bytes": 40960
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 8192,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 5461.333335097629,
+      "run": "idle-38",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0
+      },
+      "with_margin_bytes": 10650
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 8192,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 5461.333335097629,
+      "run": "idle-40",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0
+      },
+      "with_margin_bytes": 10650
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 4096,
+      "metric": "incremental_memory_bytes",
+      "outside_ranges": [
+        "l0"
+      ],
+      "predicted_bytes": 5461.333335097629,
+      "run": "idle-41",
+      "status": "extrapolated",
+      "terms": {
+        "l0": 0.0
+      },
+      "with_margin_bytes": 10650
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 4096,
+      "metric": "incremental_memory_bytes",
+      "outside_ranges": [
+        "l0"
+      ],
+      "predicted_bytes": 5461.333335097629,
+      "run": "idle-45",
+      "status": "extrapolated",
+      "terms": {
+        "l0": 0.0
+      },
+      "with_margin_bytes": 10650
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 4096,
+      "metric": "incremental_memory_bytes",
+      "outside_ranges": [
+        "l0"
+      ],
+      "predicted_bytes": 5461.333335097629,
+      "run": "idle-46",
+      "status": "extrapolated",
+      "terms": {
+        "l0": 0.0
+      },
+      "with_margin_bytes": 10650
+    },
+    {
+      "fixed_bytes": 5461.333335097629,
+      "measured_bytes": 4096,
+      "metric": "incremental_memory_bytes",
+      "outside_ranges": [
+        "l0"
+      ],
+      "predicted_bytes": 5461.333335097629,
+      "run": "idle-48",
+      "status": "extrapolated",
+      "terms": {
+        "l0": 0.0
+      },
+      "with_margin_bytes": 10650
+    }
+  ],
+  "training_runs": [
+    "idle-0",
+    "idle-1",
+    "idle-2",
+    "idle-4",
+    "idle-5",
+    "idle-8",
+    "idle-9",
+    "idle-11",
+    "idle-12",
+    "idle-13",
+    "idle-14",
+    "idle-16",
+    "idle-17",
+    "idle-18",
+    "idle-19",
+    "idle-21",
+    "idle-23",
+    "idle-28",
+    "idle-31",
+    "idle-32",
+    "idle-34",
+    "idle-35",
+    "idle-36",
+    "idle-37",
+    "idle-39",
+    "idle-42",
+    "idle-43",
+    "idle-44",
+    "idle-47",
+    "idle-49"
+  ]
+}

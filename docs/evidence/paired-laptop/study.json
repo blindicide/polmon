@@ -1,0 +1,2339 @@
+{
+  "started_at": "2026-12-15T01:28:32.357517+00:00",
+  "polmon_version": "1.0.0rc1",
+  "source": {
+    "commit": "9acdb228b436254d73236e88fb5b18e2c2c11dce",
+    "dirty": true,
+    "python_tree_sha256": "26e8def2b1bf920a3455c3cb79c3bc54ab3ecaf1cf57d1948b95c7513dcf4d3e"
+  },
+  "hardware": {
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "kernel": "7.0.0-44-generic",
+    "architecture": "x86_64",
+    "cpu_model": "Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz",
+    "python": "3.12.3",
+    "logical_cpu_count": 8,
+    "total_memory_bytes": 16535371776,
+    "total_swap_bytes": 8589926400,
+    "available_memory_bytes_at_start": 7402545152,
+    "swap_used_bytes_at_start": 24576
+  },
+  "seed": 51002,
+  "script_sha256": "6eeb90ff62f6aac8d4d1e100303ae67b162926b516af26f8fa52c2a45e1e0236",
+  "repeats": 10,
+  "enabled": [
+    "l0",
+    "l1",
+    "l2",
+    "manual",
+    "optimized"
+  ],
+  "optimizer": {
+    "request": {
+      "nodes": [
+        {
+          "id": "node-000",
+          "required": [
+            "icmp",
+            "native_stack"
+          ],
+          "fixed": null,
+          "costs": {}
+        },
+        {
+          "id": "node-001",
+          "required": [
+            "icmp"
+          ],
+          "fixed": null,
+          "costs": {}
+        },
+        {
+          "id": "node-002",
+          "required": [
+            "icmp"
+          ],
+          "fixed": null,
+          "costs": {}
+        },
+        {
+          "id": "node-003",
+          "required": [
+            "icmp"
+          ],
+          "fixed": null,
+          "costs": {}
+        }
+      ],
+      "budget": {
+        "memory_mb": 1024,
+        "cpu_millicores": 2000,
+        "disk_mb": 1024
+      },
+      "available": [
+        "l0",
+        "l1"
+      ],
+      "capacities": {},
+      "method": "heuristic",
+      "topology": {
+        "id": "paired-echo",
+        "address_space": "lab-profile",
+        "networks": [
+          {
+            "id": "benchmark",
+            "ipv4_subnet": "192.168.239.0/24",
+            "kind": null,
+            "layout": null,
+            "group": null,
+            "diagram_role": null,
+            "diagram_latency_ms": null,
+            "diagram_loss_percent": null
+          }
+        ],
+        "nodes": [
+          {
+            "id": "node-000",
+            "group": null,
+            "name": "node-000",
+            "uuid": "1ea409c2-1616-461b-a87a-f53a4d89a36b",
+            "layout": null,
+            "class": "l0",
+            "interfaces": [
+              {
+                "id": "eth0",
+                "network": "benchmark",
+                "mac": "02:00:00:01:00:00",
+                "ipv4": "192.168.239.1"
+              }
+            ],
+            "resources": null,
+            "services": []
+          },
+          {
+            "id": "node-001",
+            "group": null,
+            "name": "node-001",
+            "uuid": "693cb30f-095e-4a7d-80f5-ee344309d152",
+            "layout": null,
+            "class": "l0",
+            "interfaces": [
+              {
+                "id": "eth0",
+                "network": "benchmark",
+                "mac": "02:00:00:01:00:01",
+                "ipv4": "192.168.239.2"
+              }
+            ],
+            "resources": null,
+            "services": []
+          },
+          {
+            "id": "node-002",
+            "group": null,
+            "name": "node-002",
+            "uuid": "477e7c9d-9206-4490-a08b-cd4a84bb4b27",
+            "layout": null,
+            "class": "l0",
+            "interfaces": [
+              {
+                "id": "eth0",
+                "network": "benchmark",
+                "mac": "02:00:00:01:00:02",
+                "ipv4": "192.168.239.3"
+              }
+            ],
+            "resources": null,
+            "services": []
+          },
+          {
+            "id": "node-003",
+            "group": null,
+            "name": "node-003",
+            "uuid": "1af5558d-b253-40b9-8996-f1f726deb9de",
+            "layout": null,
+            "class": "l0",
+            "interfaces": [
+              {
+                "id": "eth0",
+                "network": "benchmark",
+                "mac": "02:00:00:01:00:03",
+                "ipv4": "192.168.239.4"
+              }
+            ],
+            "resources": null,
+            "services": []
+          }
+        ]
+      }
+    },
+    "proposal": {
+      "method": "heuristic",
+      "rejected": {
+        "node-000": {
+          "l0": [
+            "native_stack"
+          ],
+          "l2": [
+            "unavailable"
+          ]
+        },
+        "node-001": {
+          "l2": [
+            "unavailable"
+          ]
+        },
+        "node-002": {
+          "l2": [
+            "unavailable"
+          ]
+        },
+        "node-003": {
+          "l2": [
+            "unavailable"
+          ]
+        }
+      },
+      "requirements": {
+        "node-000": [
+          "icmp",
+          "native_stack"
+        ],
+        "node-001": [
+          "icmp"
+        ],
+        "node-002": [
+          "icmp"
+        ],
+        "node-003": [
+          "icmp"
+        ]
+      },
+      "planning_only": true,
+      "combinations": 8,
+      "topology_yaml": "id: paired-echo\naddress_space: lab-profile\nnetworks:\n- id: benchmark\n  ipv4_subnet: 192.168.239.0/24\nnodes:\n- id: node-000\n  name: node-000\n  uuid: 1ea409c2-1616-461b-a87a-f53a4d89a36b\n  class: l1\n  interfaces:\n  - id: eth0\n    network: benchmark\n    mac: 02:00:00:01:00:00\n    ipv4: 192.168.239.1\n  services: []\n- id: node-001\n  name: node-001\n  uuid: 693cb30f-095e-4a7d-80f5-ee344309d152\n  class: l0\n  interfaces:\n  - id: eth0\n    network: benchmark\n    mac: 02:00:00:01:00:01\n    ipv4: 192.168.239.2\n  services: []\n- id: node-002\n  name: node-002\n  uuid: 477e7c9d-9206-4490-a08b-cd4a84bb4b27\n  class: l0\n  interfaces:\n  - id: eth0\n    network: benchmark\n    mac: 02:00:00:01:00:02\n    ipv4: 192.168.239.3\n  services: []\n- id: node-003\n  name: node-003\n  uuid: 1af5558d-b253-40b9-8996-f1f726deb9de\n  class: l0\n  interfaces:\n  - id: eth0\n    network: benchmark\n    mac: 02:00:00:01:00:03\n    ipv4: 192.168.239.4\n  services: []\n",
+      "execution_path": "deployment",
+      "status": "feasible",
+      "optimal": false,
+      "objective": 0.0744921875,
+      "estimated": {
+        "memory_mb": 35,
+        "cpu_millicores": 65,
+        "disk_mb": 8
+      },
+      "rationale": {
+        "node-000": "only_candidate",
+        "node-001": "lowest_remaining_cost",
+        "node-002": "lowest_remaining_cost",
+        "node-003": "lowest_remaining_cost"
+      },
+      "allocation": {
+        "node-000": {
+          "class": "l1",
+          "objective_share": 0.0640625,
+          "estimated": {
+            "memory_mb": 32,
+            "cpu_millicores": 50,
+            "disk_mb": 8
+          }
+        },
+        "node-001": {
+          "class": "l0",
+          "objective_share": 0.0034765625,
+          "estimated": {
+            "memory_mb": 1,
+            "cpu_millicores": 5,
+            "disk_mb": 0
+          }
+        },
+        "node-002": {
+          "class": "l0",
+          "objective_share": 0.0034765625,
+          "estimated": {
+            "memory_mb": 1,
+            "cpu_millicores": 5,
+            "disk_mb": 0
+          }
+        },
+        "node-003": {
+          "class": "l0",
+          "objective_share": 0.0034765625,
+          "estimated": {
+            "memory_mb": 1,
+            "cpu_millicores": 5,
+            "disk_mb": 0
+          }
+        }
+      }
+    }
+  },
+  "workload": "Cold lifecycle; node-000 -> node-001..003; binary ICMP reachability. Guest report can retry during boot; no RTT or loss comparison.",
+  "rows": [
+    {
+      "block": 1,
+      "arm": "l2",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 37.87525950100007,
+      "controller_rss_delta_bytes": 835584,
+      "guest_sample": {
+        "nodes": {
+          "node-000": {
+            "pid": 65553,
+            "cpu_seconds": 17.55,
+            "rss_bytes": 250441728,
+            "io": {
+              "read_bytes": 167936,
+              "write_bytes": 6918144
+            },
+            "fidelity": "l2",
+            "uuid": "1ea409c2-1616-461b-a87a-f53a4d89a36b",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 4570,
+                "rx_packets": 57,
+                "tx_bytes": 8477,
+                "tx_packets": 124
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-001": {
+            "pid": 65560,
+            "cpu_seconds": 17.51,
+            "rss_bytes": 250564608,
+            "io": {
+              "read_bytes": 180224,
+              "write_bytes": 6959104
+            },
+            "fidelity": "l2",
+            "uuid": "693cb30f-095e-4a7d-80f5-ee344309d152",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1340,
+                "rx_packets": 18,
+                "tx_bytes": 5484,
+                "tx_packets": 86
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-002": {
+            "pid": 65569,
+            "cpu_seconds": 17.81,
+            "rss_bytes": 250966016,
+            "io": {
+              "read_bytes": 192512,
+              "write_bytes": 7057408
+            },
+            "fidelity": "l2",
+            "uuid": "477e7c9d-9206-4490-a08b-cd4a84bb4b27",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1651,
+                "rx_packets": 22,
+                "tx_bytes": 5962,
+                "tx_packets": 90
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-003": {
+            "pid": 65577,
+            "cpu_seconds": 17.97,
+            "rss_bytes": 250961920,
+            "io": {
+              "read_bytes": 192512,
+              "write_bytes": 6746112
+            },
+            "fidelity": "l2",
+            "uuid": "1af5558d-b253-40b9-8996-f1f726deb9de",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1749,
+                "rx_packets": 23,
+                "tx_bytes": 6060,
+                "tx_packets": 91
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          }
+        },
+        "sampled_at": 1797298151.6128836,
+        "topology_id": "paired-echo",
+        "guest_memory_mb_each": 256,
+        "uptime_seconds": 36.62669212599985,
+        "admission": {
+          "requested_memory_mb": 1280,
+          "host_available_memory_mb": 7015,
+          "worst_case_disk_mb": 6144,
+          "host_free_disk_mb": 75577
+        },
+        "image": {
+          "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+          "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+          "virtual_bytes": 209715200
+        }
+      },
+      "image_sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 1,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.00022892199967827764,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 1,
+      "arm": "manual",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.2727665430002162,
+      "controller_rss_delta_bytes": 122880,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 1,
+      "arm": "l1",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.36016909899990424,
+      "controller_rss_delta_bytes": 32768,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 1,
+      "arm": "optimized",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.12464369500003158,
+      "controller_rss_delta_bytes": 118784,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 2,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.00030005200005689403,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 2,
+      "arm": "manual",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.1917752700001074,
+      "controller_rss_delta_bytes": 122880,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 2,
+      "arm": "l2",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 40.269011882000086,
+      "controller_rss_delta_bytes": 946176,
+      "guest_sample": {
+        "nodes": {
+          "node-000": {
+            "pid": 72908,
+            "cpu_seconds": 18.52,
+            "rss_bytes": 254263296,
+            "io": {
+              "read_bytes": 184320,
+              "write_bytes": 6881280
+            },
+            "fidelity": "l2",
+            "uuid": "1ea409c2-1616-461b-a87a-f53a4d89a36b",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 4678,
+                "rx_packets": 59,
+                "tx_bytes": 8593,
+                "tx_packets": 126
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-001": {
+            "pid": 72919,
+            "cpu_seconds": 18.84,
+            "rss_bytes": 249925632,
+            "io": {
+              "read_bytes": 290816,
+              "write_bytes": 7258112
+            },
+            "fidelity": "l2",
+            "uuid": "693cb30f-095e-4a7d-80f5-ee344309d152",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1749,
+                "rx_packets": 23,
+                "tx_bytes": 6028,
+                "tx_packets": 91
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-002": {
+            "pid": 72930,
+            "cpu_seconds": 17.82,
+            "rss_bytes": 250904576,
+            "io": {
+              "read_bytes": 233472,
+              "write_bytes": 7282688
+            },
+            "fidelity": "l2",
+            "uuid": "477e7c9d-9206-4490-a08b-cd4a84bb4b27",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1749,
+                "rx_packets": 23,
+                "tx_bytes": 6028,
+                "tx_packets": 91
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-003": {
+            "pid": 72940,
+            "cpu_seconds": 17.81,
+            "rss_bytes": 248872960,
+            "io": {
+              "read_bytes": 200704,
+              "write_bytes": 6803456
+            },
+            "fidelity": "l2",
+            "uuid": "1af5558d-b253-40b9-8996-f1f726deb9de",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1316,
+                "rx_packets": 18,
+                "tx_bytes": 5408,
+                "tx_packets": 86
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          }
+        },
+        "sampled_at": 1797298218.8506913,
+        "topology_id": "paired-echo",
+        "guest_memory_mb_each": 256,
+        "uptime_seconds": 39.068739786999686,
+        "admission": {
+          "requested_memory_mb": 1280,
+          "host_available_memory_mb": 7171,
+          "worst_case_disk_mb": 6144,
+          "host_free_disk_mb": 75578
+        },
+        "image": {
+          "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+          "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+          "virtual_bytes": 209715200
+        }
+      },
+      "image_sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 2,
+      "arm": "optimized",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.1754207829999359,
+      "controller_rss_delta_bytes": 118784,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 2,
+      "arm": "l1",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.3334711239999706,
+      "controller_rss_delta_bytes": 32768,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 3,
+      "arm": "l1",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.2959970560000329,
+      "controller_rss_delta_bytes": 32768,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 3,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.0002242740001747734,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 3,
+      "arm": "l2",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 37.662266677999924,
+      "controller_rss_delta_bytes": 909312,
+      "guest_sample": {
+        "nodes": {
+          "node-000": {
+            "pid": 78593,
+            "cpu_seconds": 17.78,
+            "rss_bytes": 257437696,
+            "io": {
+              "read_bytes": 49152,
+              "write_bytes": 7057408
+            },
+            "fidelity": "l2",
+            "uuid": "1ea409c2-1616-461b-a87a-f53a4d89a36b",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 4504,
+                "rx_packets": 56,
+                "tx_bytes": 8423,
+                "tx_packets": 123
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-001": {
+            "pid": 78608,
+            "cpu_seconds": 18.39,
+            "rss_bytes": 251387904,
+            "io": {
+              "read_bytes": 57344,
+              "write_bytes": 6832128
+            },
+            "fidelity": "l2",
+            "uuid": "693cb30f-095e-4a7d-80f5-ee344309d152",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1340,
+                "rx_packets": 18,
+                "tx_bytes": 5496,
+                "tx_packets": 86
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-002": {
+            "pid": 78619,
+            "cpu_seconds": 16.8,
+            "rss_bytes": 251715584,
+            "io": {
+              "read_bytes": 53248,
+              "write_bytes": 6868992
+            },
+            "fidelity": "l2",
+            "uuid": "477e7c9d-9206-4490-a08b-cd4a84bb4b27",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1749,
+                "rx_packets": 23,
+                "tx_bytes": 6072,
+                "tx_packets": 91
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-003": {
+            "pid": 78628,
+            "cpu_seconds": 17.03,
+            "rss_bytes": 249270272,
+            "io": {
+              "read_bytes": 24576,
+              "write_bytes": 7135232
+            },
+            "fidelity": "l2",
+            "uuid": "1af5558d-b253-40b9-8996-f1f726deb9de",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1651,
+                "rx_packets": 22,
+                "tx_bytes": 5974,
+                "tx_packets": 90
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          }
+        },
+        "sampled_at": 1797298273.8914707,
+        "topology_id": "paired-echo",
+        "guest_memory_mb_each": 256,
+        "uptime_seconds": 36.57743929900016,
+        "admission": {
+          "requested_memory_mb": 1280,
+          "host_available_memory_mb": 7055,
+          "worst_case_disk_mb": 6144,
+          "host_free_disk_mb": 75578
+        },
+        "image": {
+          "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+          "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+          "virtual_bytes": 209715200
+        }
+      },
+      "image_sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 3,
+      "arm": "manual",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.32000538300007975,
+      "controller_rss_delta_bytes": 122880,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 3,
+      "arm": "optimized",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.1367621379999946,
+      "controller_rss_delta_bytes": 118784,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 4,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.00021927500029050861,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 4,
+      "arm": "l1",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.33042085699980817,
+      "controller_rss_delta_bytes": 32768,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 4,
+      "arm": "optimized",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.12039778500002285,
+      "controller_rss_delta_bytes": 118784,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 4,
+      "arm": "l2",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 37.49832709500015,
+      "controller_rss_delta_bytes": 925696,
+      "guest_sample": {
+        "nodes": {
+          "node-000": {
+            "pid": 85988,
+            "cpu_seconds": 17.11,
+            "rss_bytes": 258863104,
+            "io": {
+              "read_bytes": 180224,
+              "write_bytes": 6963200
+            },
+            "fidelity": "l2",
+            "uuid": "1ea409c2-1616-461b-a87a-f53a4d89a36b",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 3994,
+                "rx_packets": 52,
+                "tx_bytes": 7998,
+                "tx_packets": 118
+              }
+            },
+            "overlay_allocated_bytes": 4136960
+          },
+          "node-001": {
+            "pid": 85994,
+            "cpu_seconds": 17.38,
+            "rss_bytes": 252567552,
+            "io": {
+              "read_bytes": 397312,
+              "write_bytes": 7139328
+            },
+            "fidelity": "l2",
+            "uuid": "693cb30f-095e-4a7d-80f5-ee344309d152",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1270,
+                "rx_packets": 17,
+                "tx_bytes": 5484,
+                "tx_packets": 86
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-002": {
+            "pid": 86005,
+            "cpu_seconds": 16.48,
+            "rss_bytes": 252678144,
+            "io": {
+              "read_bytes": 81920,
+              "write_bytes": 7397376
+            },
+            "fidelity": "l2",
+            "uuid": "477e7c9d-9206-4490-a08b-cd4a84bb4b27",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1749,
+                "rx_packets": 23,
+                "tx_bytes": 5990,
+                "tx_packets": 90
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-003": {
+            "pid": 86014,
+            "cpu_seconds": 17.08,
+            "rss_bytes": 253022208,
+            "io": {
+              "read_bytes": 180224,
+              "write_bytes": 7716864
+            },
+            "fidelity": "l2",
+            "uuid": "1af5558d-b253-40b9-8996-f1f726deb9de",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1242,
+                "rx_packets": 17,
+                "tx_bytes": 5316,
+                "tx_packets": 84
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          }
+        },
+        "sampled_at": 1797298337.3209505,
+        "topology_id": "paired-echo",
+        "guest_memory_mb_each": 256,
+        "uptime_seconds": 36.4427077119999,
+        "admission": {
+          "requested_memory_mb": 1280,
+          "host_available_memory_mb": 7183,
+          "worst_case_disk_mb": 6144,
+          "host_free_disk_mb": 75571
+        },
+        "image": {
+          "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+          "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+          "virtual_bytes": 209715200
+        }
+      },
+      "image_sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 4,
+      "arm": "manual",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.3313793459997214,
+      "controller_rss_delta_bytes": 126976,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 5,
+      "arm": "l2",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 37.089247484000225,
+      "controller_rss_delta_bytes": 962560,
+      "guest_sample": {
+        "nodes": {
+          "node-000": {
+            "pid": 88496,
+            "cpu_seconds": 17.61,
+            "rss_bytes": 256884736,
+            "io": {
+              "read_bytes": 0,
+              "write_bytes": 7303168
+            },
+            "fidelity": "l2",
+            "uuid": "1ea409c2-1616-461b-a87a-f53a4d89a36b",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 3418,
+                "rx_packets": 47,
+                "tx_bytes": 7543,
+                "tx_packets": 112
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-001": {
+            "pid": 88510,
+            "cpu_seconds": 16.88,
+            "rss_bytes": 253030400,
+            "io": {
+              "read_bytes": 0,
+              "write_bytes": 7528448
+            },
+            "fidelity": "l2",
+            "uuid": "693cb30f-095e-4a7d-80f5-ee344309d152",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1340,
+                "rx_packets": 18,
+                "tx_bytes": 5368,
+                "tx_packets": 84
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-002": {
+            "pid": 88518,
+            "cpu_seconds": 17.88,
+            "rss_bytes": 252620800,
+            "io": {
+              "read_bytes": 4096,
+              "write_bytes": 7610368
+            },
+            "fidelity": "l2",
+            "uuid": "477e7c9d-9206-4490-a08b-cd4a84bb4b27",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1242,
+                "rx_packets": 17,
+                "tx_bytes": 5270,
+                "tx_packets": 83
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-003": {
+            "pid": 88530,
+            "cpu_seconds": 16.9,
+            "rss_bytes": 252264448,
+            "io": {
+              "read_bytes": 8192,
+              "write_bytes": 7184384
+            },
+            "fidelity": "l2",
+            "uuid": "1af5558d-b253-40b9-8996-f1f726deb9de",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1242,
+                "rx_packets": 17,
+                "tx_bytes": 5270,
+                "tx_packets": 83
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          }
+        },
+        "sampled_at": 1797298382.2749531,
+        "topology_id": "paired-echo",
+        "guest_memory_mb_each": 256,
+        "uptime_seconds": 36.01696269199965,
+        "admission": {
+          "requested_memory_mb": 1280,
+          "host_available_memory_mb": 6953,
+          "worst_case_disk_mb": 6144,
+          "host_free_disk_mb": 75568
+        },
+        "image": {
+          "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+          "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+          "virtual_bytes": 209715200
+        }
+      },
+      "image_sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 5,
+      "arm": "manual",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.20850697300011234,
+      "controller_rss_delta_bytes": 122880,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 5,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.0002521500000511878,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 5,
+      "arm": "optimized",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.15494494899985511,
+      "controller_rss_delta_bytes": 118784,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 5,
+      "arm": "l1",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.29454470900009255,
+      "controller_rss_delta_bytes": 32768,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 6,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.00018657800001165015,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 6,
+      "arm": "l2",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 38.70423878199972,
+      "controller_rss_delta_bytes": 806912,
+      "guest_sample": {
+        "nodes": {
+          "node-000": {
+            "pid": 94321,
+            "cpu_seconds": 18.3,
+            "rss_bytes": 258674688,
+            "io": {
+              "read_bytes": 12288,
+              "write_bytes": 7254016
+            },
+            "fidelity": "l2",
+            "uuid": "1ea409c2-1616-461b-a87a-f53a4d89a36b",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 3526,
+                "rx_packets": 49,
+                "tx_bytes": 7775,
+                "tx_packets": 116
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-001": {
+            "pid": 94328,
+            "cpu_seconds": 17.05,
+            "rss_bytes": 252461056,
+            "io": {
+              "read_bytes": 32768,
+              "write_bytes": 6922240
+            },
+            "fidelity": "l2",
+            "uuid": "693cb30f-095e-4a7d-80f5-ee344309d152",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1414,
+                "rx_packets": 19,
+                "tx_bytes": 5506,
+                "tx_packets": 87
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-002": {
+            "pid": 94338,
+            "cpu_seconds": 17.43,
+            "rss_bytes": 252538880,
+            "io": {
+              "read_bytes": 20480,
+              "write_bytes": 6987776
+            },
+            "fidelity": "l2",
+            "uuid": "477e7c9d-9206-4490-a08b-cd4a84bb4b27",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1340,
+                "rx_packets": 18,
+                "tx_bytes": 5398,
+                "tx_packets": 85
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-003": {
+            "pid": 94346,
+            "cpu_seconds": 17.04,
+            "rss_bytes": 252477440,
+            "io": {
+              "read_bytes": 20480,
+              "write_bytes": 7045120
+            },
+            "fidelity": "l2",
+            "uuid": "1af5558d-b253-40b9-8996-f1f726deb9de",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1316,
+                "rx_packets": 18,
+                "tx_bytes": 5354,
+                "tx_packets": 85
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          }
+        },
+        "sampled_at": 1797298441.6168804,
+        "topology_id": "paired-echo",
+        "guest_memory_mb_each": 256,
+        "uptime_seconds": 37.6265300670002,
+        "admission": {
+          "requested_memory_mb": 1280,
+          "host_available_memory_mb": 6772,
+          "worst_case_disk_mb": 6144,
+          "host_free_disk_mb": 75547
+        },
+        "image": {
+          "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+          "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+          "virtual_bytes": 209715200
+        }
+      },
+      "image_sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 6,
+      "arm": "manual",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.3587275619997854,
+      "controller_rss_delta_bytes": 122880,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 6,
+      "arm": "l1",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.2967033530003391,
+      "controller_rss_delta_bytes": 32768,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 6,
+      "arm": "optimized",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.1293108720001328,
+      "controller_rss_delta_bytes": 122880,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 7,
+      "arm": "l2",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 36.71086414699994,
+      "controller_rss_delta_bytes": 839680,
+      "guest_sample": {
+        "nodes": {
+          "node-000": {
+            "pid": 100116,
+            "cpu_seconds": 15.89,
+            "rss_bytes": 258064384,
+            "io": {
+              "read_bytes": 61440,
+              "write_bytes": 9682944
+            },
+            "fidelity": "l2",
+            "uuid": "1ea409c2-1616-461b-a87a-f53a4d89a36b",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 4984,
+                "rx_packets": 59,
+                "tx_bytes": 8478,
+                "tx_packets": 123
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-001": {
+            "pid": 100123,
+            "cpu_seconds": 16.0,
+            "rss_bytes": 251523072,
+            "io": {
+              "read_bytes": 172032,
+              "write_bytes": 10539008
+            },
+            "fidelity": "l2",
+            "uuid": "693cb30f-095e-4a7d-80f5-ee344309d152",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1605,
+                "rx_packets": 21,
+                "tx_bytes": 5836,
+                "tx_packets": 87
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-002": {
+            "pid": 100135,
+            "cpu_seconds": 17.28,
+            "rss_bytes": 251588608,
+            "io": {
+              "read_bytes": 151552,
+              "write_bytes": 10141696
+            },
+            "fidelity": "l2",
+            "uuid": "477e7c9d-9206-4490-a08b-cd4a84bb4b27",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1577,
+                "rx_packets": 21,
+                "tx_bytes": 5668,
+                "tx_packets": 85
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-003": {
+            "pid": 100144,
+            "cpu_seconds": 16.31,
+            "rss_bytes": 249376768,
+            "io": {
+              "read_bytes": 122880,
+              "write_bytes": 9342976
+            },
+            "fidelity": "l2",
+            "uuid": "1af5558d-b253-40b9-8996-f1f726deb9de",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1577,
+                "rx_packets": 21,
+                "tx_bytes": 5668,
+                "tx_packets": 85
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          }
+        },
+        "sampled_at": 1797298497.4478333,
+        "topology_id": "paired-echo",
+        "guest_memory_mb_each": 256,
+        "uptime_seconds": 35.61363232900021,
+        "admission": {
+          "requested_memory_mb": 1280,
+          "host_available_memory_mb": 6633,
+          "worst_case_disk_mb": 6144,
+          "host_free_disk_mb": 75549
+        },
+        "image": {
+          "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+          "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+          "virtual_bytes": 209715200
+        }
+      },
+      "image_sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 7,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.00028968900005565956,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 7,
+      "arm": "manual",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.23224609499993676,
+      "controller_rss_delta_bytes": 122880,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 7,
+      "arm": "l1",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.33254847800026255,
+      "controller_rss_delta_bytes": 32768,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 7,
+      "arm": "optimized",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.12539616399999431,
+      "controller_rss_delta_bytes": 118784,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 8,
+      "arm": "manual",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.1734940970000025,
+      "controller_rss_delta_bytes": 122880,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 8,
+      "arm": "l1",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.2643051000000014,
+      "controller_rss_delta_bytes": 32768,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 8,
+      "arm": "l2",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 31.99440123000022,
+      "controller_rss_delta_bytes": 782336,
+      "guest_sample": {
+        "nodes": {
+          "node-000": {
+            "pid": 109513,
+            "cpu_seconds": 13.93,
+            "rss_bytes": 254525440,
+            "io": {
+              "read_bytes": 0,
+              "write_bytes": 6774784
+            },
+            "fidelity": "l2",
+            "uuid": "1ea409c2-1616-461b-a87a-f53a4d89a36b",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 3886,
+                "rx_packets": 50,
+                "tx_bytes": 7638,
+                "tx_packets": 112
+              }
+            },
+            "overlay_allocated_bytes": 4141056
+          },
+          "node-001": {
+            "pid": 109527,
+            "cpu_seconds": 14.13,
+            "rss_bytes": 251981824,
+            "io": {
+              "read_bytes": 0,
+              "write_bytes": 6586368
+            },
+            "fidelity": "l2",
+            "uuid": "693cb30f-095e-4a7d-80f5-ee344309d152",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1172,
+                "rx_packets": 16,
+                "tx_bytes": 5174,
+                "tx_packets": 81
+              }
+            },
+            "overlay_allocated_bytes": 4141056
+          },
+          "node-002": {
+            "pid": 109536,
+            "cpu_seconds": 13.74,
+            "rss_bytes": 251875328,
+            "io": {
+              "read_bytes": 0,
+              "write_bytes": 6475776
+            },
+            "fidelity": "l2",
+            "uuid": "477e7c9d-9206-4490-a08b-cd4a84bb4b27",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1172,
+                "rx_packets": 16,
+                "tx_bytes": 5174,
+                "tx_packets": 81
+              }
+            },
+            "overlay_allocated_bytes": 4141056
+          },
+          "node-003": {
+            "pid": 109544,
+            "cpu_seconds": 14.84,
+            "rss_bytes": 252420096,
+            "io": {
+              "read_bytes": 0,
+              "write_bytes": 6647808
+            },
+            "fidelity": "l2",
+            "uuid": "1af5558d-b253-40b9-8996-f1f726deb9de",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1507,
+                "rx_packets": 20,
+                "tx_bytes": 5540,
+                "tx_packets": 83
+              }
+            },
+            "overlay_allocated_bytes": 4141056
+          }
+        },
+        "sampled_at": 1797298560.8301044,
+        "topology_id": "paired-echo",
+        "guest_memory_mb_each": 256,
+        "uptime_seconds": 30.87098049699989,
+        "admission": {
+          "requested_memory_mb": 1280,
+          "host_available_memory_mb": 6620,
+          "worst_case_disk_mb": 6144,
+          "host_free_disk_mb": 75544
+        },
+        "image": {
+          "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+          "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+          "virtual_bytes": 209715200
+        }
+      },
+      "image_sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 8,
+      "arm": "optimized",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.10100236600010248,
+      "controller_rss_delta_bytes": 118784,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 8,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.00032137099969986593,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 9,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.00020607299984476413,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 9,
+      "arm": "manual",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.2220230600000832,
+      "controller_rss_delta_bytes": 122880,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 9,
+      "arm": "l2",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 33.39890695400027,
+      "controller_rss_delta_bytes": 806912,
+      "guest_sample": {
+        "nodes": {
+          "node-000": {
+            "pid": 113427,
+            "cpu_seconds": 15.11,
+            "rss_bytes": 258625536,
+            "io": {
+              "read_bytes": 0,
+              "write_bytes": 7200768
+            },
+            "fidelity": "l2",
+            "uuid": "1ea409c2-1616-461b-a87a-f53a4d89a36b",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 4446,
+                "rx_packets": 55,
+                "tx_bytes": 8261,
+                "tx_packets": 120
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-001": {
+            "pid": 113434,
+            "cpu_seconds": 14.65,
+            "rss_bytes": 252256256,
+            "io": {
+              "read_bytes": 0,
+              "write_bytes": 7139328
+            },
+            "fidelity": "l2",
+            "uuid": "693cb30f-095e-4a7d-80f5-ee344309d152",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1242,
+                "rx_packets": 17,
+                "tx_bytes": 5104,
+                "tx_packets": 80
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-002": {
+            "pid": 113449,
+            "cpu_seconds": 14.54,
+            "rss_bytes": 254115840,
+            "io": {
+              "read_bytes": 4096,
+              "write_bytes": 6955008
+            },
+            "fidelity": "l2",
+            "uuid": "477e7c9d-9206-4490-a08b-cd4a84bb4b27",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1581,
+                "rx_packets": 21,
+                "tx_bytes": 5750,
+                "tx_packets": 86
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-003": {
+            "pid": 113461,
+            "cpu_seconds": 14.56,
+            "rss_bytes": 249741312,
+            "io": {
+              "read_bytes": 8192,
+              "write_bytes": 6983680
+            },
+            "fidelity": "l2",
+            "uuid": "1af5558d-b253-40b9-8996-f1f726deb9de",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1651,
+                "rx_packets": 22,
+                "tx_bytes": 5610,
+                "tx_packets": 84
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          }
+        },
+        "sampled_at": 1797298608.6225765,
+        "topology_id": "paired-echo",
+        "guest_memory_mb_each": 256,
+        "uptime_seconds": 32.26543445700008,
+        "admission": {
+          "requested_memory_mb": 1280,
+          "host_available_memory_mb": 6757,
+          "worst_case_disk_mb": 6144,
+          "host_free_disk_mb": 75544
+        },
+        "image": {
+          "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+          "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+          "virtual_bytes": 209715200
+        }
+      },
+      "image_sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 9,
+      "arm": "l1",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.26610389600000417,
+      "controller_rss_delta_bytes": 32768,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 9,
+      "arm": "optimized",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.11979353100014123,
+      "controller_rss_delta_bytes": 118784,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 10,
+      "arm": "optimized",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.1676361109998652,
+      "controller_rss_delta_bytes": 118784,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 10,
+      "arm": "manual",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.21817326299969864,
+      "controller_rss_delta_bytes": 118784,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 10,
+      "arm": "l0",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.000345198000104574,
+      "controller_rss_delta_bytes": 0,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 10,
+      "arm": "l1",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 0.2814692830002059,
+      "controller_rss_delta_bytes": 24576,
+      "cleanup": true,
+      "status": "measured"
+    },
+    {
+      "block": 10,
+      "arm": "l2",
+      "answers": {
+        "node-001": true,
+        "node-002": true,
+        "node-003": true
+      },
+      "ready_seconds": 33.655763120999836,
+      "controller_rss_delta_bytes": 942080,
+      "guest_sample": {
+        "nodes": {
+          "node-000": {
+            "pid": 122328,
+            "cpu_seconds": 14.68,
+            "rss_bytes": 258768896,
+            "io": {
+              "read_bytes": 0,
+              "write_bytes": 6901760
+            },
+            "fidelity": "l2",
+            "uuid": "1ea409c2-1616-461b-a87a-f53a4d89a36b",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 5158,
+                "rx_packets": 62,
+                "tx_bytes": 8552,
+                "tx_packets": 124
+              }
+            },
+            "overlay_allocated_bytes": 4141056
+          },
+          "node-001": {
+            "pid": 122335,
+            "cpu_seconds": 14.02,
+            "rss_bytes": 252395520,
+            "io": {
+              "read_bytes": 0,
+              "write_bytes": 6938624
+            },
+            "fidelity": "l2",
+            "uuid": "693cb30f-095e-4a7d-80f5-ee344309d152",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1745,
+                "rx_packets": 23,
+                "tx_bytes": 5870,
+                "tx_packets": 88
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          },
+          "node-002": {
+            "pid": 122348,
+            "cpu_seconds": 13.73,
+            "rss_bytes": 250478592,
+            "io": {
+              "read_bytes": 0,
+              "write_bytes": 6938624
+            },
+            "fidelity": "l2",
+            "uuid": "477e7c9d-9206-4490-a08b-cd4a84bb4b27",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1581,
+                "rx_packets": 21,
+                "tx_bytes": 5706,
+                "tx_packets": 86
+              }
+            },
+            "overlay_allocated_bytes": 4141056
+          },
+          "node-003": {
+            "pid": 122355,
+            "cpu_seconds": 14.63,
+            "rss_bytes": 252481536,
+            "io": {
+              "read_bytes": 0,
+              "write_bytes": 7442432
+            },
+            "fidelity": "l2",
+            "uuid": "1af5558d-b253-40b9-8996-f1f726deb9de",
+            "attribution": "guest_process",
+            "interface_perspective": "host_tap",
+            "interfaces": {
+              "eth0": {
+                "rx_bytes": 1581,
+                "rx_packets": 21,
+                "tx_bytes": 5706,
+                "tx_packets": 86
+              }
+            },
+            "overlay_allocated_bytes": 4206592
+          }
+        },
+        "sampled_at": 1797298672.852657,
+        "topology_id": "paired-echo",
+        "guest_memory_mb_each": 256,
+        "uptime_seconds": 32.55472431699991,
+        "admission": {
+          "requested_memory_mb": 1280,
+          "host_available_memory_mb": 9106,
+          "worst_case_disk_mb": 6144,
+          "host_free_disk_mb": 75544
+        },
+        "image": {
+          "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+          "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+          "virtual_bytes": 209715200
+        }
+      },
+      "image_sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+      "cleanup": true,
+      "status": "measured"
+    }
+  ],
+  "summary": {
+    "l0": {
+      "measured": 10,
+      "all_reachable": 10,
+      "ready_seconds": {
+        "n": 10,
+        "mean": 0.0002573581999968155,
+        "median": 0.00024053599986473273,
+        "stdev": 5.3439639763370855e-05,
+        "minimum": 0.00018657800001165015,
+        "maximum": 0.000345198000104574,
+        "p95": 0.00033447584992245537,
+        "p99": 0.0003430535700681503,
+        "bootstrap_mean_ci95": [
+          0.0002274963976037725,
+          0.00029038776504080487
+        ],
+        "bootstrap_seed": 51002
+      },
+      "paired_minus_l1_ready_seconds": {
+        "n": 10,
+        "mean": -0.30531593730006534,
+        "median": -0.2961447785000928,
+        "stdev": 0.03204567139570877,
+        "minimum": -0.35994017700022596,
+        "maximum": -0.26398372900030154,
+        "p95": -0.2648450713002376,
+        "p99": -0.2641559974602887,
+        "bootstrap_mean_ci95": [
+          -0.3244515831376441,
+          -0.28653053849021604
+        ],
+        "bootstrap_seed": 51002
+      },
+      "controller_rss_delta_bytes": {
+        "n": 10,
+        "mean": 0.0,
+        "median": 0.0,
+        "stdev": 0.0,
+        "minimum": 0,
+        "maximum": 0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "bootstrap_mean_ci95": [
+          0.0,
+          0.0
+        ],
+        "bootstrap_seed": 51002
+      },
+      "paired_minus_l1_controller_rss_delta_bytes": {
+        "n": 10,
+        "mean": -31948.8,
+        "median": -32768.0,
+        "stdev": 2590.5378592099364,
+        "minimum": -32768,
+        "maximum": -24576,
+        "p95": -28262.40000000001,
+        "p99": -25313.28,
+        "bootstrap_mean_ci95": [
+          -32768.0,
+          -30310.4
+        ],
+        "bootstrap_seed": 51002
+      },
+      "against_l1": {
+        "observations": 30,
+        "different": 0
+      },
+      "paired_ready_effect": {
+        "blocks": 10,
+        "faster": 10,
+        "slower": 0,
+        "ties": 0,
+        "net_faster_fraction": 1.0
+      }
+    },
+    "l1": {
+      "measured": 10,
+      "all_reachable": 10,
+      "ready_seconds": {
+        "n": 10,
+        "mean": 0.3055732955000622,
+        "median": 0.296350204500186,
+        "stdev": 0.03203810789361061,
+        "minimum": 0.2643051000000014,
+        "maximum": 0.36016909899990424,
+        "p95": 0.34815501024993406,
+        "p99": 0.3577662812499102,
+        "bootstrap_mean_ci95": [
+          0.2873430071476173,
+          0.32452178797250325
+        ],
+        "bootstrap_seed": 51002
+      },
+      "controller_rss_delta_bytes": {
+        "n": 10,
+        "mean": 31948.8,
+        "median": 32768.0,
+        "stdev": 2590.5378592099364,
+        "minimum": 24576,
+        "maximum": 32768,
+        "p95": 32768.0,
+        "p99": 32768.0,
+        "bootstrap_mean_ci95": [
+          30310.4,
+          32768.0
+        ],
+        "bootstrap_seed": 51002
+      }
+    },
+    "l2": {
+      "measured": 10,
+      "all_reachable": 10,
+      "ready_seconds": {
+        "n": 10,
+        "mean": 36.485828687400044,
+        "median": 37.29378728950019,
+        "stdev": 2.6183015804172536,
+        "minimum": 31.99440123000022,
+        "maximum": 40.269011882000086,
+        "p95": 39.56486398699992,
+        "p99": 40.12818230300005,
+        "bootstrap_mean_ci95": [
+          34.88519715551499,
+          37.97129429091002
+        ],
+        "bootstrap_seed": 51002
+      },
+      "paired_minus_l1_ready_seconds": {
+        "n": 10,
+        "mean": 36.18025539189998,
+        "median": 36.98130450650024,
+        "stdev": 2.5950356427030288,
+        "minimum": 31.73009613000022,
+        "maximum": 39.935540758000116,
+        "p95": 39.247938359949785,
+        "p99": 39.79802027839005,
+        "bootstrap_mean_ci95": [
+          34.596405790292394,
+          37.65371804197745
+        ],
+        "bootstrap_seed": 51002
+      },
+      "controller_rss_delta_bytes": {
+        "n": 10,
+        "mean": 875724.8,
+        "median": 874496.0,
+        "stdev": 68014.98137714465,
+        "minimum": 782336,
+        "maximum": 962560,
+        "p95": 955187.2,
+        "p99": 961085.44,
+        "bootstrap_mean_ci95": [
+          836812.8,
+          916695.04
+        ],
+        "bootstrap_seed": 51002
+      },
+      "paired_minus_l1_controller_rss_delta_bytes": {
+        "n": 10,
+        "mean": 843776.0,
+        "median": 841728.0,
+        "stdev": 68945.95371255178,
+        "minimum": 749568,
+        "maximum": 929792,
+        "p95": 924262.4,
+        "p99": 928686.08,
+        "bootstrap_mean_ci95": [
+          804454.4,
+          885565.44
+        ],
+        "bootstrap_seed": 51002
+      },
+      "against_l1": {
+        "observations": 30,
+        "different": 0
+      },
+      "paired_ready_effect": {
+        "blocks": 10,
+        "faster": 0,
+        "slower": 10,
+        "ties": 0,
+        "net_faster_fraction": -1.0
+      }
+    },
+    "manual": {
+      "measured": 10,
+      "all_reachable": 10,
+      "ready_seconds": {
+        "n": 10,
+        "mean": 0.2529097591999744,
+        "median": 0.22713457750000998,
+        "stdev": 0.06399173384684162,
+        "minimum": 0.1734940970000025,
+        "maximum": 0.3587275619997854,
+        "p95": 0.3464208647997566,
+        "p99": 0.35626622255977963,
+        "bootstrap_mean_ci95": [
+          0.2174097162175576,
+          0.2939035549999517
+        ],
+        "bootstrap_seed": 51002
+      },
+      "paired_minus_l1_ready_seconds": {
+        "n": 10,
+        "mean": -0.0526635363000878,
+        "median": -0.07466687800024374,
+        "stdev": 0.06330347262372324,
+        "minimum": -0.14169585399986317,
+        "maximum": 0.06202420899944627,
+        "p95": 0.04491706209971649,
+        "p99": 0.05860277961950033,
+        "bootstrap_mean_ci95": [
+          -0.08716569691502628,
+          -0.012815546435068664
+        ],
+        "bootstrap_seed": 51002
+      },
+      "controller_rss_delta_bytes": {
+        "n": 10,
+        "mean": 122880.0,
+        "median": 122880.0,
+        "stdev": 1930.8729171600658,
+        "minimum": 118784,
+        "maximum": 126976,
+        "p95": 125132.79999999999,
+        "p99": 126607.36,
+        "bootstrap_mean_ci95": [
+          121651.2,
+          124108.8
+        ],
+        "bootstrap_seed": 51002
+      },
+      "paired_minus_l1_controller_rss_delta_bytes": {
+        "n": 10,
+        "mean": 90931.2,
+        "median": 90112.0,
+        "stdev": 1727.0252394732909,
+        "minimum": 90112,
+        "maximum": 94208,
+        "p95": 94208.0,
+        "p99": 94208.0,
+        "bootstrap_mean_ci95": [
+          90112.0,
+          92160.0
+        ],
+        "bootstrap_seed": 51002
+      },
+      "against_l1": {
+        "observations": 30,
+        "different": 0
+      },
+      "paired_ready_effect": {
+        "blocks": 10,
+        "faster": 7,
+        "slower": 3,
+        "ties": 0,
+        "net_faster_fraction": 0.4
+      }
+    },
+    "optimized": {
+      "measured": 10,
+      "all_reachable": 10,
+      "ready_seconds": {
+        "n": 10,
+        "mean": 0.1355308394000076,
+        "median": 0.12735351800006356,
+        "stdev": 0.023402746876480907,
+        "minimum": 0.10100236600010248,
+        "maximum": 0.1754207829999359,
+        "p95": 0.1719176805999041,
+        "p99": 0.17472016251992956,
+        "bootstrap_mean_ci95": [
+          0.12278875963255473,
+          0.15002562627499286
+        ],
+        "bootstrap_seed": 51002
+      },
+      "paired_minus_l1_ready_seconds": {
+        "n": 10,
+        "mean": -0.17004245610005456,
+        "median": -0.1612688259999686,
+        "stdev": 0.03685726387917866,
+        "minimum": -0.23552540399987265,
+        "maximum": -0.11383317200034071,
+        "p95": -0.12542813660029425,
+        "p99": -0.11615216492033141,
+        "bootstrap_mean_ci95": [
+          -0.19235391820998188,
+          -0.14924721778263916
+        ],
+        "bootstrap_seed": 51002
+      },
+      "controller_rss_delta_bytes": {
+        "n": 10,
+        "mean": 119193.6,
+        "median": 118784.0,
+        "stdev": 1295.2689296049682,
+        "minimum": 118784,
+        "maximum": 122880,
+        "p95": 121036.79999999999,
+        "p99": 122511.36,
+        "bootstrap_mean_ci95": [
+          118784.0,
+          120012.8
+        ],
+        "bootstrap_seed": 51002
+      },
+      "paired_minus_l1_controller_rss_delta_bytes": {
+        "n": 10,
+        "mean": 87244.8,
+        "median": 86016.0,
+        "stdev": 2764.5892923824244,
+        "minimum": 86016,
+        "maximum": 94208,
+        "p95": 92364.79999999999,
+        "p99": 93839.36,
+        "bootstrap_mean_ci95": [
+          86016.0,
+          88883.2
+        ],
+        "bootstrap_seed": 51002
+      },
+      "against_l1": {
+        "observations": 30,
+        "different": 0
+      },
+      "paired_ready_effect": {
+        "blocks": 10,
+        "faster": 10,
+        "slower": 0,
+        "ties": 0,
+        "net_faster_fraction": 1.0
+      }
+    }
+  }
+}

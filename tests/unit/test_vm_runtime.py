@@ -421,6 +421,22 @@ def test_recover_stops_recorded_processes_and_removes_only_owned_files(tmp_path,
     assert inspect_run(run)["state"] == "absent"
 
 
+def test_initial_journal_is_complete_and_exclusive(tmp_path, monkeypatch):
+    original = json.dump
+
+    def during_write(document, stream):
+        assert read_state(tmp_path) is None
+        original(document, stream)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(json, "dump", during_write)
+        write_state(tmp_path, {"owner": "first"}, initial=True)
+    with pytest.raises(FileExistsError):
+        write_state(tmp_path, {"owner": "second"}, initial=True)
+    assert read_state(tmp_path)["owner"] == "first"
+    assert list(tmp_path.iterdir()) == [tmp_path / "state.json"]
+
+
 def _dead_owner():
     return {"pid": 2147483647, "start_ticks": 1, "boot_id": recovery.boot_id()}
 

@@ -60,6 +60,25 @@ def verify_scaling(scratch):
     run("calibrate-l0.py", scratch, "--reanalyze")
     run("plot-calibration.py", scratch)
     compare_files(source, scratch, ["evaluation.json", "predictions.svg"])
+    source = EVIDENCE / "idle-memory"
+    study = load(source / "study.json")
+    design = load(source / "manifest.json")["design"]
+    raw = (source / "raw.jsonl").read_text("utf-8").splitlines()
+    check(len(raw) == 50, "incomplete idle memory study")
+    for pair, line, trial in zip(design, raw, study["trials"], strict=True):
+        row = json.loads(line)
+        size, monitor = pair
+        check(row["run"] == trial["run"] and [row["l0"], row["monitor"]] == pair
+              and trial["split"] == ("train" if size in (10, 50, 100) else "test")
+              and trial["features"] == {
+                  "l0": size, "l1": 0, "l2": 0, "guest_ram_mb": 0, "networks": 1,
+                  "interfaces": size, "services": 0, "monitor": monitor,
+                  "capture_bytes": row["cap"],
+              }
+              and max(0, row["after"] - row["before"]) == trial["incremental_memory_bytes"],
+              "inconsistent idle memory measurement")
+    run("calibrate-memory.py", source / "study.json", scratch / "idle")
+    compare_files(source / "analysis", scratch / "idle", ["evaluation.json", "profile.json"])
     print("PASS: L0 raw tables, scaling, held-out predictions, frontier and figures")
 
 
@@ -120,7 +139,47 @@ def verify_external():
     print(f"PASS: {len(archived)} archive analyses and {len(runs)} retained ns-3 pairs (no rerun)")
 
 
-def verify_plans():
+def verify_desktop_guests():
+    gate = runpy.run_path(str(ROOT / "scripts/vm-gate.py"))
+    archive = EVIDENCE / "vm-gate-laptop"
+    for mode in ("userns", "netns"):
+        summary = load(archive / f"{mode}.json")
+        record, = summary["modes"]
+        xml = (archive / f"junit-{mode}.xml").read_text("utf-8")
+        status, counts = gate["classify"](xml, 0)
+        check(status == summary["status"] == record["status"] == "PASS"
+              and record["counts"] == counts and record["mode"] == mode,
+              f"inconsistent KVM evidence: {mode}")
+        check(not gate["incomplete_evidence"](mode, counts, record["evidence"]),
+              f"incomplete KVM evidence: {mode}")
+    print("PASS: KVM userns and netns archives, JUnit and named cases (no guest rerun)")
+    directory = EVIDENCE / "gui-kvm-laptop"
+    jobs = load(directory / "jobs.json")["jobs"]
+    check(len(jobs) == 2 and len({j["job_id"] for j in jobs}) == 2, "expected two distinct jobs")
+    topology = load_topology(ROOT / "examples/topologies/three-classes.yml")
+    expected = topology.model_dump(mode="json", by_alias=True)
+    check(jobs[0]["result"]["configuration"] == jobs[1]["result"]["configuration"],
+          "desktop recreation changed configuration")
+    for job in jobs:
+        result = job["result"]
+        config = result["configuration"]
+        encoded = json.dumps(config, sort_keys=True, separators=(",", ":")).encode()
+        check(hashlib.sha256(encoded).hexdigest() == result["configuration_sha256"]
+              and config["topology"] == expected, "guest inputs changed")
+        witness = result["checkpoint"]["guest_state"]["guest"]
+        check(job["state"] == "succeeded" and job["archived"] is True
+              and witness["status"] == "verified" and witness["same_instance"] is True
+              and witness["first_after_save"] == witness["first_after_restore"] == 1
+              and result["probes"]["namespace"] == result["probes"]["guest"] == [True],
+              "incomplete mixed desktop evidence")
+        for sample in [result["sample"], *result["observations"], result["restored_sample"]]:
+            check(sample["nodes"]["guest"]["rss_bytes"] > 0
+                  and set(sample["mixed"]["peers"]) == {"namespace", "synthetic"},
+                  "missing desktop telemetry")
+    print("PASS: two archived Qt/KVM jobs, same inputs, guest rollback and mixed measurements")
+
+
+def verify_plans(scratch):
     paired = EVIDENCE / "paired-classes"
     study = runpy.run_path(str(ROOT / "scripts/compare-classes.py"))
     summary = study["verify"](paired)
@@ -129,6 +188,14 @@ def verify_plans():
     check(all(not entry["measured"] for arm, entry in summary.items() if arm != "l0"),
           "unexpected non-L0 measurements")
     print("PASS: paired design, 10 L0 runs; no native or guest comparison inferred")
+    laptop = EVIDENCE / "paired-laptop"
+    run("analyze-paired.py", laptop, scratch / "paired")
+    compare_files(laptop / "analysis", scratch / "paired",
+                  ["summary.json", "saved_seconds.svg", "reduction_percent.svg"])
+    results = load(laptop / "study.json")["summary"]
+    check(all(results[arm]["measured"] == results[arm]["all_reachable"] == 10
+              for arm in study["ARMS"]), "incomplete laptop comparison")
+    print("PASS: 50 laptop runs, paired effects and figures")
     directory = EVIDENCE / "guest-matrix"
     groups = load(directory / "study.json")["groups"]
     check([g["guests"] for g in groups] == [1, 2, 4, 8, 12], "incomplete guest matrix")
@@ -149,4 +216,5 @@ if __name__ == "__main__":
         verify_scaling(scratch)
         verify_references(scratch)
         verify_external()
-        verify_plans()
+        verify_desktop_guests()
+        verify_plans(scratch)

@@ -1,0 +1,60 @@
+id: mixed-1-2-2
+address_space: lab-profile
+networks:
+- id: benchmark
+  ipv4_subnet: 192.168.239.0/24
+nodes:
+- id: node-000
+  name: node-000
+  uuid: bf8e8a25-d05b-42b1-afdb-952eaafa7967
+  class: l2
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:00
+    ipv4: 192.168.239.1
+  services:
+  - id: web
+    protocol: tcp
+    port: 8080
+    implementation: static_http
+- id: node-001
+  name: node-001
+  uuid: 180709f2-f4e2-4e54-90e3-64a39b560046
+  class: l2
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:01
+    ipv4: 192.168.239.2
+  services: []
+- id: node-002
+  name: node-002
+  uuid: 28f7e35b-4b38-4e3d-b7fe-e1e1e1041ea8
+  class: l1
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:02
+    ipv4: 192.168.239.3
+  services: []
+- id: node-003
+  name: node-003
+  uuid: caa0fd41-fe51-472d-8e0d-8364bd4239d7
+  class: l1
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:03
+    ipv4: 192.168.239.4
+  services: []
+- id: node-004
+  name: node-004
+  uuid: 52d7520c-421c-42fe-9114-1b051cd3217f
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:04
+    ipv4: 192.168.239.5
+  services: []

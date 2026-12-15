@@ -1,0 +1,29 @@
+{
+  "coefficients": {
+    "l0": 0.0,
+    "monitor": 30310.3999982357
+  },
+  "constants": {
+    "capture_bytes": 1048576,
+    "guest_ram_mb": 0,
+    "l1": 0,
+    "l2": 0,
+    "networks": 1,
+    "services": 0
+  },
+  "fixed": 5461.333335097629,
+  "margin": 5188.26666666667,
+  "metric": "incremental_memory_bytes",
+  "ram_per_guest": null,
+  "ranges": {
+    "l0": [
+      10,
+      100
+    ],
+    "monitor": [
+      0,
+      1
+    ]
+  },
+  "single_interface": true
+}

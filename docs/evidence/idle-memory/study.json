@@ -1,0 +1,806 @@
+{
+  "environment": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "measurement": "L0: max(0, RSS после deploy − RSS после load_topology), без трафика",
+  "trials": [
+    {
+      "run": "idle-0",
+      "split": "train",
+      "features": {
+        "l0": 10,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 10,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 8192
+    },
+    {
+      "run": "idle-1",
+      "split": "train",
+      "features": {
+        "l0": 50,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 50,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 4096
+    },
+    {
+      "run": "idle-2",
+      "split": "train",
+      "features": {
+        "l0": 10,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 10,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 36864
+    },
+    {
+      "run": "idle-3",
+      "split": "test",
+      "features": {
+        "l0": 25,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 25,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 36864
+    },
+    {
+      "run": "idle-4",
+      "split": "train",
+      "features": {
+        "l0": 50,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 50,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 32768
+    },
+    {
+      "run": "idle-5",
+      "split": "train",
+      "features": {
+        "l0": 10,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 10,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 36864
+    },
+    {
+      "run": "idle-6",
+      "split": "test",
+      "features": {
+        "l0": 250,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 250,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 32768
+    },
+    {
+      "run": "idle-7",
+      "split": "test",
+      "features": {
+        "l0": 25,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 25,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 36864
+    },
+    {
+      "run": "idle-8",
+      "split": "train",
+      "features": {
+        "l0": 50,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 50,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 32768
+    },
+    {
+      "run": "idle-9",
+      "split": "train",
+      "features": {
+        "l0": 10,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 10,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 8192
+    },
+    {
+      "run": "idle-10",
+      "split": "test",
+      "features": {
+        "l0": 250,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 250,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 32768
+    },
+    {
+      "run": "idle-11",
+      "split": "train",
+      "features": {
+        "l0": 10,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 10,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 36864
+    },
+    {
+      "run": "idle-12",
+      "split": "train",
+      "features": {
+        "l0": 100,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 100,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 4096
+    },
+    {
+      "run": "idle-13",
+      "split": "train",
+      "features": {
+        "l0": 100,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 100,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 4096
+    },
+    {
+      "run": "idle-14",
+      "split": "train",
+      "features": {
+        "l0": 100,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 100,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 32768
+    },
+    {
+      "run": "idle-15",
+      "split": "test",
+      "features": {
+        "l0": 25,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 25,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 36864
+    },
+    {
+      "run": "idle-16",
+      "split": "train",
+      "features": {
+        "l0": 50,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 50,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 4096
+    },
+    {
+      "run": "idle-17",
+      "split": "train",
+      "features": {
+        "l0": 100,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 100,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 32768
+    },
+    {
+      "run": "idle-18",
+      "split": "train",
+      "features": {
+        "l0": 50,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 50,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 32768
+    },
+    {
+      "run": "idle-19",
+      "split": "train",
+      "features": {
+        "l0": 100,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 100,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 4096
+    },
+    {
+      "run": "idle-20",
+      "split": "test",
+      "features": {
+        "l0": 25,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 25,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 8192
+    },
+    {
+      "run": "idle-21",
+      "split": "train",
+      "features": {
+        "l0": 100,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 100,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 4096
+    },
+    {
+      "run": "idle-22",
+      "split": "test",
+      "features": {
+        "l0": 25,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 25,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 8192
+    },
+    {
+      "run": "idle-23",
+      "split": "train",
+      "features": {
+        "l0": 100,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 100,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 4096
+    },
+    {
+      "run": "idle-24",
+      "split": "test",
+      "features": {
+        "l0": 25,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 25,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 36864
+    },
+    {
+      "run": "idle-25",
+      "split": "test",
+      "features": {
+        "l0": 250,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 250,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 32768
+    },
+    {
+      "run": "idle-26",
+      "split": "test",
+      "features": {
+        "l0": 250,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 250,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 32768
+    },
+    {
+      "run": "idle-27",
+      "split": "test",
+      "features": {
+        "l0": 250,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 250,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 32768
+    },
+    {
+      "run": "idle-28",
+      "split": "train",
+      "features": {
+        "l0": 100,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 100,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 32768
+    },
+    {
+      "run": "idle-29",
+      "split": "test",
+      "features": {
+        "l0": 25,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 25,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 8192
+    },
+    {
+      "run": "idle-30",
+      "split": "test",
+      "features": {
+        "l0": 250,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 250,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 4096
+    },
+    {
+      "run": "idle-31",
+      "split": "train",
+      "features": {
+        "l0": 10,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 10,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 8192
+    },
+    {
+      "run": "idle-32",
+      "split": "train",
+      "features": {
+        "l0": 50,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 50,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 4096
+    },
+    {
+      "run": "idle-33",
+      "split": "test",
+      "features": {
+        "l0": 25,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 25,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 40960
+    },
+    {
+      "run": "idle-34",
+      "split": "train",
+      "features": {
+        "l0": 10,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 10,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 40960
+    },
+    {
+      "run": "idle-35",
+      "split": "train",
+      "features": {
+        "l0": 50,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 50,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 4096
+    },
+    {
+      "run": "idle-36",
+      "split": "train",
+      "features": {
+        "l0": 10,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 10,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 8192
+    },
+    {
+      "run": "idle-37",
+      "split": "train",
+      "features": {
+        "l0": 50,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 50,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 36864
+    },
+    {
+      "run": "idle-38",
+      "split": "test",
+      "features": {
+        "l0": 25,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 25,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 8192
+    },
+    {
+      "run": "idle-39",
+      "split": "train",
+      "features": {
+        "l0": 50,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 50,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 4096
+    },
+    {
+      "run": "idle-40",
+      "split": "test",
+      "features": {
+        "l0": 25,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 25,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 8192
+    },
+    {
+      "run": "idle-41",
+      "split": "test",
+      "features": {
+        "l0": 250,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 250,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 4096
+    },
+    {
+      "run": "idle-42",
+      "split": "train",
+      "features": {
+        "l0": 10,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 10,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 8192
+    },
+    {
+      "run": "idle-43",
+      "split": "train",
+      "features": {
+        "l0": 50,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 50,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 36864
+    },
+    {
+      "run": "idle-44",
+      "split": "train",
+      "features": {
+        "l0": 10,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 10,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 40960
+    },
+    {
+      "run": "idle-45",
+      "split": "test",
+      "features": {
+        "l0": 250,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 250,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 4096
+    },
+    {
+      "run": "idle-46",
+      "split": "test",
+      "features": {
+        "l0": 250,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 250,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 4096
+    },
+    {
+      "run": "idle-47",
+      "split": "train",
+      "features": {
+        "l0": 100,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 100,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 36864
+    },
+    {
+      "run": "idle-48",
+      "split": "test",
+      "features": {
+        "l0": 250,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 250,
+        "services": 0,
+        "monitor": 0,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 4096
+    },
+    {
+      "run": "idle-49",
+      "split": "train",
+      "features": {
+        "l0": 100,
+        "l1": 0,
+        "l2": 0,
+        "guest_ram_mb": 0,
+        "networks": 1,
+        "interfaces": 100,
+        "services": 0,
+        "monitor": 1,
+        "capture_bytes": 1048576
+      },
+      "incremental_memory_bytes": 36864
+    }
+  ]
+}

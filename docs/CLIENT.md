@@ -7,7 +7,7 @@ laboratory networking itself. Screenshots of every page, rendered from the runni
 
 ## Install and start
 
-The planned stable release is v0.7.2; it has not been published yet.
+For the development candidate see the [qualification record](diploma/qualification.md).
 
 | Platform | Get it from the release | Start |
 |---|---|---|
@@ -25,7 +25,8 @@ and `/usr/bin/polmon-backend` launchers, a desktop entry, and an icon. They inst
 maintainer script. Uninstalling does not remove results or settings in the user's home directory.
 
 Verify downloads against `SHA256SUMS.txt` (`scripts/verify-release.sh vX.Y.Z`, or `Get-FileHash`
-on Windows). Linux needs glibc 2.35+ and, for X11, `libxcb-cursor0` (see
+on Windows). Check the package manifest for the required glibc version (2.36 for
+the qualified Bookworm build). For X11 install `libxcb-cursor0` (see
 [BUILD-LINUX.md](../BUILD-LINUX.md)). The client starts without a backend.
 
 Command-line options: `--version`; `--self-test` (checks Qt, its plugins, the main window and the
@@ -34,6 +35,14 @@ the window on the native platform and reports start-up time and memory); `--url 
 backend URL and select the remote preset); `--backend-executable PATH` (override the local child);
 `--local-backend-self-test`; `--theme system|light|dark`; `--language ru|en`;
 `--install-desktop-entry` (Linux).
+
+## Settings
+
+Open **View → Settings** or **Вид → Настройки** even when disconnected. Language
+and theme changes apply immediately and stay synchronized with the View menu.
+The refresh interval (1–60 seconds; default 3) controls client polling. After
+connection loss the client retries every 5 seconds until it reconnects. Changing
+this preference does not change the sampling rate of an experiment.
 
 ## Language
 
@@ -97,7 +106,7 @@ retries every 5 s and disables actions until it is back). An older backend conne
 | Reports (Ctrl+8) | Experiments on the backend (including those of earlier backend runs). Overall status, expected versus actual conditions, observations, errors and resource statistics. Export JSON, Markdown, CSV or printable HTML. |
 | Benchmarks | Run a bounded benchmark job on the backend host with explicit limits (checked against the backend's own limits; one job at a time, never during an experiment), follow its progress, cancel it, and inspect retained results. |
 | Virtual machines | Plan a saved or proposed L2 topology, configure per-guest resources, start and cancel jobs on a ready Linux KVM host. Inspect probes, CPU time, memory, disk and traffic. Set a nonzero view time for read-only screen and serial snapshots. Select a finished job to export JSON or load its inputs. See [experimental limits](../addons/l1-vm/README.md). |
-| Resources | Select a deployment and node UUID, inspect timestamped history and export data or an SVG. Missing measurements are not zeroes. |
+| Resources | Select a node and chart RSS, CPU, cumulative received or transmitted data, or guest overlay allocation. Export history as JSON or the selected chart as SVG. From Virtual machines, select a completed job and choose Resources to review archived samples. Gaps and guest restoration interrupt the line. Choose Resume live data to leave the archive. |
 | Fidelity optimizer | Load a topology, specify capabilities and budgets, choose heuristic, exact or manual placement. Save the proposed YAML or select **Review deployment**. This passes a draft without starting it. For mixed L2 on a capable remote Linux backend, select **Review in VM manager**, then **Plan**. |
 | Experiment comparison | Select reference and candidate runs. Review per-action paths, elapsed-time differences, and comparable frame counts. Export the result as JSON or the protocol chart as SVG. Recover validated YAML for the reference run. |
 | Traffic inspector | Filter a completed capture by endpoint, protocol and elapsed microseconds. Inspect packet metadata and directional flow totals, check truncation and export the chart as SVG. |

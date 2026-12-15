@@ -1,7 +1,7 @@
 """Просмотр сохранённых измерений и расчёт гипотетического размещения."""
 
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 from html import escape
 
 from PySide6.QtCore import QByteArray, QRectF, Qt, QTimer
@@ -14,29 +14,39 @@ from polmon.client.i18n import Msg, tr
 from polmon.client.pages import Context, Page, write_document
 from polmon.client.widgets import accessible, button, fill_table, label, make_table, primary_button
 
+METRICS = {
+    "rss_bytes": ("vm.column.rss", "unit.mib", 2**20),
+    "cpu_percent": ("analytics.cpu", None, 1),
+    "rx_bytes": ("vm.column.rx", "unit.kib", 1024),
+    "tx_bytes": ("vm.column.tx", "unit.kib", 1024),
+    "overlay_allocated_bytes": ("vm.column.overlay", "unit.mib", 2**20),
+}
 
-def graph(samples: list, identity: tuple, title: str) -> str:
+
+def graph(samples: list, identity: tuple, title: str, metric: str = "rss_bytes") -> str:
     """Шкала UTC пропорциональна времени; между пропусками линию не проводим."""
     points = []
     for sample in samples:
-        timestamp = datetime.fromisoformat(sample["timestamp"])
-        value = next(
-            (n["rss_bytes"] for n in sample["nodes"]
-             if (n["deployment"], n["node_uuid"]) == identity), None
+        timestamp = datetime.fromisoformat(sample["timestamp"]).astimezone(UTC)
+        node = next(
+            (n for n in sample["nodes"] if (n["deployment"], n["node_uuid"]) == identity), {}
         )
+        source = (node.get("network") or {}) if metric in ("rx_bytes", "tx_bytes") else node
+        value = source.get(metric)
         points.append((timestamp, value, sample["sampling_gap"]))
     values = [value for _, value, _ in points if value is not None]
     if not values:
         return ""
     first, last = min(p[0] for p in points), max(p[0] for p in points)
     span = (last - first).total_seconds() or 1
-    peak = max(values) or 1
+    scale = METRICS[metric][2]
+    peak = max(values) or scale
     parts = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="240" viewBox="0 0 1000 240">',
         '<rect width="1000" height="240" fill="white"/>',
         '<g font-family="sans-serif" font-size="15" fill="#162536">',
         f'<text x="90" y="23">{escape(title)}</text>',
-        f'<text x="8" y="50">{peak / 2**20:.2f}</text>',
+        f'<text x="8" y="50">{peak / scale:.4g}</text>',
         '<text x="64" y="201">0</text>',
         f'<text x="90" y="227">{first:%Y-%m-%d %H:%M:%S} UTC</text>',
         f'<text x="975" y="227" text-anchor="end">{last:%Y-%m-%d %H:%M:%S} UTC</text>',
@@ -85,7 +95,7 @@ class AnalyticsPage(Page):
         self.loading = False
         self.generation = 0
         self.refresh_button = button("common.refresh")
-        self.refresh_button.clicked.connect(self.refresh)
+        self.refresh_button.clicked.connect(self.resume)
         self.header_actions.addWidget(self.refresh_button)
         self.save = button("reports.save_json")
         self.save.clicked.connect(lambda: self.export("json"))
@@ -96,7 +106,13 @@ class AnalyticsPage(Page):
         self.node = QComboBox()
         accessible(self.node, "column.node")
         self.node.currentIndexChanged.connect(self.render_chart)
-        self.root.addWidget(self.node)
+        self.metric_box = QComboBox()
+        accessible(self.metric_box, "analytics.metric")
+        self.metric_box.currentIndexChanged.connect(self.render_chart)
+        selectors = QHBoxLayout()
+        selectors.addWidget(self.node, 1)
+        selectors.addWidget(self.metric_box)
+        self.root.addLayout(selectors)
         self.note = label(name="muted")
         self.root.addWidget(self.note)
         self.plot = Plot()
@@ -111,6 +127,7 @@ class AnalyticsPage(Page):
         self.timer = QTimer(self)
         self.timer.setInterval(3000)
         self.timer.timeout.connect(self.refresh)
+        self.retranslate()
         self.session.connection_changed.connect(self.connection)
         self.connection()
 
@@ -128,6 +145,19 @@ class AnalyticsPage(Page):
 
     def showEvent(self, event):  # noqa: N802
         super().showEvent(event)
+        if not self.data.get("job_id"):
+            self.resume()
+
+    def activated(self, argument=None):
+        if isinstance(argument, dict) and argument.get("job_id"):
+            self.timer.stop()
+            self.generation += 1
+            self.loading = False
+            self.show_history(argument)
+
+    def resume(self):
+        if self.data.get("job_id"):
+            self.show_history({})
         self.timer.start()
         self.refresh()
 
@@ -136,7 +166,7 @@ class AnalyticsPage(Page):
         super().hideEvent(event)
 
     def refresh(self):
-        if self.loading or not self.session.connected:
+        if self.loading or not self.session.connected or self.data.get("job_id"):
             return
         self.loading = True
         self.refresh_actions()
@@ -155,6 +185,8 @@ class AnalyticsPage(Page):
 
     def show_history(self, data):
         self.data = data
+        caption = "analytics.live" if data.get("job_id") else "common.refresh"
+        self.refresh_button.setText(tr(caption))
         samples = data.get("samples", [])
         selected = self.node.currentData()
         subjects = {}
@@ -188,16 +220,27 @@ class AnalyticsPage(Page):
         self.render_chart()
 
     def retranslate(self):
+        selected = self.metric_box.currentData()
+        self.metric_box.blockSignals(True)
+        self.metric_box.clear()
+        for key, (caption, unit, _) in METRICS.items():
+            text = tr(caption) + (f" ({tr(unit)})" if unit else "")
+            self.metric_box.addItem(text, key)
+        self.metric_box.setCurrentIndex(max(0, self.metric_box.findData(selected)))
+        self.metric_box.blockSignals(False)
         self.show_history(self.data)
 
     def render_chart(self):
         self.plot.svg = graph(
             self.data.get("samples", []), self.node.currentData(),
-            f'{tr("vm.column.rss")} ({tr("unit.mib")}) · {self.node.currentText()}',
+            f"{self.metric_box.currentText()} · {self.node.currentText()}",
+            self.metric_box.currentData(),
         )
         self.plot.update()
         message = "analytics.history" if self.plot.svg else "analytics.unavailable"
         self.note.setText(tr("analytics.error" if self.data.get("sample_error") else message))
+        if job := self.data.get("job_id"):
+            self.note.setText(tr("analytics.archive", job=job) + " " + tr(message))
         self.refresh_actions()
 
     def export(self, kind):

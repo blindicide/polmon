@@ -1,0 +1,493 @@
+{
+  "status": "FAIL",
+  "started_utc": "20261215T011032Z",
+  "host": {
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "cpu": "Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz",
+    "cpu_virtualization_flag": true,
+    "dev_kvm_accessible": true,
+    "qemu": [
+      "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)"
+    ],
+    "git_commit": "9acdb228b436254d73236e88fb5b18e2c2c11dce",
+    "git_dirty": true
+  },
+  "modes": [
+    {
+      "mode": "userns",
+      "status": "FAIL",
+      "counts": {
+        "tests": 12,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 242.6,
+      "not_run_reason": null,
+      "evidence": [
+        {
+          "mode": "userns",
+          "case": "checkpoint",
+          "cleanup": true,
+          "save_seconds": 2.362395804000016,
+          "restore_seconds": 1.6246843129999888,
+          "frame_width": 640,
+          "frame_height": 400,
+          "guest_state": {
+            "alpha": {
+              "status": "verified",
+              "first_after_save": 1,
+              "first_after_restore": 1,
+              "same_instance": true
+            }
+          }
+        },
+        {
+          "mode": "userns",
+          "case": "two_guests",
+          "sample": {
+            "nodes": {
+              "alpha": {
+                "pid": 29340,
+                "cpu_seconds": 13.82,
+                "rss_bytes": 258027520,
+                "io": {
+                  "read_bytes": 4096,
+                  "write_bytes": 3313664
+                },
+                "fidelity": "l2",
+                "uuid": "7a6a6020-ea55-4dc1-aa42-c1a56e49d92b",
+                "attribution": "guest_process",
+                "interface_perspective": "host_tap",
+                "interfaces": {
+                  "eth0": {
+                    "rx_bytes": 5226,
+                    "rx_packets": 60,
+                    "tx_bytes": 6984,
+                    "tx_packets": 94
+                  }
+                },
+                "overlay_allocated_bytes": 1708032
+              },
+              "bravo": {
+                "pid": 29348,
+                "cpu_seconds": 13.07,
+                "rss_bytes": 260698112,
+                "io": {
+                  "read_bytes": 12288,
+                  "write_bytes": 3444736
+                },
+                "fidelity": "l2",
+                "uuid": "92028f84-a0d4-4eed-8d89-186efb21eab7",
+                "attribution": "guest_process",
+                "interface_perspective": "host_tap",
+                "interfaces": {
+                  "eth0": {
+                    "rx_bytes": 5226,
+                    "rx_packets": 60,
+                    "tx_bytes": 6722,
+                    "tx_packets": 91
+                  }
+                },
+                "overlay_allocated_bytes": 1773568
+              }
+            },
+            "sampled_at": 1797297109.9541013,
+            "topology_id": "vm-clones",
+            "guest_memory_mb_each": 256,
+            "uptime_seconds": 39.12085248000017,
+            "admission": {
+              "requested_memory_mb": 640,
+              "host_available_memory_mb": 7991,
+              "worst_case_disk_mb": 400,
+              "host_free_disk_mb": 75640
+            },
+            "image": {
+              "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+              "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+              "virtual_bytes": 209715200
+            }
+          },
+          "cleanup": true
+        },
+        {
+          "mode": "userns",
+          "case": "guest_crash",
+          "cleanup": true
+        },
+        {
+          "mode": "userns",
+          "case": "readiness_timeout",
+          "cleanup": true
+        },
+        {
+          "mode": "userns",
+          "case": "partial_launch_failure",
+          "cleanup": true
+        },
+        {
+          "mode": "userns",
+          "case": "cancel",
+          "cleanup": true
+        },
+        {
+          "mode": "userns",
+          "case": "timeout",
+          "cleanup": true
+        },
+        {
+          "case": "mixed",
+          "mode": "userns",
+          "ready_seconds": 33.34,
+          "sample": {
+            "nodes": {
+              "guest": {
+                "pid": 32066,
+                "cpu_seconds": 12.01,
+                "rss_bytes": 257978368,
+                "io": {
+                  "read_bytes": 0,
+                  "write_bytes": 1785856
+                },
+                "fidelity": "l2",
+                "uuid": "5e1fcb71-4ac7-45bc-9d8b-03d7bc25c601",
+                "attribution": "guest_process",
+                "interface_perspective": "host_tap",
+                "interfaces": {
+                  "eth0": {
+                    "rx_bytes": 5279,
+                    "rx_packets": 61,
+                    "tx_bytes": 6406,
+                    "tx_packets": 88
+                  }
+                },
+                "overlay_allocated_bytes": 724992
+              }
+            },
+            "sampled_at": 1797297268.0967622,
+            "topology_id": "three-classes",
+            "guest_memory_mb_each": 256,
+            "uptime_seconds": 37.194895237999845,
+            "admission": {
+              "requested_memory_mb": 320,
+              "host_available_memory_mb": 7836,
+              "worst_case_disk_mb": 200,
+              "host_free_disk_mb": 75638
+            },
+            "image": {
+              "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+              "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+              "virtual_bytes": 209715200
+            },
+            "mixed": {
+              "peers": {
+                "namespace": {
+                  "fidelity": "l1",
+                  "uuid": "b499c358-d705-4597-b860-a84e5a110e24",
+                  "attribution": "shared_process",
+                  "cpu_seconds": null,
+                  "rss_bytes": null,
+                  "interface_perspective": "endpoint",
+                  "interfaces": {
+                    "eth0": {
+                      "rx_bytes": 5744,
+                      "rx_packets": 78,
+                      "tx_bytes": 4335,
+                      "tx_packets": 49
+                    }
+                  }
+                },
+                "synthetic": {
+                  "fidelity": "l0",
+                  "uuid": "18184f47-5f74-4470-9e90-d5fdbe1fa439",
+                  "attribution": "shared_process",
+                  "cpu_seconds": null,
+                  "rss_bytes": null,
+                  "interfaces": null
+                }
+              },
+              "vm_nodes": [
+                "guest"
+              ],
+              "namespace_pids": {
+                "namespace": 32035
+              },
+              "l0": {
+                "running": true,
+                "stats": {
+                  "endpoint_count": 1,
+                  "network_count": 1,
+                  "scheduled_event_count": 0,
+                  "queued_packet_count": 0,
+                  "estimated_state_bytes": 1316
+                }
+              },
+              "answered_for_l0": {
+                "lab": {
+                  "arp": 2,
+                  "icmp_echo": 3
+                }
+              }
+            }
+          },
+          "integration_verified": false,
+          "cleanup": true
+        },
+        {
+          "mode": "userns",
+          "case": "mixed_rollback",
+          "cleanup": true
+        },
+        {
+          "mode": "userns",
+          "case": "nested_recovery",
+          "cleanup": true
+        }
+      ],
+      "failure_summary": "vm.state_invalid: JSONDecodeError at byte 0 in owner_crash and backend_crash_and_startup_recovery"
+    },
+    {
+      "mode": "netns",
+      "status": "FAIL",
+      "counts": {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 343.7,
+      "not_run_reason": null,
+      "evidence": [
+        {
+          "mode": "netns",
+          "case": "checkpoint",
+          "cleanup": true,
+          "save_seconds": 2.4448336300001756,
+          "restore_seconds": 1.658247891999963,
+          "frame_width": 640,
+          "frame_height": 400,
+          "guest_state": {
+            "alpha": {
+              "status": "verified",
+              "first_after_save": 1,
+              "first_after_restore": 1,
+              "same_instance": true
+            }
+          }
+        },
+        {
+          "mode": "netns",
+          "case": "two_guests",
+          "sample": {
+            "nodes": {
+              "alpha": {
+                "pid": 34596,
+                "cpu_seconds": 13.59,
+                "rss_bytes": 259788800,
+                "io": {
+                  "read_bytes": 0,
+                  "write_bytes": 3313664
+                },
+                "fidelity": "l2",
+                "uuid": "725c47e0-841a-4af9-acad-ec030a8bbc23",
+                "attribution": "guest_process",
+                "interface_perspective": "host_tap",
+                "interfaces": {
+                  "eth0": {
+                    "rx_bytes": 5280,
+                    "rx_packets": 61,
+                    "tx_bytes": 6918,
+                    "tx_packets": 93
+                  }
+                },
+                "overlay_allocated_bytes": 1708032
+              },
+              "bravo": {
+                "pid": 34604,
+                "cpu_seconds": 13.59,
+                "rss_bytes": 262189056,
+                "io": {
+                  "read_bytes": 0,
+                  "write_bytes": 3313664
+                },
+                "fidelity": "l2",
+                "uuid": "48e1e1a2-eab0-4dd8-87c4-1b61a0f2bb62",
+                "attribution": "guest_process",
+                "interface_perspective": "host_tap",
+                "interfaces": {
+                  "eth0": {
+                    "rx_bytes": 5246,
+                    "rx_packets": 60,
+                    "tx_bytes": 6648,
+                    "tx_packets": 90
+                  }
+                },
+                "overlay_allocated_bytes": 1708032
+              }
+            },
+            "sampled_at": 1797297355.6499612,
+            "topology_id": "vm-clones",
+            "guest_memory_mb_each": 256,
+            "uptime_seconds": 38.59588299799998,
+            "admission": {
+              "requested_memory_mb": 640,
+              "host_available_memory_mb": 7857,
+              "worst_case_disk_mb": 400,
+              "host_free_disk_mb": 75638
+            },
+            "image": {
+              "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+              "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+              "virtual_bytes": 209715200
+            }
+          },
+          "cleanup": true
+        },
+        {
+          "mode": "netns",
+          "case": "guest_crash",
+          "cleanup": true
+        },
+        {
+          "mode": "netns",
+          "case": "readiness_timeout",
+          "cleanup": true
+        },
+        {
+          "mode": "netns",
+          "case": "partial_launch_failure",
+          "cleanup": true
+        },
+        {
+          "mode": "netns",
+          "case": "cancel",
+          "cleanup": true
+        },
+        {
+          "mode": "netns",
+          "case": "timeout",
+          "cleanup": true
+        },
+        {
+          "mode": "netns",
+          "case": "owner_crash",
+          "cleanup": true
+        },
+        {
+          "mode": "netns",
+          "case": "backend_crash_and_startup_recovery",
+          "cleanup": true
+        },
+        {
+          "case": "mixed",
+          "mode": "netns",
+          "ready_seconds": 33.34,
+          "sample": {
+            "nodes": {
+              "guest": {
+                "pid": 39718,
+                "cpu_seconds": 12.07,
+                "rss_bytes": 262344704,
+                "io": {
+                  "read_bytes": 0,
+                  "write_bytes": 3358720
+                },
+                "fidelity": "l2",
+                "uuid": "5e1fcb71-4ac7-45bc-9d8b-03d7bc25c601",
+                "attribution": "guest_process",
+                "interface_perspective": "host_tap",
+                "interfaces": {
+                  "eth0": {
+                    "rx_bytes": 5117,
+                    "rx_packets": 58,
+                    "tx_bytes": 6160,
+                    "tx_packets": 85
+                  }
+                },
+                "overlay_allocated_bytes": 1773568
+              }
+            },
+            "sampled_at": 1797297580.1163568,
+            "topology_id": "three-classes",
+            "guest_memory_mb_each": 256,
+            "uptime_seconds": 36.99149565300013,
+            "admission": {
+              "requested_memory_mb": 320,
+              "host_available_memory_mb": 7503,
+              "worst_case_disk_mb": 200,
+              "host_free_disk_mb": 75389
+            },
+            "image": {
+              "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+              "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+              "virtual_bytes": 209715200
+            },
+            "mixed": {
+              "peers": {
+                "namespace": {
+                  "fidelity": "l1",
+                  "uuid": "b499c358-d705-4597-b860-a84e5a110e24",
+                  "attribution": "shared_process",
+                  "cpu_seconds": null,
+                  "rss_bytes": null,
+                  "interface_perspective": "endpoint",
+                  "interfaces": {
+                    "eth0": {
+                      "rx_bytes": 5522,
+                      "rx_packets": 75,
+                      "tx_bytes": 4293,
+                      "tx_packets": 48
+                    }
+                  }
+                },
+                "synthetic": {
+                  "fidelity": "l0",
+                  "uuid": "18184f47-5f74-4470-9e90-d5fdbe1fa439",
+                  "attribution": "shared_process",
+                  "cpu_seconds": null,
+                  "rss_bytes": null,
+                  "interfaces": null
+                }
+              },
+              "vm_nodes": [
+                "guest"
+              ],
+              "namespace_pids": {
+                "namespace": 39659
+              },
+              "l0": {
+                "running": true,
+                "stats": {
+                  "endpoint_count": 1,
+                  "network_count": 1,
+                  "scheduled_event_count": 0,
+                  "queued_packet_count": 0,
+                  "estimated_state_bytes": 1316
+                }
+              },
+              "answered_for_l0": {
+                "lab": {
+                  "arp": 2,
+                  "icmp_echo": 3
+                }
+              }
+            }
+          },
+          "integration_verified": false,
+          "cleanup": true
+        },
+        {
+          "mode": "netns",
+          "case": "mixed_rollback",
+          "cleanup": true
+        },
+        {
+          "mode": "netns",
+          "case": "nested_recovery",
+          "cleanup": true
+        }
+      ],
+      "failure_summary": "post-test process guard reported two unrelated Firefox content processes"
+    }
+  ]
+}

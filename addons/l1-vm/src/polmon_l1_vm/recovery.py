@@ -24,16 +24,23 @@ OWNED_FILE = re.compile(
 )
 
 
-def write_state(directory: Path, state: dict) -> None:
+def write_state(directory: Path, state: dict, *, initial: bool = False) -> None:
     """Атомарно записывает журнал: частично записанный файл не должен подменять прежний."""
     path = directory / STATE_NAME
-    temporary = directory / f".{STATE_NAME}.tmp"
-    fd = os.open(temporary, os.O_CREAT | os.O_TRUNC | os.O_WRONLY, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as stream:
-        json.dump({"version": STATE_VERSION, **state}, stream)
-        stream.flush()
-        os.fsync(stream.fileno())
-    os.replace(temporary, path)
+    fd, name = tempfile.mkstemp(dir=directory, prefix=f".{STATE_NAME}-")
+    temporary = Path(name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump({"version": STATE_VERSION, **state}, stream)
+            stream.flush()
+            os.fsync(stream.fileno())
+        if initial:
+            # Публикуем готовый журнал, не перезаписывая запись другого владельца.
+            os.link(temporary, path)
+        else:
+            os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def read_state(directory: Path) -> dict | None:

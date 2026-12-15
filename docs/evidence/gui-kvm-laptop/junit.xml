@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="116.882" timestamp="2026-12-15T04:18:14.723245+03:00" hostname="starship"><testcase classname="tests.gui.test_vm_hardware" name="test_real_mixed_desktop_recreation" time="116.265" /></testsuite></testsuites>

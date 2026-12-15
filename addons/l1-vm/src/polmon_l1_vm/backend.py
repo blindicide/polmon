@@ -270,7 +270,7 @@ class VMBackend(ExecutionBackend):
     def _seed_topology(self, topology: Topology) -> Topology:
         return topology
 
-    def _journal(self) -> None:
+    def _journal(self, *, initial: bool = False) -> None:
         # Journal intended filenames before creation; the run directory was admitted empty.
         files = sorted(
             name
@@ -298,6 +298,7 @@ class VMBackend(ExecutionBackend):
                 "ready": self.ready,
                 "display": self.limits.display,
             },
+            initial=initial,
         )
 
     def create(self, topology: Topology) -> set[str]:
@@ -325,11 +326,7 @@ class VMBackend(ExecutionBackend):
         )
         self.topology = topology
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
-        # Exclusive reservation prevents two backends adopting the same empty directory.
-        descriptor = os.open(
-            self.directory / STATE_NAME, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600
-        )
-        os.close(descriptor)
+        self._journal(initial=True)
         self.phase = "creating"
         self.overlays = OverlayStore(self.directory, self.base, self.runner)
         try:

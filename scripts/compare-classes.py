@@ -184,6 +184,14 @@ def analyze(rows):
                 "different": sum(r["answers"][key] != ref["answers"][key]
                                  for r, ref in pairs for key in PEERS),
             }
+            differences = [run["ready_seconds"] - ref["ready_seconds"] for run, ref in pairs]
+            entry["paired_ready_effect"] = {
+                "blocks": len(pairs),
+                "faster": sum(d < 0 for d in differences),
+                "slower": sum(d > 0 for d in differences),
+                "ties": sum(d == 0 for d in differences),
+                "net_faster_fraction": sum((d < 0) - (d > 0) for d in differences) / len(pairs),
+            }
         result[arm] = entry
     return result
 

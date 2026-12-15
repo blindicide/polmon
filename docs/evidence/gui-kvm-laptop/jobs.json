@@ -1,0 +1,1041 @@
+{
+  "source": {
+    "commit": "9acdb228b436254d73236e88fb5b18e2c2c11dce",
+    "dirty": true,
+    "python_tree_sha256": "4b0dd892aa795045c51c318ee0d96eed0f4aaf86a7f98bb4617e537def88dcd2"
+  },
+  "jobs": [
+    {
+      "job_id": "72ac005cd856",
+      "action": "run",
+      "mode": "userns",
+      "state": "succeeded",
+      "archived": true,
+      "started_at": "2026-12-15T01:18:23.627355+00:00",
+      "elapsed_seconds": 52.368,
+      "limit_seconds": 900.0,
+      "result": {
+        "polmon_version": "1.0.0rc1",
+        "configuration": {
+          "topology": {
+            "id": "three-classes",
+            "address_space": "lab-profile",
+            "networks": [
+              {
+                "id": "lab",
+                "ipv4_subnet": "192.168.239.0/24",
+                "kind": null,
+                "layout": null,
+                "group": null,
+                "diagram_role": null,
+                "diagram_latency_ms": null,
+                "diagram_loss_percent": null
+              }
+            ],
+            "nodes": [
+              {
+                "id": "guest",
+                "group": null,
+                "name": "guest",
+                "uuid": "5e1fcb71-4ac7-45bc-9d8b-03d7bc25c601",
+                "layout": null,
+                "class": "l2",
+                "interfaces": [
+                  {
+                    "id": "eth0",
+                    "network": "lab",
+                    "mac": "02:50:4f:07:01:01",
+                    "ipv4": "192.168.239.11"
+                  }
+                ],
+                "resources": null,
+                "services": [
+                  {
+                    "id": "web",
+                    "protocol": "tcp",
+                    "port": 8080,
+                    "implementation": "static_http"
+                  }
+                ]
+              },
+              {
+                "id": "namespace",
+                "group": null,
+                "name": "namespace",
+                "uuid": "b499c358-d705-4597-b860-a84e5a110e24",
+                "layout": null,
+                "class": "l1",
+                "interfaces": [
+                  {
+                    "id": "eth0",
+                    "network": "lab",
+                    "mac": "02:50:4f:07:01:02",
+                    "ipv4": "192.168.239.12"
+                  }
+                ],
+                "resources": null,
+                "services": [
+                  {
+                    "id": "web",
+                    "protocol": "tcp",
+                    "port": 8080,
+                    "implementation": "static_http"
+                  }
+                ]
+              },
+              {
+                "id": "synthetic",
+                "group": null,
+                "name": "synthetic",
+                "uuid": "18184f47-5f74-4470-9e90-d5fdbe1fa439",
+                "layout": null,
+                "class": "l0",
+                "interfaces": [
+                  {
+                    "id": "eth0",
+                    "network": "lab",
+                    "mac": "02:50:4f:07:01:03",
+                    "ipv4": "192.168.239.13"
+                  }
+                ],
+                "resources": null,
+                "services": []
+              }
+            ]
+          },
+          "legacy_vm_nodes": [],
+          "mode": "userns",
+          "hold_seconds": 10,
+          "limits": {
+            "max_vms": 2,
+            "memory_mb": 256,
+            "vcpus": 1,
+            "disk_mb": 1536,
+            "checkpoint": true,
+            "display": true,
+            "max_total_memory_mb": 768,
+            "memory_reserve_mb": 256,
+            "disk_reserve_mb": 512,
+            "max_total_disk_mb": 4096,
+            "boot_timeout_seconds": 90,
+            "max_vcpus": 2
+          },
+          "image_sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6"
+        },
+        "configuration_sha256": "11dfb9f518d1dae360caa8c3083383b59319c96e0e9da7a3440b203225046cba",
+        "guest_fidelity": "l2",
+        "integration_verified": false,
+        "ready_seconds": 34.7,
+        "probes": {
+          "guest": [
+            true
+          ],
+          "namespace": [
+            true
+          ],
+          "synthetic": []
+        },
+        "sample": {
+          "nodes": {
+            "guest": {
+              "pid": 38998,
+              "cpu_seconds": 14.21,
+              "rss_bytes": 259338240,
+              "io": {
+                "read_bytes": 12288,
+                "write_bytes": 208351232
+              },
+              "fidelity": "l2",
+              "uuid": "5e1fcb71-4ac7-45bc-9d8b-03d7bc25c601",
+              "attribution": "guest_process",
+              "interface_perspective": "host_tap",
+              "interfaces": {
+                "eth0": {
+                  "rx_bytes": 3546,
+                  "rx_packets": 40,
+                  "tx_bytes": 4489,
+                  "tx_packets": 64
+                }
+              },
+              "overlay_allocated_bytes": 204095488
+            }
+          },
+          "sampled_at": 1797297542.7626057,
+          "topology_id": "three-classes",
+          "guest_memory_mb_each": 256,
+          "uptime_seconds": 35.13830847600002,
+          "admission": {
+            "requested_memory_mb": 320,
+            "host_available_memory_mb": 7706,
+            "worst_case_disk_mb": 3392,
+            "host_free_disk_mb": 75582
+          },
+          "image": {
+            "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+            "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+            "virtual_bytes": 209715200
+          },
+          "mixed": {
+            "peers": {
+              "namespace": {
+                "fidelity": "l1",
+                "uuid": "b499c358-d705-4597-b860-a84e5a110e24",
+                "attribution": "shared_process",
+                "cpu_seconds": null,
+                "rss_bytes": null,
+                "interface_perspective": "endpoint",
+                "interfaces": {
+                  "eth0": {
+                    "rx_bytes": 3718,
+                    "rx_packets": 53,
+                    "tx_bytes": 2601,
+                    "tx_packets": 28
+                  }
+                }
+              },
+              "synthetic": {
+                "fidelity": "l0",
+                "uuid": "18184f47-5f74-4470-9e90-d5fdbe1fa439",
+                "attribution": "shared_process",
+                "cpu_seconds": null,
+                "rss_bytes": null,
+                "interfaces": null
+              }
+            },
+            "vm_nodes": [
+              "guest"
+            ],
+            "namespace_pids": {
+              "namespace": 38955
+            },
+            "l0": {
+              "running": true,
+              "stats": {
+                "endpoint_count": 1,
+                "network_count": 1,
+                "scheduled_event_count": 0,
+                "queued_packet_count": 0,
+                "estimated_state_bytes": 1316
+              }
+            },
+            "answered_for_l0": {
+              "lab": {
+                "arp": 0,
+                "icmp_echo": 0
+              }
+            }
+          }
+        },
+        "observations": [
+          {
+            "nodes": {
+              "guest": {
+                "pid": 38998,
+                "cpu_seconds": 14.25,
+                "rss_bytes": 259403776,
+                "io": {
+                  "read_bytes": 12288,
+                  "write_bytes": 208678912
+                },
+                "fidelity": "l2",
+                "uuid": "5e1fcb71-4ac7-45bc-9d8b-03d7bc25c601",
+                "attribution": "guest_process",
+                "interface_perspective": "host_tap",
+                "interfaces": {
+                  "eth0": {
+                    "rx_bytes": 3546,
+                    "rx_packets": 40,
+                    "tx_bytes": 4489,
+                    "tx_packets": 64
+                  }
+                },
+                "overlay_allocated_bytes": 204161024
+              }
+            },
+            "sampled_at": 1797297547.773553,
+            "topology_id": "three-classes",
+            "guest_memory_mb_each": 256,
+            "uptime_seconds": 40.149256788,
+            "admission": {
+              "requested_memory_mb": 320,
+              "host_available_memory_mb": 7706,
+              "worst_case_disk_mb": 3392,
+              "host_free_disk_mb": 75582
+            },
+            "image": {
+              "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+              "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+              "virtual_bytes": 209715200
+            },
+            "mixed": {
+              "peers": {
+                "namespace": {
+                  "fidelity": "l1",
+                  "uuid": "b499c358-d705-4597-b860-a84e5a110e24",
+                  "attribution": "shared_process",
+                  "cpu_seconds": null,
+                  "rss_bytes": null,
+                  "interface_perspective": "endpoint",
+                  "interfaces": {
+                    "eth0": {
+                      "rx_bytes": 3718,
+                      "rx_packets": 53,
+                      "tx_bytes": 2601,
+                      "tx_packets": 28
+                    }
+                  }
+                },
+                "synthetic": {
+                  "fidelity": "l0",
+                  "uuid": "18184f47-5f74-4470-9e90-d5fdbe1fa439",
+                  "attribution": "shared_process",
+                  "cpu_seconds": null,
+                  "rss_bytes": null,
+                  "interfaces": null
+                }
+              },
+              "vm_nodes": [
+                "guest"
+              ],
+              "namespace_pids": {
+                "namespace": 38955
+              },
+              "l0": {
+                "running": true,
+                "stats": {
+                  "endpoint_count": 1,
+                  "network_count": 1,
+                  "scheduled_event_count": 0,
+                  "queued_packet_count": 0,
+                  "estimated_state_bytes": 1316
+                }
+              },
+              "answered_for_l0": {
+                "lab": {
+                  "arp": 0,
+                  "icmp_echo": 0
+                }
+              }
+            }
+          },
+          {
+            "nodes": {
+              "guest": {
+                "pid": 38998,
+                "cpu_seconds": 14.29,
+                "rss_bytes": 259403776,
+                "io": {
+                  "read_bytes": 12288,
+                  "write_bytes": 208678912
+                },
+                "fidelity": "l2",
+                "uuid": "5e1fcb71-4ac7-45bc-9d8b-03d7bc25c601",
+                "attribution": "guest_process",
+                "interface_perspective": "host_tap",
+                "interfaces": {
+                  "eth0": {
+                    "rx_bytes": 3546,
+                    "rx_packets": 40,
+                    "tx_bytes": 4489,
+                    "tx_packets": 64
+                  }
+                },
+                "overlay_allocated_bytes": 204161024
+              }
+            },
+            "sampled_at": 1797297552.773757,
+            "topology_id": "three-classes",
+            "guest_memory_mb_each": 256,
+            "uptime_seconds": 45.14945784999986,
+            "admission": {
+              "requested_memory_mb": 320,
+              "host_available_memory_mb": 7706,
+              "worst_case_disk_mb": 3392,
+              "host_free_disk_mb": 75582
+            },
+            "image": {
+              "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+              "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+              "virtual_bytes": 209715200
+            },
+            "mixed": {
+              "peers": {
+                "namespace": {
+                  "fidelity": "l1",
+                  "uuid": "b499c358-d705-4597-b860-a84e5a110e24",
+                  "attribution": "shared_process",
+                  "cpu_seconds": null,
+                  "rss_bytes": null,
+                  "interface_perspective": "endpoint",
+                  "interfaces": {
+                    "eth0": {
+                      "rx_bytes": 3718,
+                      "rx_packets": 53,
+                      "tx_bytes": 2601,
+                      "tx_packets": 28
+                    }
+                  }
+                },
+                "synthetic": {
+                  "fidelity": "l0",
+                  "uuid": "18184f47-5f74-4470-9e90-d5fdbe1fa439",
+                  "attribution": "shared_process",
+                  "cpu_seconds": null,
+                  "rss_bytes": null,
+                  "interfaces": null
+                }
+              },
+              "vm_nodes": [
+                "guest"
+              ],
+              "namespace_pids": {
+                "namespace": 38955
+              },
+              "l0": {
+                "running": true,
+                "stats": {
+                  "endpoint_count": 1,
+                  "network_count": 1,
+                  "scheduled_event_count": 0,
+                  "queued_packet_count": 0,
+                  "estimated_state_bytes": 1316
+                }
+              },
+              "answered_for_l0": {
+                "lab": {
+                  "arp": 0,
+                  "icmp_echo": 0
+                }
+              }
+            }
+          }
+        ],
+        "checkpoint": {
+          "scope": "l2_guests_only",
+          "save_seconds": 2.9254857879998326,
+          "restore_seconds": 2.337102249000054,
+          "guest_state": {
+            "guest": {
+              "status": "verified",
+              "first_after_save": 1,
+              "first_after_restore": 1,
+              "same_instance": true
+            }
+          }
+        },
+        "restored_sample": {
+          "nodes": {
+            "guest": {
+              "pid": 38998,
+              "cpu_seconds": 14.75,
+              "rss_bytes": 259334144,
+              "io": {
+                "read_bytes": 12288,
+                "write_bytes": 209682432
+              },
+              "fidelity": "l2",
+              "uuid": "5e1fcb71-4ac7-45bc-9d8b-03d7bc25c601",
+              "attribution": "guest_process",
+              "interface_perspective": "host_tap",
+              "interfaces": {
+                "eth0": {
+                  "rx_bytes": 5856,
+                  "rx_packets": 67,
+                  "tx_bytes": 5458,
+                  "tx_packets": 76
+                }
+              },
+              "overlay_allocated_bytes": 204029952
+            }
+          },
+          "sampled_at": 1797297555.1290672,
+          "topology_id": "three-classes",
+          "guest_memory_mb_each": 256,
+          "uptime_seconds": 47.504769012,
+          "admission": {
+            "requested_memory_mb": 320,
+            "host_available_memory_mb": 7706,
+            "worst_case_disk_mb": 3392,
+            "host_free_disk_mb": 75582
+          },
+          "image": {
+            "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+            "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+            "virtual_bytes": 209715200
+          },
+          "mixed": {
+            "peers": {
+              "namespace": {
+                "fidelity": "l1",
+                "uuid": "b499c358-d705-4597-b860-a84e5a110e24",
+                "attribution": "shared_process",
+                "cpu_seconds": null,
+                "rss_bytes": null,
+                "interface_perspective": "endpoint",
+                "interfaces": {
+                  "eth0": {
+                    "rx_bytes": 5354,
+                    "rx_packets": 75,
+                    "tx_bytes": 3212,
+                    "tx_packets": 34
+                  }
+                }
+              },
+              "synthetic": {
+                "fidelity": "l0",
+                "uuid": "18184f47-5f74-4470-9e90-d5fdbe1fa439",
+                "attribution": "shared_process",
+                "cpu_seconds": null,
+                "rss_bytes": null,
+                "interfaces": null
+              }
+            },
+            "vm_nodes": [
+              "guest"
+            ],
+            "namespace_pids": {
+              "namespace": 38955
+            },
+            "l0": {
+              "running": true,
+              "stats": {
+                "endpoint_count": 1,
+                "network_count": 1,
+                "scheduled_event_count": 0,
+                "queued_packet_count": 0,
+                "estimated_state_bytes": 1316
+              }
+            },
+            "answered_for_l0": {
+              "lab": {
+                "arp": 0,
+                "icmp_echo": 0
+              }
+            }
+          }
+        },
+        "duration_before_cleanup_seconds": 51.014285672999904
+      },
+      "message": null,
+      "message_code": null,
+      "message_params": {},
+      "exit_code": 0
+    },
+    {
+      "job_id": "fc85e653a56e",
+      "action": "run",
+      "mode": "userns",
+      "state": "succeeded",
+      "archived": true,
+      "started_at": "2026-12-15T01:19:19.088828+00:00",
+      "elapsed_seconds": 51.007,
+      "limit_seconds": 900.0,
+      "result": {
+        "polmon_version": "1.0.0rc1",
+        "configuration": {
+          "topology": {
+            "id": "three-classes",
+            "address_space": "lab-profile",
+            "networks": [
+              {
+                "id": "lab",
+                "ipv4_subnet": "192.168.239.0/24",
+                "kind": null,
+                "layout": null,
+                "group": null,
+                "diagram_role": null,
+                "diagram_latency_ms": null,
+                "diagram_loss_percent": null
+              }
+            ],
+            "nodes": [
+              {
+                "id": "guest",
+                "group": null,
+                "name": "guest",
+                "uuid": "5e1fcb71-4ac7-45bc-9d8b-03d7bc25c601",
+                "layout": null,
+                "class": "l2",
+                "interfaces": [
+                  {
+                    "id": "eth0",
+                    "network": "lab",
+                    "mac": "02:50:4f:07:01:01",
+                    "ipv4": "192.168.239.11"
+                  }
+                ],
+                "resources": null,
+                "services": [
+                  {
+                    "id": "web",
+                    "protocol": "tcp",
+                    "port": 8080,
+                    "implementation": "static_http"
+                  }
+                ]
+              },
+              {
+                "id": "namespace",
+                "group": null,
+                "name": "namespace",
+                "uuid": "b499c358-d705-4597-b860-a84e5a110e24",
+                "layout": null,
+                "class": "l1",
+                "interfaces": [
+                  {
+                    "id": "eth0",
+                    "network": "lab",
+                    "mac": "02:50:4f:07:01:02",
+                    "ipv4": "192.168.239.12"
+                  }
+                ],
+                "resources": null,
+                "services": [
+                  {
+                    "id": "web",
+                    "protocol": "tcp",
+                    "port": 8080,
+                    "implementation": "static_http"
+                  }
+                ]
+              },
+              {
+                "id": "synthetic",
+                "group": null,
+                "name": "synthetic",
+                "uuid": "18184f47-5f74-4470-9e90-d5fdbe1fa439",
+                "layout": null,
+                "class": "l0",
+                "interfaces": [
+                  {
+                    "id": "eth0",
+                    "network": "lab",
+                    "mac": "02:50:4f:07:01:03",
+                    "ipv4": "192.168.239.13"
+                  }
+                ],
+                "resources": null,
+                "services": []
+              }
+            ]
+          },
+          "legacy_vm_nodes": [],
+          "mode": "userns",
+          "hold_seconds": 10,
+          "limits": {
+            "max_vms": 2,
+            "memory_mb": 256,
+            "vcpus": 1,
+            "disk_mb": 1536,
+            "checkpoint": true,
+            "display": true,
+            "max_total_memory_mb": 768,
+            "memory_reserve_mb": 256,
+            "disk_reserve_mb": 512,
+            "max_total_disk_mb": 4096,
+            "boot_timeout_seconds": 90,
+            "max_vcpus": 2
+          },
+          "image_sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6"
+        },
+        "configuration_sha256": "11dfb9f518d1dae360caa8c3083383b59319c96e0e9da7a3440b203225046cba",
+        "guest_fidelity": "l2",
+        "integration_verified": false,
+        "ready_seconds": 32.9,
+        "probes": {
+          "guest": [
+            true
+          ],
+          "namespace": [
+            true
+          ],
+          "synthetic": []
+        },
+        "sample": {
+          "nodes": {
+            "guest": {
+              "pid": 40130,
+              "cpu_seconds": 12.45,
+              "rss_bytes": 259756032,
+              "io": {
+                "read_bytes": 4096,
+                "write_bytes": 208048128
+              },
+              "fidelity": "l2",
+              "uuid": "5e1fcb71-4ac7-45bc-9d8b-03d7bc25c601",
+              "attribution": "guest_process",
+              "interface_perspective": "host_tap",
+              "interfaces": {
+                "eth0": {
+                  "rx_bytes": 3422,
+                  "rx_packets": 38,
+                  "tx_bytes": 4415,
+                  "tx_packets": 63
+                }
+              },
+              "overlay_allocated_bytes": 203571200
+            }
+          },
+          "sampled_at": 1797297596.6316302,
+          "topology_id": "three-classes",
+          "guest_memory_mb_each": 256,
+          "uptime_seconds": 33.184368466999786,
+          "admission": {
+            "requested_memory_mb": 320,
+            "host_available_memory_mb": 7489,
+            "worst_case_disk_mb": 3392,
+            "host_free_disk_mb": 75583
+          },
+          "image": {
+            "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+            "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+            "virtual_bytes": 209715200
+          },
+          "mixed": {
+            "peers": {
+              "namespace": {
+                "fidelity": "l1",
+                "uuid": "b499c358-d705-4597-b860-a84e5a110e24",
+                "attribution": "shared_process",
+                "cpu_seconds": null,
+                "rss_bytes": null,
+                "interface_perspective": "endpoint",
+                "interfaces": {
+                  "eth0": {
+                    "rx_bytes": 3604,
+                    "rx_packets": 52,
+                    "tx_bytes": 2535,
+                    "tx_packets": 27
+                  }
+                }
+              },
+              "synthetic": {
+                "fidelity": "l0",
+                "uuid": "18184f47-5f74-4470-9e90-d5fdbe1fa439",
+                "attribution": "shared_process",
+                "cpu_seconds": null,
+                "rss_bytes": null,
+                "interfaces": null
+              }
+            },
+            "vm_nodes": [
+              "guest"
+            ],
+            "namespace_pids": {
+              "namespace": 40058
+            },
+            "l0": {
+              "running": true,
+              "stats": {
+                "endpoint_count": 1,
+                "network_count": 1,
+                "scheduled_event_count": 0,
+                "queued_packet_count": 0,
+                "estimated_state_bytes": 1316
+              }
+            },
+            "answered_for_l0": {
+              "lab": {
+                "arp": 0,
+                "icmp_echo": 0
+              }
+            }
+          }
+        },
+        "observations": [
+          {
+            "nodes": {
+              "guest": {
+                "pid": 40130,
+                "cpu_seconds": 12.51,
+                "rss_bytes": 259756032,
+                "io": {
+                  "read_bytes": 4096,
+                  "write_bytes": 208310272
+                },
+                "fidelity": "l2",
+                "uuid": "5e1fcb71-4ac7-45bc-9d8b-03d7bc25c601",
+                "attribution": "guest_process",
+                "interface_perspective": "host_tap",
+                "interfaces": {
+                  "eth0": {
+                    "rx_bytes": 3492,
+                    "rx_packets": 39,
+                    "tx_bytes": 4415,
+                    "tx_packets": 63
+                  }
+                },
+                "overlay_allocated_bytes": 203571200
+              }
+            },
+            "sampled_at": 1797297601.649618,
+            "topology_id": "three-classes",
+            "guest_memory_mb_each": 256,
+            "uptime_seconds": 38.202361783000015,
+            "admission": {
+              "requested_memory_mb": 320,
+              "host_available_memory_mb": 7489,
+              "worst_case_disk_mb": 3392,
+              "host_free_disk_mb": 75583
+            },
+            "image": {
+              "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+              "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+              "virtual_bytes": 209715200
+            },
+            "mixed": {
+              "peers": {
+                "namespace": {
+                  "fidelity": "l1",
+                  "uuid": "b499c358-d705-4597-b860-a84e5a110e24",
+                  "attribution": "shared_process",
+                  "cpu_seconds": null,
+                  "rss_bytes": null,
+                  "interface_perspective": "endpoint",
+                  "interfaces": {
+                    "eth0": {
+                      "rx_bytes": 3674,
+                      "rx_packets": 53,
+                      "tx_bytes": 2535,
+                      "tx_packets": 27
+                    }
+                  }
+                },
+                "synthetic": {
+                  "fidelity": "l0",
+                  "uuid": "18184f47-5f74-4470-9e90-d5fdbe1fa439",
+                  "attribution": "shared_process",
+                  "cpu_seconds": null,
+                  "rss_bytes": null,
+                  "interfaces": null
+                }
+              },
+              "vm_nodes": [
+                "guest"
+              ],
+              "namespace_pids": {
+                "namespace": 40058
+              },
+              "l0": {
+                "running": true,
+                "stats": {
+                  "endpoint_count": 1,
+                  "network_count": 1,
+                  "scheduled_event_count": 0,
+                  "queued_packet_count": 0,
+                  "estimated_state_bytes": 1316
+                }
+              },
+              "answered_for_l0": {
+                "lab": {
+                  "arp": 0,
+                  "icmp_echo": 0
+                }
+              }
+            }
+          },
+          {
+            "nodes": {
+              "guest": {
+                "pid": 40130,
+                "cpu_seconds": 12.55,
+                "rss_bytes": 259743744,
+                "io": {
+                  "read_bytes": 4096,
+                  "write_bytes": 208310272
+                },
+                "fidelity": "l2",
+                "uuid": "5e1fcb71-4ac7-45bc-9d8b-03d7bc25c601",
+                "attribution": "guest_process",
+                "interface_perspective": "host_tap",
+                "interfaces": {
+                  "eth0": {
+                    "rx_bytes": 3492,
+                    "rx_packets": 39,
+                    "tx_bytes": 4415,
+                    "tx_packets": 63
+                  }
+                },
+                "overlay_allocated_bytes": 203571200
+              }
+            },
+            "sampled_at": 1797297606.6522954,
+            "topology_id": "three-classes",
+            "guest_memory_mb_each": 256,
+            "uptime_seconds": 43.205033162999825,
+            "admission": {
+              "requested_memory_mb": 320,
+              "host_available_memory_mb": 7489,
+              "worst_case_disk_mb": 3392,
+              "host_free_disk_mb": 75583
+            },
+            "image": {
+              "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+              "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+              "virtual_bytes": 209715200
+            },
+            "mixed": {
+              "peers": {
+                "namespace": {
+                  "fidelity": "l1",
+                  "uuid": "b499c358-d705-4597-b860-a84e5a110e24",
+                  "attribution": "shared_process",
+                  "cpu_seconds": null,
+                  "rss_bytes": null,
+                  "interface_perspective": "endpoint",
+                  "interfaces": {
+                    "eth0": {
+                      "rx_bytes": 3674,
+                      "rx_packets": 53,
+                      "tx_bytes": 2535,
+                      "tx_packets": 27
+                    }
+                  }
+                },
+                "synthetic": {
+                  "fidelity": "l0",
+                  "uuid": "18184f47-5f74-4470-9e90-d5fdbe1fa439",
+                  "attribution": "shared_process",
+                  "cpu_seconds": null,
+                  "rss_bytes": null,
+                  "interfaces": null
+                }
+              },
+              "vm_nodes": [
+                "guest"
+              ],
+              "namespace_pids": {
+                "namespace": 40058
+              },
+              "l0": {
+                "running": true,
+                "stats": {
+                  "endpoint_count": 1,
+                  "network_count": 1,
+                  "scheduled_event_count": 0,
+                  "queued_packet_count": 0,
+                  "estimated_state_bytes": 1316
+                }
+              },
+              "answered_for_l0": {
+                "lab": {
+                  "arp": 0,
+                  "icmp_echo": 0
+                }
+              }
+            }
+          }
+        ],
+        "checkpoint": {
+          "scope": "l2_guests_only",
+          "save_seconds": 2.9958622449998984,
+          "restore_seconds": 2.262259207999705,
+          "guest_state": {
+            "guest": {
+              "status": "verified",
+              "first_after_save": 1,
+              "first_after_restore": 1,
+              "same_instance": true
+            }
+          }
+        },
+        "restored_sample": {
+          "nodes": {
+            "guest": {
+              "pid": 40130,
+              "cpu_seconds": 13.06,
+              "rss_bytes": 259678208,
+              "io": {
+                "read_bytes": 4096,
+                "write_bytes": 209444864
+              },
+              "fidelity": "l2",
+              "uuid": "5e1fcb71-4ac7-45bc-9d8b-03d7bc25c601",
+              "attribution": "guest_process",
+              "interface_perspective": "host_tap",
+              "interfaces": {
+                "eth0": {
+                  "rx_bytes": 5732,
+                  "rx_packets": 65,
+                  "tx_bytes": 5384,
+                  "tx_packets": 75
+                }
+              },
+              "overlay_allocated_bytes": 203440128
+            }
+          },
+          "sampled_at": 1797297608.9350536,
+          "topology_id": "three-classes",
+          "guest_memory_mb_each": 256,
+          "uptime_seconds": 45.48778875400012,
+          "admission": {
+            "requested_memory_mb": 320,
+            "host_available_memory_mb": 7489,
+            "worst_case_disk_mb": 3392,
+            "host_free_disk_mb": 75583
+          },
+          "image": {
+            "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+            "distribution": "alpine-3.24.1-x86_64-bios-cloudinit",
+            "virtual_bytes": 209715200
+          },
+          "mixed": {
+            "peers": {
+              "namespace": {
+                "fidelity": "l1",
+                "uuid": "b499c358-d705-4597-b860-a84e5a110e24",
+                "attribution": "shared_process",
+                "cpu_seconds": null,
+                "rss_bytes": null,
+                "interface_perspective": "endpoint",
+                "interfaces": {
+                  "eth0": {
+                    "rx_bytes": 5240,
+                    "rx_packets": 74,
+                    "tx_bytes": 3146,
+                    "tx_packets": 33
+                  }
+                }
+              },
+              "synthetic": {
+                "fidelity": "l0",
+                "uuid": "18184f47-5f74-4470-9e90-d5fdbe1fa439",
+                "attribution": "shared_process",
+                "cpu_seconds": null,
+                "rss_bytes": null,
+                "interfaces": null
+              }
+            },
+            "vm_nodes": [
+              "guest"
+            ],
+            "namespace_pids": {
+              "namespace": 40058
+            },
+            "l0": {
+              "running": true,
+              "stats": {
+                "endpoint_count": 1,
+                "network_count": 1,
+                "scheduled_event_count": 0,
+                "queued_packet_count": 0,
+                "estimated_state_bytes": 1316
+              }
+            },
+            "answered_for_l0": {
+              "lab": {
+                "arp": 0,
+                "icmp_echo": 0
+              }
+            }
+          }
+        },
+        "duration_before_cleanup_seconds": 49.31161074400006
+      },
+      "message": null,
+      "message_code": null,
+      "message_params": {},
+      "exit_code": 0
+    }
+  ]
+}

@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import contextlib
 import json
+from datetime import UTC, datetime
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QImage, QPixmap
@@ -68,6 +69,49 @@ def _interface_total(interfaces: object, key: str) -> int | None:
     return total
 
 
+def _traffic(entry):
+    received = _interface_total(entry.get("interfaces"), "rx_bytes")
+    sent = _interface_total(entry.get("interfaces"), "tx_bytes")
+    if entry.get("interface_perspective") == "host_tap":
+        return sent, received
+    return received, sent
+
+
+def job_history(job: dict) -> dict:
+    """История одного запуска; после отката не соединяем точки и не считаем разность ЦП."""
+    result = job["result"]
+    samples = []
+    previous = {}
+    restored = result.get("restored_sample")
+    for sample in [result["sample"], *result.get("observations", []), restored]:
+        if not sample or not isinstance(sample.get("sampled_at"), float | int):
+            continue
+        stamp = sample["sampled_at"]
+        nodes = []
+        entries = {**sample["nodes"], **sample.get("mixed", {}).get("peers", {})}
+        for name, entry in entries.items():
+            cpu = entry.get("cpu_seconds")
+            identity = entry.get("uuid") or name
+            last, used = previous.get(identity, (stamp, None))
+            percent = None
+            if (sample is not restored and stamp > last and used is not None
+                    and cpu is not None and cpu >= used):
+                percent = 100 * (cpu - used) / (stamp - last)
+            previous[identity] = (stamp, cpu)
+            rx, tx = _traffic(entry)
+            nodes.append({
+                "deployment": sample["topology_id"], "node_uuid": identity, "node_id": name,
+                "fidelity": entry.get("fidelity"), "attribution": entry.get("attribution"),
+                "rss_bytes": entry.get("rss_bytes"), "cpu_percent": percent, "cpu_seconds": cpu,
+                "overlay_allocated_bytes": entry.get("overlay_allocated_bytes"),
+                "network": {"rx_bytes": rx, "tx_bytes": tx},
+            })
+        samples.append({"timestamp": datetime.fromtimestamp(stamp, UTC).isoformat(),
+                        "nodes": nodes, "sampling_gap": sample is restored})
+    return {"job_id": job["job_id"], "samples": samples,
+            "configuration_sha256": result.get("configuration_sha256")}
+
+
 def _guest_rows(job: dict[str, object] | None) -> list[list[object]]:
     """Строки таблицы гостей из результата удачного запуска: проба, ЦП, память, диск, трафик."""
     result = job.get("result") if isinstance(job, dict) else None
@@ -91,11 +135,7 @@ def _guest_rows(job: dict[str, object] | None) -> list[list[object]]:
             probe = "ok" if all(item is True for item in checks) else "failed"
         else:
             probe = "unknown"
-        received = _interface_total(entry.get("interfaces"), "rx_bytes")
-        sent = _interface_total(entry.get("interfaces"), "tx_bytes")
-        # A host TAP receives frames sent by the guest and vice versa.
-        if entry.get("interface_perspective") == "host_tap":
-            received, sent = sent, received
+        received, sent = _traffic(entry)
         rows.append(
             [
                 f"{str(entry.get('fidelity', 'l2')).upper()} · {node_id}",
@@ -309,6 +349,9 @@ class VMPage(Page):
         self.display_button = button("vm.display", "quiet", tip="vm.display.tip")
         self.display_button.clicked.connect(self._open_display)
         results.add_action(self.display_button)
+        self.history_button = button("page.analytics.title", "quiet")
+        self.history_button.clicked.connect(self._open_history)
+        results.add_action(self.history_button)
         self.export_job = button("reports.save_json", "quiet")
         self.export_job.setEnabled(False)
         self.export_job.clicked.connect(self._save_job)
@@ -515,6 +558,11 @@ class VMPage(Page):
         self.refresh_actions()
         if record and record.get("action") == "run":
             self._render_guests(record)
+
+    def _open_history(self):
+        record = self._selected_record()
+        if record:
+            self.context.navigate("analytics", job_history(record))
 
     def _load_inputs(self) -> None:
         record = self._selected_record()
@@ -862,6 +910,10 @@ class VMPage(Page):
         present = self._image_present()
         self.refresh_button.setEnabled(connected)
         record = self._selected_record()
+        self.history_button.setEnabled(bool(
+            connected and record and record.get("action") == "run"
+            and ((record.get("result") or {}).get("sample") or {}).get("sampled_at")
+        ))
         self.recreate.setEnabled(bool(idle and record and record.get("action") == "run"
                                       and record.get("state") == "succeeded"
                                       and (record.get("result") or {}).get("configuration")))

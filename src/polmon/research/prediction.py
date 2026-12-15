@@ -6,6 +6,9 @@ from dataclasses import dataclass
 
 from polmon.topology.models import Topology
 
+ADMISSION_FEATURES = {"l0", "l1", "l2", "guest_ram_mb", "networks", "interfaces",
+                      "services", "monitor", "capture_bytes"}
+
 
 @dataclass(frozen=True)
 class MemoryProfile:
@@ -83,15 +86,56 @@ class CalibratedProfile(MemoryProfile):
         return result
 
 
+@dataclass(frozen=True, kw_only=True)
+class ScopedProfile(CalibratedProfile):
+    """Неотделимые затраты входят в коэффициент узла только при заданных условиях."""
+
+    single_interface: bool
+    ram_per_guest: int | None
+    constants: dict[str, int]
+
+    def __post_init__(self):
+        super().__post_init__()
+        if (type(self.single_interface) is not bool
+                or self.ram_per_guest is not None and (
+                    type(self.ram_per_guest) is not int or not 0 < self.ram_per_guest <= 2**60)
+                or not isinstance(self.constants, dict)
+                or any(type(n) is not int or not 0 <= n <= 2**60
+                       for n in self.constants.values())):
+            raise ValueError("prediction.invalid_scope")
+        bundled = set()
+        if self.single_interface:
+            bundled.add("interfaces")
+        if self.ram_per_guest is not None:
+            bundled.add("guest_ram_mb")
+        keys = [*bundled, *self.constants, *self.coefficients]
+        if len(keys) != len(ADMISSION_FEATURES) or set(keys) != ADMISSION_FEATURES:
+            raise ValueError("prediction.invalid_scope")
+
+    def estimate(self, counts: dict[str, int]) -> dict:
+        if any(type(n) is not int or n < 0 for n in counts.values()):
+            raise ValueError("prediction.invalid_count")
+        counts = counts.copy()
+        required = self.constants.copy()
+        if self.single_interface:
+            required["interfaces"] = sum(counts.get(k, 0) for k in ("l0", "l1", "l2"))
+        if self.ram_per_guest is not None:
+            required["guest_ram_mb"] = counts.get("l2", 0) * self.ram_per_guest
+        outside = sorted(k for k, n in required.items() if counts.pop(k, 0) != n)
+        if outside:
+            return {"status": "unsupported", "outside_scope": outside}
+        return super().estimate(counts)
+
+
 def admission_profile(document: dict) -> MemoryProfile:
     """Only predictors known before deployment can contribute to the reservation."""
-    known = {"l0", "l1", "l2", "guest_ram_mb", "networks", "interfaces",
-             "services", "monitor", "capture_bytes"}
     cls = CalibratedProfile if "ranges" in document else MemoryProfile
+    if "constants" in document:
+        cls = ScopedProfile
     profile = cls(**document)
     if profile.metric != "incremental_memory_bytes":
         raise ValueError("expected incremental_memory_bytes")
-    if profile.coefficients.keys() - known:
+    if profile.coefficients.keys() - ADMISSION_FEATURES:
         raise ValueError("prediction.unknown_admission_feature")
     return profile
 

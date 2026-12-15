@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 265" width="840" font-family="sans-serif" font-size="14" fill="#162536">
+<title>Сокращение времени готовности, с</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="26" font-size="18">Сокращение времени готовности, с</text>
+<text x="20" y="51">Среднее по парам и 95% бутстреп-интервал · только нативный стек источника</text>
+<path d="M185.0 68 V200" stroke="#cbd5df"/>
+<text x="185.0" y="221" text-anchor="middle">0</text>
+<path d="M290.0 68 V200" stroke="#cbd5df"/>
+<text x="290.0" y="221" text-anchor="middle">9.456</text>
+<path d="M395.0 68 V200" stroke="#cbd5df"/>
+<text x="395.0" y="221" text-anchor="middle">18.91</text>
+<path d="M500.0 68 V200" stroke="#cbd5df"/>
+<text x="500.0" y="221" text-anchor="middle">28.37</text>
+<path d="M605.0 68 V200" stroke="#cbd5df"/>
+<text x="605.0" y="221" text-anchor="middle">37.82</text>
+<text x="20" y="95">L1</text>
+<path d="M186.66266760394598 90 H187.1440394588133" stroke="#162536" stroke-width="3"/>
+<circle cx="186.8881325853192" cy="90" r="5" fill="#006d77"/>
+<text x="630" y="95">0.170042 (n=10)</text>
+<text x="20" y="135">L2</text>
+<path d="M570.8834947617888 130 H605.0" stroke="#162536" stroke-width="3"/>
+<circle cx="588.6296782991767" cy="130" r="5" fill="#006d77"/>
+<text x="630" y="135">36.3503 (n=10)</text>
+<text x="20" y="175">Ручной выбор</text>
+<path d="M185.85367252543594 170 H186.79397917441347" stroke="#162536" stroke-width="3"/>
+<circle cx="186.30336251537955" cy="170" r="5" fill="#006d77"/>
+<text x="630" y="175">0.117379 (n=10)</text>
+<text x="20" y="253">SHA-256: 504a24834f59fe5d29fdc2b06b010c417676f3c891ff9ae3159ad489441dea41</text></svg>

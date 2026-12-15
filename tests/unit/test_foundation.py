@@ -89,7 +89,7 @@ def test_release_metadata_checks_scoped_notes_versions_and_addon_pin(tmp_path):
     assert section is not None
     assert notes == section[1].strip() + "\n"
     assert f"## [{version}]" not in notes
-    assert "does not assert that the final acceptance criteria have" in notes
+    assert "§19 as **not accepted**" in notes
 
     assert release["tag_version"](tag) == (version, True)
     assert release["native_version"](version) == "1.0.0~rc1"

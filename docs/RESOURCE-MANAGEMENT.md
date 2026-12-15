@@ -35,6 +35,13 @@ being within every individual range does not imply the combination was tested.
 Legacy profiles without ranges cannot identify extrapolation. Do not treat
 training margins as statistical guarantees; see the [held-out study](evidence/l0-factorial/README.md).
 
+Use [the calibration workflow](evidence/idle-memory/README.md) to fit a scoped
+profile from independent runs. `constants` records unchanged inputs,
+`single_interface` bundles one interface per endpoint, and `ram_per_guest`
+bundles a fixed MiB allocation per guest. Violations return `unsupported` with
+`outside_scope`; admission falls back to the static budget. The recorded idle
+study measures deployment only. Its profile is not a production workload default.
+
 During execution a daemon monitor samples resources at a bounded interval. If available memory
 falls below the reserve, it records a resource-limit event and cooperatively cancels the scenario.
 `POST /v1/experiments/{experiment_id}/cancel` uses the same cooperative cancellation signal. The

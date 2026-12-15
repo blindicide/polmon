@@ -221,6 +221,46 @@ def test_archived_inputs_preserve_mixed_nodes_without_switching_privilege(
     assert load_topology(jobs.directory / "topology.yml") == topology
 
 
+def test_vm_history_uses_saved_samples_and_breaks_chart_on_restore(
+    window, qtbot, live_backend, tmp_path
+):
+    jobs = install_fake(live_backend, tmp_path)
+    evidence = Path(__file__).parents[2] / "docs/evidence/gui-kvm-laptop/jobs.json"
+    saved = json.loads(evidence.read_bytes())["jobs"][0]
+    record = vm_module.VMJob(saved["job_id"], vm_module.VMRequest(action="run"), None)
+    record.state = "succeeded"
+    record.result = saved["result"]
+    jobs._archive(record)
+    live_backend.plane.vm = VMJobs(
+        jobs.directory, command=jobs._command, environment=jobs._environment,
+        bundled=jobs._bundled, available=lambda: True,
+    )
+    page = open_page(qtbot, window, live_backend)
+    qtbot.waitUntil(lambda: page.jobs.rowCount() == 1, timeout=10000)
+    page.jobs.selectRow(0)
+    page.history_button.click()
+    view = window.pages["analytics"]
+    assert window.current_page == view and not view.timer.isActive()
+    assert view.data["job_id"] == record.job_id
+    assert view.table.rowCount() == 3 and view.node.count() == 3
+    samples = view.data["samples"]
+    assert samples[1]["nodes"][0]["cpu_percent"] is not None
+    assert samples[-1]["nodes"][0]["cpu_percent"] is None
+    assert samples[-1]["nodes"][2]["rss_bytes"] is None
+    assert view.plot.svg.count("<circle") == 4 and view.plot.svg.count("<line") == 2
+    view.metric_box.setCurrentIndex(view.metric_box.findData("cpu_percent"))
+    assert view.plot.svg.count("<circle") == 2 and view.plot.svg.count("<line") == 1
+    view.metric_box.setCurrentIndex(view.metric_box.findData("rx_bytes"))
+    assert view.plot.svg.count("<circle") == 4
+    view.metric_box.setCurrentIndex(view.metric_box.findData("overlay_allocated_bytes"))
+    assert view.plot.svg.count("<circle") == 4
+    view.node.setCurrentIndex(1)
+    assert not view.plot.svg and not view.save_graph.isEnabled()
+    view.refresh_button.click()
+    qtbot.waitUntil(lambda: "samples" in view.data, timeout=10000)
+    assert view.timer.isActive() and "job_id" not in view.data
+
+
 def test_running_job_can_be_cancelled(window, qtbot, live_backend, tmp_path) -> None:
     install_fake(live_backend, tmp_path, behavior="hang")
     page = open_page(qtbot, window, live_backend)

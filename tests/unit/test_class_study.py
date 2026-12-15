@@ -8,6 +8,25 @@ from polmon_l1_vm.seed import seed_documents
 study = runpy.run_path(str(Path(__file__).parents[2] / "scripts/compare-classes.py"))
 
 
+def test_savings_use_each_paired_baseline_and_keep_disagreements():
+    path = Path(__file__).parents[2] / "scripts/analyze-paired.py"
+    compare = runpy.run_path(str(path))["compare"]
+    rows = [
+        {"block": block, "arm": arm, "status": "measured", "ready_seconds": duration,
+         "answers": {"peer": ok}}
+        for block, arm, duration, ok in (
+            (1, "manual", 2, True), (1, "optimized", 4, False),
+            (2, "manual", 10, True), (3, "optimized", 4, True), (3, "manual", 8, True),
+        )
+    ]
+    groups = {g["arm"]: g for g in compare(rows, 3)}
+    manual = groups["manual"]
+    assert manual["missing"] == [2] and manual["different_answers"] == 1
+    assert manual["metrics"]["saved_seconds"]["statistics"]["mean"] == 1
+    assert manual["metrics"]["reduction_percent"]["statistics"]["mean"] == -25
+    assert groups["l2"]["metrics"]["saved_seconds"]["statistics"] is None
+
+
 def test_blocked_effects_keep_negatives_and_exclude_missing_references():
     def run(block, arm, duration, ok):
         return {"arm": arm, "block": block, "status": "measured", "ready_seconds": duration,
@@ -23,6 +42,9 @@ def test_blocked_effects_keep_negatives_and_exclude_missing_references():
     assert opt["measured"] == 2 and opt["all_reachable"] == 1
     assert opt["against_l1"] == {"observations": 3, "different": 1}
     assert opt["paired_minus_l1_ready_seconds"]["mean"] == -3
+    assert opt["paired_ready_effect"] == {
+        "blocks": 1, "faster": 1, "slower": 0, "ties": 0, "net_faster_fraction": 1,
+    }
     assert "against_l1" not in summary["l2"]
 
 

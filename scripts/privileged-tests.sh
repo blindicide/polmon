@@ -4,8 +4,8 @@
 # Snapshots the default route, the host's non-lab interfaces, iptables rules and the nft ruleset
 # structure (counters and set elements omitted) before and after pytest, then fails if anything
 # differs, if any platform-owned namespace or interface remains, or if a new lab process outlived
-# the run (a process of this user outside the host network namespace, or any
-# `ip netns exec polmon…` launcher). Requires passwordless sudo that is authorised for laboratory
+# the run (including orphaned descendants and `ip netns exec polmon…` launchers).
+# Requires passwordless sudo that is authorised for laboratory
 # networking only (see SECURITY.md).
 # Usage: scripts/privileged-tests.sh [pytest selection, default: -m privileged]
 #        scripts/privileged-tests.sh -- COMMAND [ARGS...]   (guard any command, e.g. a GUI demo)
@@ -40,16 +40,13 @@ leftovers() {
 }
 
 lab_processes() {
-  local host dir args ns launcher='ip netns exec polmon[0-9a-f]{8}n'
-  host="$(readlink /proc/self/ns/net)"
+  local dir args launcher='ip netns exec polmon[0-9a-f]{8}n'
   for dir in /proc/[0-9]*; do
-    args="$(tr '\0' ' ' < "$dir/cmdline" 2>/dev/null)" || continue
+    args="$(tr '\0' ' ' 2>/dev/null < "$dir/cmdline")" || continue
     # Skip empty (kernel) command lines and this script, whose arguments may name a launcher.
     [[ -n "$args" && "$args" != *privileged-tests.sh* ]] || continue
-    # Another user's namespace link is unreadable; launchers are still found by command line.
-    ns="$(readlink "$dir/ns/net" 2>/dev/null)" || ns=""
-    if [[ ( -n "$ns" && "$ns" != "$host" ) || "$args" =~ $launcher ]]; then
-      echo "${dir#/proc/} ${ns:-?} ${args:0:160}"
+    if [[ "$args" =~ $launcher ]]; then
+      echo "${dir#/proc/} ${args:0:160}"
     fi
   done | sort
 }
@@ -69,10 +66,10 @@ cd "$root"
 status=0
 if [[ "${1:-}" == "--" ]]; then
   shift
-  "$@" || status=$?
+  "$python" "$root/scripts/check-lab-children.py" "$@" || status=$?
 else
   if [[ $# -eq 0 ]]; then set -- -m privileged; fi
-  "$python" -m pytest "$@" || status=$?
+  "$python" "$root/scripts/check-lab-children.py" "$python" -m pytest "$@" || status=$?
 fi
 snapshot > "$workdir/after"
 

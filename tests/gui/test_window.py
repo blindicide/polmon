@@ -40,6 +40,26 @@ def test_version_contract_and_headless_self_test(capsys) -> None:
     assert not survivors
 
 
+def test_settings_follow_menus_and_preserve_reconnect_delay(window):
+    from polmon.client.mainwindow import LOST_POLL_INTERVAL_MS
+
+    window.navigate("settings")
+    page = window.pages["settings"]
+    page.interval.setValue(12)
+    assert window.poll_timer.interval() == 12000
+    assert window.settings.value("connection/poll_seconds") == 12
+    window.set_theme("dark")
+    assert page.appearance.currentData() == "dark"
+    page.appearance.setCurrentIndex(page.appearance.findData("light"))
+    page.appearance.activated.emit(page.appearance.currentIndex())
+    assert window.theme_actions["light"].isChecked()
+    window.session.set_state(ConnectionState.LOST)
+    window.poll_timer.setInterval(LOST_POLL_INTERVAL_MS)
+    page.interval.setValue(9)
+    assert window.poll_timer.interval() == LOST_POLL_INTERVAL_MS
+    assert window.settings.value("connection/poll_seconds") == 9
+
+
 def test_title_shows_version_and_theme_toggles(window, qtbot) -> None:
     assert window.windowTitle() == f"polmon {__version__}"
     light = QApplication.palette().color(QPalette.ColorRole.Window).name()

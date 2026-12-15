@@ -59,6 +59,7 @@ from polmon.client.pages.logs import LogsPage
 from polmon.client.pages.packets import PacketsPage
 from polmon.client.pages.reports import ReportsPage
 from polmon.client.pages.scenarios import ScenariosPage
+from polmon.client.pages.settings import SettingsPage
 from polmon.client.pages.telemetry import TelemetryPage
 from polmon.client.pages.topologies import TopologiesPage
 from polmon.client.pages.traffic import TrafficPage
@@ -86,7 +87,6 @@ ACCESSIBLE_KINDS = (
     QScrollArea,
     QAbstractItemView,
 )
-POLL_INTERVAL_MS = 3000
 MAX_RECENT_URLS = 8
 LOST_POLL_INTERVAL_MS = 5000
 PAGES = (
@@ -105,6 +105,7 @@ PAGES = (
     OptimizerPage,
     ComparisonPage,
     TrafficPage,
+    SettingsPage,
 )
 PAGE_SHORTCUTS = {
     "dashboard": "Ctrl+1",
@@ -330,7 +331,7 @@ class MainWindow(QMainWindow):
         # Polish before adding rows: the item size then includes the theme's padding. Rows added
         # to an unpolished list were laid out 14 px apart but drawn 30 px tall (overlapping).
         self.navigation.ensurePolished()
-        self.navigation.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.navigation.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.stack = QStackedWidget()
         self.pages: dict[str, Page] = {}
         self._page_order: list[Page] = []
@@ -403,7 +404,14 @@ class MainWindow(QMainWindow):
         self.progress.cancel_requested.connect(self.context.cancel_operation)
 
         self.poll_timer = QTimer(self)
-        self.poll_timer.setInterval(POLL_INTERVAL_MS)
+        self.preferences = self.pages["settings"]
+        self.preferences.language_requested.connect(self.set_language)
+        self.preferences.theme_requested.connect(self.set_theme)
+        self.preferences.interval_changed.connect(self._set_poll_interval)
+        analytics_timer = self.pages["analytics"].timer
+        analytics_timer.setInterval(self.preferences.interval.value() * 1000)
+        self.preferences.interval_changed.connect(analytics_timer.setInterval)
+        self.poll_timer.setInterval(self.preferences.interval.value() * 1000)
         self.poll_timer.timeout.connect(self.poll)
 
         self.session.logged.connect(self._append_log)
@@ -975,10 +983,14 @@ class MainWindow(QMainWindow):
         session.set_deployments(result["deployments"])  # type: ignore[arg-type]
         if result.get("experiments") is not None:
             session.set_experiments(result["experiments"])  # type: ignore[arg-type]
-        self.poll_timer.setInterval(POLL_INTERVAL_MS)
+        self.poll_timer.setInterval(self.preferences.interval.value() * 1000)
         if not self.poll_timer.isActive():
             self.poll_timer.start()
         self._update_status()
+
+    def _set_poll_interval(self, milliseconds: int) -> None:
+        if self.session.state is not ConnectionState.LOST:
+            self.poll_timer.setInterval(milliseconds)
 
     def _poll_failed(self, error: BaseException, initial: bool) -> None:
         self._poll_handle = None
@@ -1173,6 +1185,7 @@ class MainWindow(QMainWindow):
         assert isinstance(app, QApplication)
         effective = theme.apply(app, preference)
         self.settings.setValue("view/theme", preference)
+        self.preferences.select_theme(preference)
         if preference in self.theme_actions:
             self.theme_actions[preference].setChecked(True)
         if preference == "system":

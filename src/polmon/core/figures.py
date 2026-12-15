@@ -53,7 +53,8 @@ def topology_svg(topology: dict, title: str) -> str:
     return "".join(lines) + "</g></svg>"
 
 
-def interval_svg(result: dict, metric: str) -> str:
+def interval_svg(result: dict, metric: str, *, unit: str | None = None,
+                 caption: str = "Mean across runs · bars: 95% bootstrap CI when available") -> str:
     """Horizontal mean and bootstrap CI plot; the axis always includes zero."""
     groups = result["groups"]
     samples = [g["metrics"][metric]["statistics"] for g in groups]
@@ -71,6 +72,10 @@ def interval_svg(result: dict, metric: str) -> str:
     kind = result["manifest"]["benchmark"]
     status = "complete" if result["complete"] else "INCOMPLETE"
     title = f"{kind} · {escape(metric)} · {status}"
+    if unit:
+        title = f"{escape(kind)}, {escape(unit)}"
+        if not result["complete"]:
+            title += " · неполная серия"
     height = 145 + 40 * len(groups)
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 {height}" '
@@ -78,7 +83,7 @@ def interval_svg(result: dict, metric: str) -> str:
         f"<title>{title}</title>",
         '<rect width="100%" height="100%" fill="white"/>',
         f'<text x="20" y="26" font-size="18">{title}</text>',
-        '<text x="20" y="51">Mean across runs · bars: 95% bootstrap CI when available</text>',
+        f'<text x="20" y="51">{escape(caption)}</text>',
     ]
     for i in range(5):
         tick = low + span * i / 4
@@ -89,13 +94,14 @@ def interval_svg(result: dict, metric: str) -> str:
         ]
     for i, (group, sample) in enumerate(zip(groups, samples, strict=True)):
         y = 90 + i * 40
-        size = group["size"]
+        size = group.get("size", {})
         label = {
-            "endpoint_count": "L0", "namespace_count": "L1", "l0_count": "L0", "l1_count": "L1"
+            "endpoint_count": "L0", "namespace_count": "L1", "l0_count": "L0", "l1_count": "L1",
+            "guest_count": "L2",
         }
-        name = " + ".join(f"{n} {label[key]}" for key, n in size.items())
+        name = escape(group.get("label") or " + ".join(f"{n} {label[k]}" for k, n in size.items()))
         lines.append(f'<text x="20" y="{y + 5}">{name}</text>')
-        value = "unavailable"
+        value = "нет данных" if unit else "unavailable"
         if sample:
             value = f"{sample['mean']:.6g} (n={sample['n']})"
             if interval := sample["bootstrap_mean_ci95"]:

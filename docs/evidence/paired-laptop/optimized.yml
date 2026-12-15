@@ -1,0 +1,46 @@
+id: paired-echo
+address_space: lab-profile
+networks:
+- id: benchmark
+  ipv4_subnet: 192.168.239.0/24
+nodes:
+- id: node-000
+  name: node-000
+  uuid: 1ea409c2-1616-461b-a87a-f53a4d89a36b
+  class: l1
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:00
+    ipv4: 192.168.239.1
+  services: []
+- id: node-001
+  name: node-001
+  uuid: 693cb30f-095e-4a7d-80f5-ee344309d152
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:01
+    ipv4: 192.168.239.2
+  services: []
+- id: node-002
+  name: node-002
+  uuid: 477e7c9d-9206-4490-a08b-cd4a84bb4b27
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:02
+    ipv4: 192.168.239.3
+  services: []
+- id: node-003
+  name: node-003
+  uuid: 1af5558d-b253-40b9-8996-f1f726deb9de
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:03
+    ipv4: 192.168.239.4
+  services: []
