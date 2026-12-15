@@ -143,6 +143,7 @@ SHORTCUTS = (
     ("Ctrl+Shift+L", "shortcut.log"),
     ("Ctrl+Shift+U", "shortcut.language"),
     ("F1", "shortcut.help"),
+    ("Shift+F1", "shortcut.page_help"),
     ("Ctrl+Q", "shortcut.quit"),
 )
 # Backend features an older backend may lack (poll degrades instead of failing).
@@ -598,6 +599,7 @@ class MainWindow(QMainWindow):
         self.addAction(log_action)
 
         help_menu = self._menu("menu.help")
+        self._action(help_menu, "action.page_help", "Shift+F1", self.show_page_help)
         self._action(help_menu, "action.shortcuts", "F1", self.show_shortcuts)
         self._action(help_menu, "action.about", None, self.show_about)
 
@@ -1207,6 +1209,17 @@ class MainWindow(QMainWindow):
         self.set_theme("light" if theme.current() == "dark" else "dark")
 
     # -- dialogs ------------------------------------------------------------------------------
+
+    def show_page_help(self) -> None:
+        page = self.current_page.key
+        box = QMessageBox(self)
+        box.setObjectName("pageHelpDialog")
+        box.setWindowTitle(tr("shortcut.page_help"))
+        box.setTextFormat(Qt.TextFormat.PlainText)
+        box.setText(tr(f"page.{page}.title"))
+        box.setInformativeText(tr(f"help.{page}"))
+        box.addButton(tr("common.close"), QMessageBox.ButtonRole.AcceptRole)
+        box.exec()
 
     def show_shortcuts(self) -> None:
         rows = "".join(

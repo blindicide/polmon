@@ -370,6 +370,7 @@ def required_families() -> dict[str, set[str]]:
         "yaml": {f"backend.yaml.{code}" for _, code in YAML_PROBLEMS} | {"backend.yaml.syntax"},
         "status": {f"status.{value}" for value in statuses},
         "pages": {f"page.{key}.{part}" for key in pages for part in ("title", "subtitle")},
+        "page help": {f"help.{key}" for key in pages},
         "comparison": {f"compare.{key}" for key in (
             "empty", "compared", "partial", "incomparable", "compatible", "different",
             "unavailable", "duration_seconds", "peak_process_rss_bytes", "captured_bytes",

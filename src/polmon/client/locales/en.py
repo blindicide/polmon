@@ -7,6 +7,81 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "sidebar.connected": "Connected\n{url}",
     "sidebar.disconnected": "Not connected",
     "page.dashboard.title": "Dashboard",
+    "action.page_help": "&Page help",
+    "shortcut.page_help": "Show help for the current page",
+    "help.dashboard": (
+        "Choose local mode for L0 or connect to a Linux backend. Check the backend name and "
+        "available memory before deploying. The response time here measures the management "
+        "connection, not the lab endpoints."
+    ),
+    "help.topologies": (
+        "Open YAML or create nodes in the editor. Attach interfaces to segments, check addresses "
+        "and validate (Ctrl+Shift+V). Double-click an error to jump to its line. Saving a file "
+        "and loading it on the backend are separate actions."
+    ),
+    "help.deployment": (
+        "Select a loaded topology and review its limits. Ctrl+D deploys it, Ctrl+Shift+D "
+        "destroys the selected deployment. Use Virtual machines for independent L2 guests. "
+        "Reset affects all regular deployments."
+    ),
+    "help.scenarios": (
+        "Select a topology, check initial conditions and run the scenario (Ctrl+R). Esc requests "
+        "cancellation. The built-in references run separately: five use the L0 engine and seven "
+        "evaluate synthetic traces."
+    ),
+    "help.console": (
+        "Connect to a Linux backend and select a deployed L1 node with a configured console. "
+        "Check the name and UUID on the tab. For an independent guest, use the screen viewer "
+        "under Virtual machines."
+    ),
+    "help.packets": (
+        "This page requires a supported isolated L1 pair. Check that the selected interface "
+        "belongs to the lab. An operation ID records an action, not delivery to the destination."
+    ),
+    "help.telemetry": (
+        "Choose an experiment and filter events. Select a row to inspect its fields. CSV includes "
+        "the visible rows. Check dropped and truncated frame counts before analyzing a capture."
+    ),
+    "help.logs": (
+        "Set the minimum severity and deployment or node ID. Select a record to see all fields. "
+        "To investigate a failure, save the filtered records with the time and experiment ID."
+    ),
+    "help.reports": (
+        "Choose a completed experiment and compare expected and observed results. Save JSON "
+        "for reanalysis or HTML for printing. Reloading inputs does not restore process memory."
+    ),
+    "help.benchmarks": (
+        "Check backend limits and finish active experiments. Choose size and repeat count. "
+        "Compare runs with the same workload and measurement method. A skipped run is not zero."
+    ),
+    "help.vm": (
+        "Experimental Linux/KVM workflow. Verify the image and plan before starting a job. "
+        "Set a positive viewing duration to inspect a guest. Checkpoints cover L2 only. "
+        "Recreating a saved job builds a new lab from the original settings."
+    ),
+    "help.analytics": (
+        "Select a node and metric. Traffic counters are cumulative; 100% CPU means one core. "
+        "A dash means no reading. SVG saves the selected chart, JSON the full history. "
+        "Choose Resume live data to leave the archive."
+    ),
+    "help.optimizer": (
+        "Specify required node capabilities and resource budgets. Review the proposal before "
+        "deployment. If the heuristic finds no solution, try exact search for a small problem. "
+        "Cost estimates are not measurements."
+    ),
+    "help.comparison": (
+        "Select reference and candidate experiments. Check initial conditions before comparing "
+        "steps and counters. Different capture points or truncation limit comparability. "
+        "Save the verified inputs to reproduce a run."
+    ),
+    "help.traffic": (
+        "Select a saved capture and filter by node, protocol or time. Check capture completeness. "
+        "The frame count in a window does not establish packet loss on a link."
+    ),
+    "help.settings": (
+        "Language, theme and polling interval are stored on this computer. The interval controls "
+        "client refreshes, not experiment sampling. After a disconnect, retries use five seconds."
+    ),
     "page.dashboard.subtitle": "Backend health, live resources and admission limits at a glance",
     "page.topologies.title": "Topologies",
     "page.topologies.subtitle": "Edit, validate and inspect laboratory topologies",

@@ -97,6 +97,24 @@ def test_pages_switch_with_navigation(window) -> None:
         assert window.current_page.key == key
 
 
+def test_offline_help_follows_page_and_language(window, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+
+    messages = []
+    monkeypatch.setattr(QMessageBox, "exec", lambda box: messages.append(
+        (box.text(), box.informativeText())
+    ))
+    action, = [a for a in window.actions() if a.objectName() == "action.page_help"]
+    assert action.shortcut() == QKeySequence("Shift+F1")
+    for language in ("ru", "en"):
+        window.set_language(language)
+        for key in window.pages:
+            window.navigate(key)
+            action.trigger()
+            assert messages[-1] == (tr(f"page.{key}.title"), tr(f"help.{key}"))
+    assert len(set(messages)) == len(window.pages) * 2
+
+
 def test_unreachable_backend_is_explained_and_ui_stays_live(window, qtbot) -> None:
     ticks = []
     timer = QTimer()

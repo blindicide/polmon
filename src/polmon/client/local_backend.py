@@ -563,6 +563,24 @@ class LocalBackendManager:
             return ""
 
 
+def _check_references(result: dict) -> None:
+    """Сверяет эталоны поставки по отдельности, включая происхождение и очистку."""
+    from polmon.scenarios.references import CASES, ENGINE_CASES
+
+    rows = result["runs"]
+    if (len(rows) != len(CASES) or result["passed"] != len(CASES)
+            or {row["id"] for row in rows} != CASES.keys()):
+        raise LocalBackendError("Неполная серия эталонных опытов")
+    for row in rows:
+        name = row["id"]
+        _, _, inputs, expected = CASES[name]
+        source = "l0" if name in ENGINE_CASES else "synthetic_trace"
+        if (row["source"] != source or row["inputs"] != inputs or row["expected"] != expected
+                or row["observed"] != expected or row["cleanup_complete"] is not True
+                or row["error"] is not None or row["status"] != "passed"):
+            raise LocalBackendError(f"Расхождение в эталонном опыте: {name}")
+
+
 def packaged_workflow_self_test(
     executable: str | Path | None = None, *, state_directory: Path | None = None
 ) -> dict[str, object]:
@@ -594,6 +612,8 @@ def packaged_workflow_self_test(
         # whose Python child does the work, so sampling the launched PID would under-report.
         snapshot = client.resources().get("snapshot") or {}
         reset = client.reset_all()
+        references = client.evaluate_references()
+        _check_references(references)
         client.load_topology(_L1_TOPOLOGY)
         refusal = ""
         try:
@@ -617,6 +637,7 @@ def packaged_workflow_self_test(
             "report_status": report.get("status"),
             "markdown_bytes": len(markdown.encode("utf-8")),
             "reset": reset,
+            "references": references,
             "l1_refusal": refusal,
             "log_path": str(manager.log_path),
             "backend_rss_bytes": snapshot.get("process_rss_bytes")

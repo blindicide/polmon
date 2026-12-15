@@ -155,6 +155,7 @@ and the task bar flashes. The *Activity* dock (Ctrl+Shift+L) logs every operatio
 | Ctrl+Shift+L | Show or hide the activity log |
 | Ctrl+Shift+U | Switch between Russian and English |
 | F1 | Show this list |
+| Shift+F1 | Show help for the current page |
 | Ctrl+Q | Quit |
 
 F1 shows the same list in the client (in the UI language). The theme follows the operating

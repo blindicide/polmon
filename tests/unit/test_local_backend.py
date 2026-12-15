@@ -127,6 +127,12 @@ def test_packaged_self_test_is_repeatable_and_leaves_operator_state_alone(
     for _ in range(2):  # a fixed experiment id must not collide with persisted history
         record = module.packaged_workflow_self_test()
         assert record["experiment_status"] == "succeeded"
+        references = record["references"]
+        assert references["passed"] == len(references["runs"]) == 12
+        assert sum(r["source"] == "l0" for r in references["runs"]) == 5
+        references["runs"][0]["cleanup_complete"] = False
+        with pytest.raises(module.LocalBackendError):
+            module._check_references(references)
     assert not (tmp_path / "operator").exists()
 
 
