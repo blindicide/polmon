@@ -2,7 +2,7 @@
 
 [Окружение и порядок](manifest.json) · [RSS до и после](raw.jsonl) ·
 [Вход модели](study.json) · [Контрольные ошибки](analysis/evaluation.json) ·
-[Профиль](analysis/profile.json)
+[Профиль](analysis/profile.json) · [Ошибки до и после запаса](analysis/errors.svg)
 
 Единица наблюдения — новый процесс Linux с пустым каталогом данных.
 После загрузки описания снимается исходный RSS контроллера. Второй отсчёт —

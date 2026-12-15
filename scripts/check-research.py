@@ -78,7 +78,8 @@ def verify_scaling(scratch):
               and max(0, row["after"] - row["before"]) == trial["incremental_memory_bytes"],
               "inconsistent idle memory measurement")
     run("calibrate-memory.py", source / "study.json", scratch / "idle")
-    compare_files(source / "analysis", scratch / "idle", ["evaluation.json", "profile.json"])
+    compare_files(source / "analysis", scratch / "idle",
+                  ["evaluation.json", "profile.json", "errors.svg"])
     print("PASS: L0 raw tables, scaling, held-out predictions, frontier and figures")
 
 
@@ -137,6 +138,35 @@ def verify_external():
         reachable = discrepancy(left["replies"] > 0, right["replies"] > 0, scale=1, tolerance=0)
         check(reachable == row["comparison"]["reachable"], "reachability mismatch")
     print(f"PASS: {len(archived)} archive analyses and {len(runs)} retained ns-3 pairs (no rerun)")
+
+
+def verify_namespace():
+    directory = EVIDENCE / "l1-laptop"
+    cases = ET.parse(directory / "junit.xml").findall(".//testcase")
+    skipped = [c.attrib["name"] for c in cases if c.find("skipped") is not None]
+    check(len(cases) == 6 and len(skipped) == 1 and "l1-console.yml" in skipped[0]
+          and all(c.find("failure") is None and c.find("error") is None for c in cases)
+          and load(directory / "run.json")["returncode"] == 0
+          and "host network unchanged" in (directory / "stderr.txt").read_text("utf-8"),
+          "inconsistent L1 qualification record")
+    topology = load_topology(ROOT / "examples/topologies/l1-two-node.yml")
+    samples = load(directory / "history.json")["samples"]
+    check(len(samples) == 2, "missing L1 readings")
+    # В YAML заданы только имена: UUID присваиваются при первом чтении.
+    expected = {n["node_id"]: n["node_uuid"] for n in samples[0]["nodes"]
+                if n["deployment"] == topology.id}
+    check(set(expected) == {n.id for n in topology.nodes} and len(set(expected.values())) == 2,
+          "inconsistent L1 identities")
+    for sample in samples:
+        nodes = {n["node_id"]: n for n in sample["nodes"] if n["deployment"] == topology.id}
+        check({k: n["node_uuid"] for k, n in nodes.items()} == expected
+              and nodes["server"]["rss_bytes"] > 0 and nodes["server"]["process_count"] >= 1
+              and nodes["client"]["rss_bytes"] is None, "incorrect L1 attribution")
+        deployment, = [d for d in sample["deployments"] if d["deployment"] == topology.id]
+        check(deployment["complete"] is False
+              and deployment["rss_bytes"] == nodes["server"]["rss_bytes"],
+              "inconsistent partial L1 aggregate")
+    print("PASS: L1 archive, 5 passed and 1 skipped; partial RSS retained")
 
 
 def verify_desktop_guests():
@@ -216,5 +246,6 @@ if __name__ == "__main__":
         verify_scaling(scratch)
         verify_references(scratch)
         verify_external()
+        verify_namespace()
         verify_desktop_guests()
         verify_plans(scratch)
