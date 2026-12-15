@@ -64,7 +64,10 @@ def inspect_displays(directory: Path) -> dict:
         if not sockets or not state.get("ready"):
             continue
         try:
-            with tempfile.NamedTemporaryFile(dir=sockets, suffix=".ppm") as target:
+            # В Windows кадр должен открываться по имени до выхода из контекста.
+            with tempfile.NamedTemporaryFile(
+                dir=sockets, suffix=".ppm", delete_on_close=False,
+            ) as target:
                 qmp.command(
                     str(sockets / f"{node}.qmp"), "screendump", timeout=2,
                     arguments={"filename": target.name},
