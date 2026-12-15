@@ -243,3 +243,49 @@ jobs:
           "|---|---:|---|" >> $env:GITHUB_STEP_SUMMARY
           "| $($exe.Name) | $($exe.Length) | ``$actual`` |" >> $env:GITHUB_STEP_SUMMARY
           "| $($zip.Name) | $($zip.Length) | ``$zipActual`` |" >> $env:GITHUB_STEP_SUMMARY
+      - name: Проверить замену версии и удаление обеих форм поставки
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = "https://github.com/blindicide/polmon/releases/download/v0.7.2"
+          $old = @{
+            "polmon-0.7.2-windows-x64.exe" = "2aba423fb5e6394b81feb8a1da0d97921f17c89dda1ebfb375b8d6f5ae86201a"
+            "polmon-0.7.2-windows-x64-portable.zip" = "7e38084e9b2961dd3ad2ccef49d648f18448a91971f6eadb8b950996f3adedb0"
+          }
+          $root = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP "polmon-replace")
+          foreach ($name in $old.Keys) {
+            $path = Join-Path $root.FullName $name
+            Invoke-WebRequest "$base/$name" -OutFile $path
+            if ((Get-FileHash $path -Algorithm SHA256).Hash -ne $old[$name]) {
+              throw "Неверная контрольная сумма $name"
+            }
+          }
+          $exe = Get-ChildItem artifact/polmon-*-windows-x64.exe | Select-Object -First 1
+          $zip = Get-ChildItem artifact/polmon-*-windows-x64-portable.zip | Select-Object -First 1
+          $version = $exe.Name -replace '^polmon-(.+)-windows-x64\.exe$', '$1'
+          $report = Join-Path $root.FullName 'report.json'
+          Set-Content $report '{"status":"preserved"}'
+          foreach ($kind in 'exe','zip') {
+            $app = Join-Path $root.FullName "installed-$kind"
+            foreach ($target in '0.7.2',$version) {
+              $previous = $target -eq '0.7.2'
+              if ($kind -eq 'exe') {
+                $source = if ($previous) { Join-Path $root.FullName "polmon-0.7.2-windows-x64.exe" } else { $exe.FullName }
+                New-Item -ItemType Directory -Path $app -Force | Out-Null
+                $program = Join-Path $app 'polmon-client.exe'
+                Copy-Item $source $program -Force
+              } else {
+                $source = if ($previous) { Join-Path $root.FullName "polmon-0.7.2-windows-x64-portable.zip" } else { $zip.FullName }
+                if (Test-Path $app) { Remove-Item -LiteralPath $app -Recurse -Force }
+                Expand-Archive -Path $source -DestinationPath $app
+                $program = (Get-ChildItem "$app/*/polmon-client.exe" | Select-Object -First 1).FullName
+              }
+              $actual = & $program --version
+              if ($LASTEXITCODE -ne 0 -or $actual -ne "polmon $target") { throw "Неверная версия $kind" }
+              "$kind : $actual"
+            }
+            Remove-Item -LiteralPath $app -Recurse -Force
+            if ((Test-Path $app) -or (Get-Content $report) -ne '{"status":"preserved"}') {
+              throw "Ошибка удаления $kind"
+            }
+          }

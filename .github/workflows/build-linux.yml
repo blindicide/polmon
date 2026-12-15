@@ -89,42 +89,66 @@ jobs:
           xvfb-run -a "$client" --smoke-start 3 | tee linux-smoke.txt
           grep -q 'smoke-start: PASS platform=xcb' linux-smoke.txt
           python scripts/check-packaged-restart.py "$backend" linux-restart.json
+      - name: Проверить пакеты предыдущего выпуска для обновления
+        run: |
+          mkdir previous
+          cd previous
+          for file in polmon-client_0.7.2_amd64.deb polmon-client-0.7.2-1.x86_64.rpm; do
+            curl --fail --location --retry 3 --remote-name \
+              "https://github.com/blindicide/polmon/releases/download/v0.7.2/$file"
+          done
+          sha256sum --check --strict <<'SUMS'
+          a0558c0e49682f7e1617d82137c14c9991a3ec02e196cffc68a69b1e4fe44315  polmon-client_0.7.2_amd64.deb
+          2897167e3376abf0d82ae5ff67793d3de5f49dcb189b81af3a6a1cd283c079d5  polmon-client-0.7.2-1.x86_64.rpm
+          SUMS
       - name: Install, exercise, upgrade and remove in clean Debian and RPM environments
         run: |
-          docker run --rm -v "$PWD/dist:/packages:ro" debian:12.12-slim bash -euc '
+          version="$(python -c 'from polmon.version import __version__; print(__version__)')"
+          options=(--rm -v "$PWD/dist:/packages:ro" -v "$PWD/previous:/previous:ro" -e "VERSION=$version")
+          docker run "${options[@]}" debian:12.12-slim bash -euc '
             apt-get update -qq
-            apt-get install -y -qq /packages/polmon-client_*.deb
             export QT_QPA_PLATFORM=offscreen
+            apt-get install -y -qq /previous/polmon-client_*.deb
+            test "$(polmon-client --version)" = "polmon 0.7.2"
+            mkdir -p /home/operator/polmon-data /home/operator/.config/polmon
+            printf keep > /home/operator/polmon-data/result
+            printf keep > /home/operator/.config/polmon/settings
+            apt-get install -y -qq /packages/polmon-client_*.deb
+            test "$(polmon-client --version)" = "polmon $VERSION"
+            echo "DEB: 0.7.2 -> $VERSION"
             polmon-client --run-vm bundle-check
             polmon-client --self-test
             polmon-client --local-backend-self-test
             test -x /usr/bin/polmon-backend
             test "$(polmon-backend --version)" = "$(polmon-client --version)"
-            mkdir -p /home/operator/polmon-data /home/operator/.config/polmon
-            printf keep > /home/operator/polmon-data/result
-            printf keep > /home/operator/.config/polmon/settings
             apt-get install -y -qq --reinstall /packages/polmon-client_*.deb
             polmon-client --local-backend-self-test
             apt-get remove -y -qq polmon-client
             test ! -e /usr/bin/polmon-client
+            test ! -e /usr/bin/polmon-backend
             test "$(cat /home/operator/polmon-data/result)" = keep
             test "$(cat /home/operator/.config/polmon/settings)" = keep
           ' | tee deb-install-evidence.txt
-          docker run --rm -v "$PWD/dist:/packages:ro" fedora:44 bash -euc '
-            dnf -y -q install /packages/polmon-client-*.rpm
+          docker run "${options[@]}" fedora:44 bash -euc '
             export QT_QPA_PLATFORM=offscreen
+            dnf -y -q install /previous/polmon-client-*.rpm
+            test "$(polmon-client --version)" = "polmon 0.7.2"
+            mkdir -p /home/operator/polmon-data /home/operator/.config/polmon
+            printf keep > /home/operator/polmon-data/result
+            printf keep > /home/operator/.config/polmon/settings
+            dnf -y -q upgrade /packages/polmon-client-*.rpm
+            test "$(polmon-client --version)" = "polmon $VERSION"
+            echo "RPM: 0.7.2 -> $VERSION"
             polmon-client --run-vm bundle-check
             polmon-client --self-test
             polmon-client --local-backend-self-test
             test -x /usr/bin/polmon-backend
             test "$(polmon-backend --version)" = "$(polmon-client --version)"
-            mkdir -p /home/operator/polmon-data /home/operator/.config/polmon
-            printf keep > /home/operator/polmon-data/result
-            printf keep > /home/operator/.config/polmon/settings
             rpm -Uvh --replacepkgs /packages/polmon-client-*.rpm
             polmon-client --local-backend-self-test
             dnf -y -q remove polmon-client
             test ! -e /usr/bin/polmon-client
+            test ! -e /usr/bin/polmon-backend
             test "$(cat /home/operator/polmon-data/result)" = keep
             test "$(cat /home/operator/.config/polmon/settings)" = keep
           ' | tee rpm-install-evidence.txt
