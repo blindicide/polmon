@@ -18,7 +18,7 @@ permissions:
 
 concurrency:
   group: vm-gate-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   PYTHONUTF8: "1"
@@ -28,7 +28,7 @@ jobs:
   vm-gate:
     name: KVM guests (userns + netns)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -80,6 +80,25 @@ jobs:
             exit 0
           fi
           exit $code
+      - name: Проверить смешанный стенд при десятиминутном наблюдении и откате ВМ
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PYTHONPATH: addons/l1-vm/src
+        run: |
+          status=$(.venv/bin/python -c 'import json; print(json.load(open("vm-gate-evidence/summary.json"))["status"])')
+          if [[ "$status" != PASS ]]; then
+            echo "::warning::NOT RUN — нет подтверждения обоих режимов KVM"
+            exit 0
+          fi
+          work="$RUNNER_TEMP/endurance"
+          scripts/privileged-tests.sh -- .venv/bin/python -m polmon_l1_vm.cli run \
+            --manifest examples/vm/alpine-3.24.1-manifest.json --image "$RUNNER_TEMP/alpine.qcow2" \
+            --topology examples/topologies/three-classes.yml --directory "$work" --mode userns \
+            --checkpoint --disk-mb 1536 --hold-seconds 600 \
+            > vm-gate-evidence/endurance.json 2> vm-gate-evidence/endurance-cleanup.txt
+          test -d "$work"
+          test -z "$(ls -A "$work")"
+          .venv/bin/python scripts/verify-endurance.py vm-gate-evidence/endurance.json
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
