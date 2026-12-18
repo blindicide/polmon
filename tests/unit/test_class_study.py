@@ -79,3 +79,19 @@ def test_same_endpoints_and_source_only_guest_instrumentation():
         seed = seed_documents(node, guests, peer_report=True)["user-data"]
         assert ("polmon-pings.py" in seed) == (i == 0)
         assert "polmon-pings.py" not in seed_documents(node, guests)["user-data"]
+
+
+def test_native_comparison_preserves_loss_missing_rtt_and_service_failure():
+    native = runpy.run_path(str(Path(__file__).parents[2] / "scripts/compare-native.py"))
+    rows = [{"block": block, "arm": arm, "cleanup": True, "http": True,
+             "ping": {"transmitted": 5, "received": 5, "loss_percent": 0, "rtt_avg_ms": 0.05}}
+            for block, arm in native["order"]()]
+    hybrid = [row for row in rows if row["arm"] == "manual"]
+    hybrid[0]["ping"].update(received=0, loss_percent=100, rtt_avg_ms=None)
+    hybrid[1]["http"] = False
+    hybrid[2]["ping"]["rtt_avg_ms"] = 0.2
+    metrics = native["analyze"](rows)
+    assert metrics["loss_percent"]["pairs"][0]["normalized_error"] == 1
+    assert metrics["http"]["pairs"][1]["status"] == "different"
+    assert metrics["rtt_avg_ms"]["counts"] == {"unavailable": 1, "different": 1, "compatible": 8}
+    assert metrics["rtt_avg_ms"]["paired_delta_ms"]["n"] == 9
