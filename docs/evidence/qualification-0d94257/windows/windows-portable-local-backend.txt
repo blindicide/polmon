@@ -1,0 +1,392 @@
+{
+  "backend": "synthetic",
+  "backend_killed": {
+    "exit_code": 1,
+    "pid": 5032,
+    "url": "http://127.0.0.1:64363"
+  },
+  "backend_pid": 5344,
+  "backend_rss_bytes": 75030528,
+  "experiment_status": "succeeded",
+  "l1_refusal": "Local backend supports L0 synthetic nodes only; L1/L2 requires a polmon backend on a Linux host with network namespace privileges.",
+  "label": "Local backend \u2014 L0 only",
+  "launcher_rss_bytes": 75038720,
+  "log_path": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\polmon-local-self-test-xuk2w0p9\\sessions\\20261218T194534Z-8036-351666\\polmon-backend.log",
+  "markdown_bytes": 6105,
+  "normal_stop_exit_code": 0,
+  "references": {
+    "definitions_sha256": "b4c598bb2b796faffd257bd78c3454964f8b1e341b38ea5576510d23d40a38ac",
+    "evaluation": "exact metric equality and empty state after cleanup",
+    "passed": 12,
+    "polmon_version": "1.0.0rc1",
+    "runs": [
+      {
+        "cleanup_complete": true,
+        "diagram": "n1 \u2500\u2500 a \u2500\u2500 n2",
+        "error": null,
+        "expected": {
+          "frames": 6,
+          "replies": 2
+        },
+        "finished_at": "2026-12-18T19:45:35.753050+00:00",
+        "id": "normal",
+        "inputs": {
+          "echoes": 2
+        },
+        "observed": {
+          "frames": 6,
+          "replies": 2
+        },
+        "source": "l0",
+        "started_at": "2026-12-18T19:45:35.751651+00:00",
+        "status": "passed",
+        "theory": {
+          "en": "After address resolution a second echo exchange needs only two frames.",
+          "ru": "\u041f\u043e\u0441\u043b\u0435 \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043d\u0438\u044f \u0430\u0434\u0440\u0435\u0441\u0430 \u043f\u043e\u0432\u0442\u043e\u0440\u043d\u044b\u0439 \u043e\u0431\u043c\u0435\u043d \u0442\u0440\u0435\u0431\u0443\u0435\u0442 \u0442\u043e\u043b\u044c\u043a\u043e \u0434\u0432\u0443\u0445 \u043a\u0430\u0434\u0440\u043e\u0432 \u044d\u0445\u0430."
+        }
+      },
+      {
+        "cleanup_complete": true,
+        "diagram": "n1 \u2500\u2500 a \u2500\u2500 n2",
+        "error": null,
+        "expected": {
+          "arp_exchanges": 1,
+          "cache_entries": 1
+        },
+        "finished_at": "2026-12-18T19:45:35.753050+00:00",
+        "id": "resolution",
+        "inputs": {
+          "echoes": 2
+        },
+        "observed": {
+          "arp_exchanges": 1,
+          "cache_entries": 1
+        },
+        "source": "l0",
+        "started_at": "2026-12-18T19:45:35.753050+00:00",
+        "status": "passed",
+        "theory": {
+          "en": "The first request populates an empty ARP cache. The second reuses it.",
+          "ru": "\u041f\u0435\u0440\u0432\u044b\u0439 \u0437\u0430\u043f\u0440\u043e\u0441 \u0437\u0430\u043f\u043e\u043b\u043d\u044f\u0435\u0442 \u043f\u0443\u0441\u0442\u043e\u0439 \u043a\u044d\u0448 ARP. \u041f\u043e\u0432\u0442\u043e\u0440\u043d\u044b\u0439 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0435\u0442 \u0437\u0430\u043f\u0438\u0441\u044c."
+        }
+      },
+      {
+        "cleanup_complete": true,
+        "diagram": "n1 \u2500\u2500 a \u2573 b \u2500\u2500 n2",
+        "error": null,
+        "expected": {
+          "blocked": true,
+          "delivered": 0
+        },
+        "finished_at": "2026-12-18T19:45:35.753050+00:00",
+        "id": "segmentation",
+        "inputs": {
+          "segments": [
+            "a",
+            "b"
+          ]
+        },
+        "observed": {
+          "blocked": true,
+          "delivered": 0
+        },
+        "source": "l0",
+        "started_at": "2026-12-18T19:45:35.753050+00:00",
+        "status": "passed",
+        "theory": {
+          "en": "Isolated segments without a route do not deliver frames to one another.",
+          "ru": "\u0414\u0432\u0430 \u0440\u0430\u0437\u0434\u0435\u043b\u044c\u043d\u044b\u0445 \u0441\u0435\u0433\u043c\u0435\u043d\u0442\u0430 \u0431\u0435\u0437 \u043c\u0430\u0440\u0448\u0440\u0443\u0442\u0430 \u043d\u0435 \u0434\u043e\u0441\u0442\u0430\u0432\u043b\u044f\u044e\u0442 \u043a\u0430\u0434\u0440\u044b \u0434\u0440\u0443\u0433 \u0434\u0440\u0443\u0433\u0443."
+        }
+      },
+      {
+        "cleanup_complete": true,
+        "diagram": "trace \u2192 evaluator \u2192 metrics",
+        "error": null,
+        "expected": {
+          "availability": 0.75
+        },
+        "finished_at": "2026-12-18T19:45:35.753050+00:00",
+        "id": "availability",
+        "inputs": {
+          "success": [
+            true,
+            true,
+            false,
+            true
+          ]
+        },
+        "observed": {
+          "availability": 0.75
+        },
+        "source": "synthetic_trace",
+        "started_at": "2026-12-18T19:45:35.753050+00:00",
+        "status": "passed",
+        "theory": {
+          "en": "Availability is the fraction of successful responses in the supplied trace.",
+          "ru": "\u0414\u043e\u0441\u0442\u0443\u043f\u043d\u043e\u0441\u0442\u044c \u2014 \u0434\u043e\u043b\u044f \u0443\u0441\u043f\u0435\u0448\u043d\u044b\u0445 \u043e\u0442\u0432\u0435\u0442\u043e\u0432 \u0432 \u0437\u0430\u0434\u0430\u043d\u043d\u043e\u0439 \u043f\u043e\u0441\u043b\u0435\u0434\u043e\u0432\u0430\u0442\u0435\u043b\u044c\u043d\u043e\u0441\u0442\u0438."
+        }
+      },
+      {
+        "cleanup_complete": true,
+        "diagram": "trace \u2192 evaluator \u2192 metrics",
+        "error": null,
+        "expected": {
+          "peak_to_median": 5
+        },
+        "finished_at": "2026-12-18T19:45:35.753050+00:00",
+        "id": "burst",
+        "inputs": {
+          "frames_per_second": [
+            4,
+            4,
+            20,
+            4,
+            4
+          ]
+        },
+        "observed": {
+          "peak_to_median": 5.0
+        },
+        "source": "synthetic_trace",
+        "started_at": "2026-12-18T19:45:35.753050+00:00",
+        "status": "passed",
+        "theory": {
+          "en": "The peak-to-median ratio describes a transient burst in equal time windows.",
+          "ru": "\u041e\u0442\u043d\u043e\u0448\u0435\u043d\u0438\u0435 \u043c\u0430\u043a\u0441\u0438\u043c\u0443\u043c\u0430 \u043a \u043c\u0435\u0434\u0438\u0430\u043d\u0435 \u043f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0435\u0442 \u043a\u0440\u0430\u0442\u043a\u043e\u0432\u0440\u0435\u043c\u0435\u043d\u043d\u044b\u0439 \u0432\u0441\u043f\u043b\u0435\u0441\u043a \u043d\u0430\u0433\u0440\u0443\u0437\u043a\u0438."
+        }
+      },
+      {
+        "cleanup_complete": true,
+        "diagram": "trace \u2192 evaluator \u2192 metrics",
+        "error": null,
+        "expected": {
+          "mismatches": 1
+        },
+        "finished_at": "2026-12-18T19:45:35.753050+00:00",
+        "id": "identity",
+        "inputs": {
+          "inventory": {
+            "a": "x",
+            "b": "y"
+          },
+          "observed": [
+            [
+              "a",
+              "x"
+            ],
+            [
+              "b",
+              "z"
+            ]
+          ]
+        },
+        "observed": {
+          "mismatches": 1
+        },
+        "source": "synthetic_trace",
+        "started_at": "2026-12-18T19:45:35.753050+00:00",
+        "status": "passed",
+        "theory": {
+          "en": "Compare symbolic identities against the initial inventory to count mismatches.",
+          "ru": "\u0421\u0440\u0430\u0432\u043d\u0435\u043d\u0438\u0435 \u0441 \u044d\u0442\u0430\u043b\u043e\u043d\u043d\u043e\u0439 \u0442\u0430\u0431\u043b\u0438\u0446\u0435\u0439 \u0432\u044b\u044f\u0432\u043b\u044f\u0435\u0442 \u0440\u0430\u0441\u0445\u043e\u0436\u0434\u0435\u043d\u0438\u044f \u0443\u0441\u043b\u043e\u0432\u043d\u044b\u0445 \u0438\u0434\u0435\u043d\u0442\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0440\u043e\u0432."
+        }
+      },
+      {
+        "cleanup_complete": true,
+        "diagram": "n1 \u2500\u2500 a \u2500\u2500 n2",
+        "error": null,
+        "expected": {
+          "loss_fraction": 0.015384615384615385,
+          "queued": 256,
+          "rejected": 4
+        },
+        "finished_at": "2026-12-18T19:45:35.753667+00:00",
+        "id": "congestion",
+        "inputs": {
+          "arrivals": 260
+        },
+        "observed": {
+          "loss_fraction": 0.015384615384615385,
+          "queued": 256,
+          "rejected": 4
+        },
+        "source": "l0",
+        "started_at": "2026-12-18T19:45:35.753050+00:00",
+        "status": "passed",
+        "theory": {
+          "en": "A queue with no consumer fills up and rejects new arrivals without eviction.",
+          "ru": "\u041e\u0447\u0435\u0440\u0435\u0434\u044c \u0431\u0435\u0437 \u0447\u0442\u0435\u043d\u0438\u044f \u0437\u0430\u043f\u043e\u043b\u043d\u044f\u0435\u0442\u0441\u044f. \u041d\u043e\u0432\u044b\u0435 \u0437\u0430\u043f\u0438\u0441\u0438 \u043e\u0442\u043a\u043b\u043e\u043d\u044f\u044e\u0442\u0441\u044f \u0431\u0435\u0437 \u0432\u044b\u0442\u0435\u0441\u043d\u0435\u043d\u0438\u044f \u0441\u0442\u0430\u0440\u044b\u0445."
+        }
+      },
+      {
+        "cleanup_complete": true,
+        "diagram": "trace \u2192 evaluator \u2192 metrics",
+        "error": null,
+        "expected": {
+          "jitter_ms": 2,
+          "mean_ms": 10.25
+        },
+        "finished_at": "2026-12-18T19:45:35.753667+00:00",
+        "id": "latency",
+        "inputs": {
+          "delay_ms": [
+            10,
+            12,
+            9,
+            10
+          ]
+        },
+        "observed": {
+          "jitter_ms": 2.0,
+          "mean_ms": 10.25
+        },
+        "source": "synthetic_trace",
+        "started_at": "2026-12-18T19:45:35.753667+00:00",
+        "status": "passed",
+        "theory": {
+          "en": "Jitter here is the mean absolute difference between consecutive delay samples.",
+          "ru": "\u0412\u0430\u0440\u0438\u0430\u0446\u0438\u044f \u0437\u0430\u0434\u0435\u0440\u0436\u043a\u0438 \u2014 \u0441\u0440\u0435\u0434\u043d\u0435\u0435 \u0430\u0431\u0441\u043e\u043b\u044e\u0442\u043d\u043e\u0435 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435 \u043c\u0435\u0436\u0434\u0443 \u0441\u043e\u0441\u0435\u0434\u043d\u0438\u043c\u0438 \u043e\u0442\u0441\u0447\u0451\u0442\u0430\u043c\u0438."
+        }
+      },
+      {
+        "cleanup_complete": true,
+        "diagram": "trace \u2192 evaluator \u2192 metrics",
+        "error": null,
+        "expected": {
+          "slowdown": 2
+        },
+        "finished_at": "2026-12-18T19:45:35.753667+00:00",
+        "id": "degradation",
+        "inputs": {
+          "after_ms": [
+            19,
+            20,
+            25
+          ],
+          "before_ms": [
+            8,
+            10,
+            12
+          ]
+        },
+        "observed": {
+          "slowdown": 2.0
+        },
+        "source": "synthetic_trace",
+        "started_at": "2026-12-18T19:45:35.753667+00:00",
+        "status": "passed",
+        "theory": {
+          "en": "Compare response medians before and after a change, separately from availability.",
+          "ru": "\u0421\u0440\u0430\u0432\u043d\u0435\u043d\u0438\u0435 \u043c\u0435\u0434\u0438\u0430\u043d \u0434\u043e \u0438 \u043f\u043e\u0441\u043b\u0435 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u044f \u0443\u0441\u043b\u043e\u0432\u0438\u0439 \u043e\u0442\u0434\u0435\u043b\u044f\u0435\u0442 \u0437\u0430\u043c\u0435\u0434\u043b\u0435\u043d\u0438\u0435 \u043e\u0442 \u043e\u0442\u043a\u0430\u0437\u0430."
+        }
+      },
+      {
+        "cleanup_complete": true,
+        "diagram": "trace \u2192 evaluator \u2192 metrics",
+        "error": null,
+        "expected": {
+          "false_accept": 0,
+          "false_reject": 1
+        },
+        "finished_at": "2026-12-18T19:45:35.753667+00:00",
+        "id": "filtering",
+        "inputs": {
+          "accepted": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "allowed": [
+            true,
+            false,
+            true,
+            false
+          ]
+        },
+        "observed": {
+          "false_accept": 0,
+          "false_reject": 1
+        },
+        "source": "synthetic_trace",
+        "started_at": "2026-12-18T19:45:35.753667+00:00",
+        "status": "passed",
+        "theory": {
+          "en": "Compare policy decisions with reference labels to count both kinds of error.",
+          "ru": "\u0421\u043e\u043f\u043e\u0441\u0442\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043d\u0438\u0439 \u0441 \u043c\u0435\u0442\u043a\u0430\u043c\u0438 \u0434\u0430\u0451\u0442 \u0447\u0438\u0441\u043b\u043e \u043e\u0448\u0438\u0431\u043e\u0447\u043d\u044b\u0445 \u0434\u043e\u043f\u0443\u0441\u043a\u043e\u0432 \u0438 \u043e\u0442\u043a\u0430\u0437\u043e\u0432."
+        }
+      },
+      {
+        "cleanup_complete": true,
+        "diagram": "trace \u2192 evaluator \u2192 metrics",
+        "error": null,
+        "expected": {
+          "precision": 0.5,
+          "recall": 0.5
+        },
+        "finished_at": "2026-12-18T19:45:35.753667+00:00",
+        "id": "anomaly",
+        "inputs": {
+          "alert": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "positive": [
+            true,
+            false,
+            true,
+            false
+          ]
+        },
+        "observed": {
+          "precision": 0.5,
+          "recall": 0.5
+        },
+        "source": "synthetic_trace",
+        "started_at": "2026-12-18T19:45:35.753667+00:00",
+        "status": "passed",
+        "theory": {
+          "en": "Labeled windows provide precision and recall for recorded alerts.",
+          "ru": "\u041f\u043e \u0440\u0430\u0437\u043c\u0435\u0447\u0435\u043d\u043d\u044b\u043c \u0438\u043d\u0442\u0435\u0440\u0432\u0430\u043b\u0430\u043c \u043e\u0446\u0435\u043d\u0438\u0432\u0430\u044e\u0442\u0441\u044f \u0442\u043e\u0447\u043d\u043e\u0441\u0442\u044c \u0438 \u043f\u043e\u043b\u043d\u043e\u0442\u0430 \u0433\u043e\u0442\u043e\u0432\u044b\u0445 \u0442\u0440\u0435\u0432\u043e\u0433."
+        }
+      },
+      {
+        "cleanup_complete": true,
+        "diagram": "n1 \u2500\u2500 a \u2500\u2500 n2",
+        "error": null,
+        "expected": {
+          "empty_state": true,
+          "fresh_arp": true,
+          "reconnected": true
+        },
+        "finished_at": "2026-12-18T19:45:35.753667+00:00",
+        "id": "recovery",
+        "inputs": {
+          "echoes": 1
+        },
+        "observed": {
+          "empty_state": true,
+          "fresh_arp": true,
+          "reconnected": true
+        },
+        "source": "l0",
+        "started_at": "2026-12-18T19:45:35.753667+00:00",
+        "status": "passed",
+        "theory": {
+          "en": "Reconstruct both endpoints and verify empty state followed by a fresh exchange.",
+          "ru": "\u041f\u043e\u0441\u043b\u0435 \u043f\u0435\u0440\u0435\u0441\u043e\u0437\u0434\u0430\u043d\u0438\u044f \u0443\u0437\u043b\u043e\u0432 \u043a\u044d\u0448 \u0438 \u043e\u0447\u0435\u0440\u0435\u0434\u044c \u043f\u0443\u0441\u0442\u044b, \u0441\u0432\u044f\u0437\u044c \u0432\u043e\u0441\u0441\u0442\u0430\u043d\u0430\u0432\u043b\u0438\u0432\u0430\u0435\u0442\u0441\u044f."
+        }
+      }
+    ]
+  },
+  "report_status": "succeeded",
+  "reset": {
+    "deployments_destroyed": 1,
+    "lab_reclaimed": 0,
+    "state": "reset"
+  },
+  "telemetry_events": 5
+}
+local-backend self-test: PASS

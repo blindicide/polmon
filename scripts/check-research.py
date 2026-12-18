@@ -220,6 +220,56 @@ def verify_packages():
     print("PASS: packaged Linux and Windows restart, GUI and startup evidence")
 
 
+def verify_candidate():
+    root = EVIDENCE / "qualification-0d94257"
+    revision = "0d942570ff68be2cc26eafc8c179b6768b11156a"
+    for platform, count in (("ci", 6), ("kvm", 1), ("linux", 2), ("windows", 2)):
+        run_info = load(root / platform / "run.json")
+        check(run_info["headSha"] == revision and run_info["conclusion"] == "success"
+              and len(run_info["jobs"]) == count
+              and all(job["conclusion"] == "success" for job in run_info["jobs"]),
+              f"invalid candidate workflow: {platform}")
+    gate = load(root / "kvm/summary.json")
+    check(gate["host"]["git_commit"] == revision and gate["host"]["git_dirty"] is False
+          and gate["status"] == "PASS", "invalid candidate KVM host")
+    verify_gate(root / "kvm", gate["modes"])
+    expected = {"l1": (6, 0), "ubuntu-results-perf": (1, 0)}
+    for platform, unit, gui in (("ubuntu", 15, 1), ("windows", 37, 3)):
+        expected[f"{platform}-results-unit"] = (626, unit)
+        for suffix in ("gui", "gui-en"):
+            expected[f"{platform}-results-{suffix}"] = (84, gui)
+    for name, counts in expected.items():
+        cases = ET.parse(root / f"ci/{name}.xml").findall(".//testcase")
+        check((len(cases), sum(c.find("skipped") is not None for c in cases)) == counts
+              and all(c.find("failure") is None and c.find("error") is None for c in cases),
+              f"candidate JUnit mismatch: {name}")
+    baseline = load(EVIDENCE / "reference-suite/runs.json")
+    upgrade = (root / "windows/upgrade.txt").read_text("utf-8")
+    for kind in ("exe", "zip"):
+        check(all(f"{kind} : polmon {v}" in upgrade for v in ("0.7.2", "1.0.0rc1")),
+              f"missing upgrade: {kind}")
+    for file in ("linux/linux-local-backend.txt", "linux/deb-upgrade.txt", "linux/rpm-upgrade.txt",
+                 "windows/windows-onefile-local-backend.txt",
+                 "windows/windows-portable-local-backend.txt"):
+        text = (root / file).read_text("utf-8-sig")
+        if file.endswith("-upgrade.txt"):
+            check(text.startswith(f"{Path(file).stem[:3].upper()}: 0.7.2 -> 1.0.0rc1"),
+                  f"missing upgrade: {file}")
+        report, end = json.JSONDecoder().raw_decode(text, text.index('{\n  "backend"'))
+        refs = report["references"]
+        check(text[end:].strip() == "local-backend self-test: PASS"
+              and report["experiment_status"] == "succeeded"
+              and refs["definitions_sha256"] == baseline["definitions_sha256"]
+              and refs["polmon_version"] == "1.0.0rc1" and refs["passed"] == 12,
+              f"invalid packaged self-test: {file}")
+        for row, original in zip(refs["runs"], baseline["runs"], strict=True):
+            check(row["cleanup_complete"] is True and row["error"] is None
+                  and row["status"] == "passed" and row["expected"] == row["observed"]
+                  and all(row[k] == original[k] for k in ("id", "source", "expected", "inputs")),
+                  f"invalid packaged reference: {file}/{row['id']}")
+    print("PASS: 0d94257, CI and KVM JUnit, four upgrades, 12 references in five packages")
+
+
 def verify_mixed_memory(scratch):
     source = EVIDENCE / "mixed-memory-repeat"
     groups = runpy.run_path(str(ROOT / "scripts/verify-mixed-memory.py"))["verify"](source)
@@ -327,6 +377,7 @@ if __name__ == "__main__":
         verify_external()
         verify_namespace()
         verify_packages()
+        verify_candidate()
         verify_mixed_memory(scratch)
         verify_desktop_guests()
         verify_plans(scratch)

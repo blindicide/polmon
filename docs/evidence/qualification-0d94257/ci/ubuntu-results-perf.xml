@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="1.522" timestamp="2026-12-18T19:44:51.719260+00:00" hostname="ip-10-0-141-138"><testcase classname="tests.performance.test_benchmark_suite" name="test_l0_benchmark_small_sizes_are_reproducible" time="0.856" /></testsuite></testsuites>
