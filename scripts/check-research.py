@@ -180,6 +180,12 @@ def verify_namespace():
 def verify_packages():
     linux = EVIDENCE / "linux-runner-49668218349"
     windows = EVIDENCE / "windows-runner-49668773775"
+    original = load(windows / "original-crlf.json")
+    check(set(original) == {p.name for p in windows.glob("windows-*.json")},
+          "incomplete Windows checksum list")
+    for name, digest in original.items():
+        raw = (windows / name).read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        check(hashlib.sha256(raw).hexdigest() == digest, f"changed Windows evidence: {name}")
     for folder, system, report, revision, killed in (
         (linux, "linux", "linux-restart.json", "83e7c78bc3102b6116ec57e85babb9a54de23f78", -9),
         (windows, "windows", "windows-portable-restart.json",

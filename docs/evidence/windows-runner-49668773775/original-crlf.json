@@ -1,0 +1,7 @@
+{
+  "windows-client-measurements.json": "38aaf6fa10b236aef27bdf917758405ad994667ef4052b4719007c695b726e18",
+  "windows-onefile-gui-probe.json": "ac6af182c4643193b18199629872a083c542d51ee1f6293773b246b8bf10da17",
+  "windows-portable-gui-probe.json": "db183ba91c46bd9cfef11d8113ff210d42f32e5196ae14f5dc31bebb7e00571c",
+  "windows-portable-measurements.json": "f4f411d9eb4459d101b5173aa5768312014d65263b2d8c271e33dd34fb20edf8",
+  "windows-portable-restart.json": "096fbf8dc34e5bd701b64d0bfce690fed1041167288be4079ad42895a12d435e"
+}
