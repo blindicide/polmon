@@ -1,0 +1,7 @@
+PASS Qt imports: PySide6 6.11.2, Qt 6.11.2
+PASS platform plugins: /tmp/tmp.qG1sQV6BBH/polmon-1.0.0rc1-linux-x64/_internal/PySide6/Qt/plugins/platforms (qminimal, qoffscreen, qwayland, qxcb)
+PASS QApplication: platform offscreen
+PASS languages: ru (1397 keys), en (1397 keys); default ru; Qt translations present
+PASS main window: built, rendered 1295x760 off screen, destroyed (16 pages)
+PASS API client configuration: default http://127.0.0.1:8080, timeout 5 s, no token
+polmon 1.0.0rc1 self-test: PASS

@@ -1,0 +1,2 @@
+exposed after 0.814 s
+polmon 1.0.0rc1 smoke-start: PASS platform=xcb visible=True exposed=True in-process-startup=0.814s idle-rss-after-3s=133.9MiB language=ru minimum-size=1424x779

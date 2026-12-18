@@ -5,6 +5,7 @@ import hashlib
 import json
 import runpy
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -167,22 +168,99 @@ def verify_namespace():
               and deployment["rss_bytes"] == nodes["server"]["rss_bytes"],
               "inconsistent partial L1 aggregate")
     print("PASS: L1 archive, 5 passed and 1 skipped; partial RSS retained")
+    runner = EVIDENCE / "l1-runner-49668510280"
+    remote = ET.parse(runner / "l1.xml").findall(".//testcase")
+    check(sorted(c.attrib["name"] for c in remote) == sorted(c.attrib["name"] for c in cases)
+          and all(c.find(tag) is None for c in remote for tag in ("skipped", "failure", "error"))
+          and "host network unchanged; no platform lab resources or processes remain"
+          in (runner / "l1.txt").read_text("utf-8"), "incomplete L1 runner evidence")
+    print("PASS: all six L1 lifecycle cases on runner, including console recovery")
 
 
-def verify_desktop_guests():
+def verify_packages():
+    linux = EVIDENCE / "linux-runner-49668218349"
+    windows = EVIDENCE / "windows-runner-49668773775"
+    for folder, system, report, revision, killed in (
+        (linux, "linux", "linux-restart.json", "83e7c78bc3102b6116ec57e85babb9a54de23f78", -9),
+        (windows, "windows", "windows-portable-restart.json",
+         "97e30bd451425f1f193cf5fec4732e2bb1181472", 1),
+    ):
+        workflow = load(folder / "run.json")
+        jobs = workflow["jobs"]
+        check(workflow["headSha"] == revision and workflow["conclusion"] == "success"
+              and sorted(j["name"] for j in jobs) == [
+                  f"build-{system}", f"verify-{system}-artifact"]
+              and all(j["conclusion"] == "success" for j in jobs), f"invalid {system} workflow")
+        restart = load(folder / report)
+        check(restart["exit_codes"] == [killed, 0, 0] and restart["status"] == "passed"
+              and restart["recovered_status"] == "interrupted"
+              and restart["stale_deployment"] is False
+              and restart["fidelity"] == "L0" and set(restart["protocols"]) == {"ARP", "ICMP"}
+              and all(p["reference"] == p["candidate"] == 2 and p["status"] == "compatible"
+                      for p in restart["protocols"].values()), f"invalid {system} restart")
+    check("PASS platform=xcb visible=True exposed=True" in (linux / "linux-smoke.txt").read_text()
+          and "self-test: PASS" in (linux / "linux-client-selftest.txt").read_text(),
+          "missing Linux smoke evidence")
+    for form, label in (("client", "onefile"), ("portable", "portable")):
+        probe = load(windows / f"windows-{label}-gui-probe.json")
+        data = load(windows / f"windows-{form}-measurements.json")
+        runs = data["runs"]
+        check(probe["connected"]["l0_only"] is True
+              and probe["backend_refusal"]["http_status"] == 422
+              and probe["backend_killed"]["ui_key"] == "problem.local_stopped"
+              and len(runs) == 3 and all(r["exit_code"] == 0 and r["platform"] == "windows"
+                                         and "visible=True exposed=True" in r["summary"]
+                                         for r in runs),
+              f"invalid Windows probe: {form}")
+        for key in ("cold_start_seconds", "idle_rss_mib"):
+            values = [r[key] for r in runs]
+            check(min(values) > 0 and data[key] == {
+                "min": min(values), "max": max(values), "median": statistics.median(values)
+            }, f"invalid Windows statistics: {form}/{key}")
+    print("PASS: packaged Linux and Windows restart, GUI and startup evidence")
+
+
+def verify_mixed_memory(scratch):
+    source = EVIDENCE / "mixed-memory-repeat"
+    groups = runpy.run_path(str(ROOT / "scripts/verify-mixed-memory.py"))["verify"](source)
+    check(groups["estimated"]["n"] == 12 and len(load(source / "study.json")["trials"]) == 36,
+          "incomplete mixed study")
+    run("calibrate-memory.py", source / "study.json", scratch / "mixed")
+    compare_files(source / "analysis", scratch / "mixed",
+                  ["evaluation.json", "profile.json", "errors.svg"])
+    print("PASS: mixed process-tree RSS, 36 runs, 12 held out, recalculated figure")
+
+
+def verify_gate(directory, records):
     gate = runpy.run_path(str(ROOT / "scripts/vm-gate.py"))
-    archive = EVIDENCE / "vm-gate-laptop"
-    for mode in ("userns", "netns"):
-        summary = load(archive / f"{mode}.json")
-        record, = summary["modes"]
-        xml = (archive / f"junit-{mode}.xml").read_text("utf-8")
+    check(sorted(r["mode"] for r in records) == ["netns", "userns"], "incorrect mode set")
+    for record in records:
+        mode = record["mode"]
+        xml = (directory / f"junit-{mode}.xml").read_text("utf-8")
         status, counts = gate["classify"](xml, 0)
-        check(status == summary["status"] == record["status"] == "PASS"
-              and record["counts"] == counts and record["mode"] == mode,
+        check(status == record["status"] == "PASS" and record["counts"] == counts,
               f"inconsistent KVM evidence: {mode}")
         check(not gate["incomplete_evidence"](mode, counts, record["evidence"]),
               f"incomplete KVM evidence: {mode}")
-    print("PASS: KVM userns and netns archives, JUnit and named cases (no guest rerun)")
+
+
+def verify_desktop_guests():
+    archive = EVIDENCE / "vm-gate-laptop"
+    records = []
+    for mode in ("userns", "netns"):
+        summary = load(archive / f"{mode}.json")
+        record, = summary["modes"]
+        check(summary["status"] == "PASS" and record["mode"] == mode, "invalid laptop gate")
+        records.append(record)
+    verify_gate(archive, records)
+    runner = EVIDENCE / "kvm-runner-49668218260"
+    summary = load(runner / "summary.json")
+    host = summary["host"]
+    check(summary["status"] == "PASS" and host["git_dirty"] is False
+          and host["git_commit"] == "83e7c78bc3102b6116ec57e85babb9a54de23f78",
+          "unexpected KVM runner revision")
+    verify_gate(runner, summary["modes"])
+    print("PASS: two KVM hosts, JUnit and named cases in both modes (no guest rerun)")
     directory = EVIDENCE / "gui-kvm-laptop"
     jobs = load(directory / "jobs.json")["jobs"]
     check(len(jobs) == 2 and len({j["job_id"] for j in jobs}) == 2, "expected two distinct jobs")
@@ -247,5 +325,7 @@ if __name__ == "__main__":
         verify_references(scratch)
         verify_external()
         verify_namespace()
+        verify_packages()
+        verify_mixed_memory(scratch)
         verify_desktop_guests()
         verify_plans(scratch)

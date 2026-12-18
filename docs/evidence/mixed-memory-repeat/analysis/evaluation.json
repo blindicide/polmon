@@ -1,0 +1,262 @@
+{
+  "environment": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "groups": {
+    "estimated": {
+      "n": 12,
+      "predicted_bytes": {
+        "bias": 1134250.7027626138,
+        "largest_shortfall": 2072576.0683441162,
+        "mae": 1615530.7255439858,
+        "n": 12,
+        "overestimates": 10,
+        "rmse": 1952168.618916042,
+        "underestimates": 2
+      },
+      "with_margin_bytes": {
+        "bias": 3924309.6666666665,
+        "largest_shortfall": 0,
+        "mae": 3924309.6666666665,
+        "n": 12,
+        "overestimates": 12,
+        "rmse": 4233750.580662985,
+        "underestimates": 0
+      }
+    },
+    "extrapolated": {
+      "n": 0
+    },
+    "unsupported": {
+      "n": 0
+    }
+  },
+  "input_sha256": "0f2e467b4d271b6121ec0fbc25d8df3b43f6c162e263d1f83622164d1f9856e9",
+  "measurement": "Прирост суммы RSS дерева процессов до готовности, без экспорта PCAP",
+  "profile": {
+    "coefficients": {
+      "l0": 0.0,
+      "l1": 34757973.32563805,
+      "l2": 244833621.11675793
+    },
+    "constants": {
+      "capture_bytes": 0,
+      "monitor": 0,
+      "networks": 1,
+      "services": 1
+    },
+    "fixed": 10733568.372501975,
+    "margin": 2790058.7427060604,
+    "metric": "incremental_memory_bytes",
+    "ram_per_guest": 256,
+    "ranges": {
+      "l0": [
+        1,
+        50
+      ],
+      "l1": [
+        1,
+        2
+      ],
+      "l2": [
+        1,
+        2
+      ]
+    },
+    "single_interface": true
+  },
+  "test": [
+    {
+      "fixed_bytes": 10733568.372501975,
+      "measured_bytes": 534958080,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 535158783.9316559,
+      "run": "run-0",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0,
+        "l1": 34757973.32563805,
+        "l2": 489667242.23351586
+      },
+      "with_margin_bytes": 537948843
+    },
+    {
+      "fixed_bytes": 10733568.372501975,
+      "measured_bytes": 566525952,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 569916757.2572939,
+      "run": "run-2",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0,
+        "l1": 69515946.6512761,
+        "l2": 489667242.23351586
+      },
+      "with_margin_bytes": 572706816
+    },
+    {
+      "fixed_bytes": 10733568.372501975,
+      "measured_bytes": 569405440,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 569916757.2572939,
+      "run": "run-10",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0,
+        "l1": 69515946.6512761,
+        "l2": 489667242.23351586
+      },
+      "with_margin_bytes": 572706816
+    },
+    {
+      "fixed_bytes": 10733568.372501975,
+      "measured_bytes": 324767744,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 325083136.140536,
+      "run": "run-11",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0,
+        "l1": 69515946.6512761,
+        "l2": 244833621.11675793
+      },
+      "with_margin_bytes": 327873195
+    },
+    {
+      "fixed_bytes": 10733568.372501975,
+      "measured_bytes": 535973888,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 535158783.9316559,
+      "run": "run-13",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0,
+        "l1": 34757973.32563805,
+        "l2": 489667242.23351586
+      },
+      "with_margin_bytes": 537948843
+    },
+    {
+      "fixed_bytes": 10733568.372501975,
+      "measured_bytes": 537231360,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 535158783.9316559,
+      "run": "run-15",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0,
+        "l1": 34757973.32563805,
+        "l2": 489667242.23351586
+      },
+      "with_margin_bytes": 537948843
+    },
+    {
+      "fixed_bytes": 10733568.372501975,
+      "measured_bytes": 288202752,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 290325162.81489795,
+      "run": "run-21",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0,
+        "l1": 34757973.32563805,
+        "l2": 244833621.11675793
+      },
+      "with_margin_bytes": 293115222
+    },
+    {
+      "fixed_bytes": 10733568.372501975,
+      "measured_bytes": 286834688,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 290325162.81489795,
+      "run": "run-22",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0,
+        "l1": 34757973.32563805,
+        "l2": 244833621.11675793
+      },
+      "with_margin_bytes": 293115222
+    },
+    {
+      "fixed_bytes": 10733568.372501975,
+      "measured_bytes": 568397824,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 569916757.2572939,
+      "run": "run-24",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0,
+        "l1": 69515946.6512761,
+        "l2": 489667242.23351586
+      },
+      "with_margin_bytes": 572706816
+    },
+    {
+      "fixed_bytes": 10733568.372501975,
+      "measured_bytes": 322519040,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 325083136.140536,
+      "run": "run-32",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0,
+        "l1": 69515946.6512761,
+        "l2": 244833621.11675793
+      },
+      "with_margin_bytes": 327873195
+    },
+    {
+      "fixed_bytes": 10733568.372501975,
+      "measured_bytes": 324370432,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 325083136.140536,
+      "run": "run-34",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0,
+        "l1": 69515946.6512761,
+        "l2": 244833621.11675793
+      },
+      "with_margin_bytes": 327873195
+    },
+    {
+      "fixed_bytes": 10733568.372501975,
+      "measured_bytes": 288653312,
+      "metric": "incremental_memory_bytes",
+      "predicted_bytes": 290325162.81489795,
+      "run": "run-35",
+      "status": "estimated",
+      "terms": {
+        "l0": 0.0,
+        "l1": 34757973.32563805,
+        "l2": 244833621.11675793
+      },
+      "with_margin_bytes": 293115222
+    }
+  ],
+  "training_runs": [
+    "run-1",
+    "run-3",
+    "run-4",
+    "run-5",
+    "run-6",
+    "run-7",
+    "run-8",
+    "run-9",
+    "run-12",
+    "run-14",
+    "run-16",
+    "run-17",
+    "run-18",
+    "run-19",
+    "run-20",
+    "run-23",
+    "run-25",
+    "run-26",
+    "run-27",
+    "run-28",
+    "run-29",
+    "run-30",
+    "run-31",
+    "run-33"
+  ]
+}

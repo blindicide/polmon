@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" font-family="sans-serif" font-size="14" fill="#162536">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="28" font-size="19">Прогноз минус измерение, МиБ · контрольные запуски</text>
+<circle cx="26" cy="54" r="5" fill="#126bb0"/><text x="40" y="59">Без запаса</text>
+<rect x="163" y="49" width="10" height="10" fill="#ae4816"/><text x="181" y="59">С запасом</text>
+<text x="320" y="59">Слева от нуля — недооценка · * вне диапазона обучения</text>
+<path d="M245 95 V459" stroke="#cbd5df"/>
+<text x="245" y="84" text-anchor="middle">-5.99</text>
+<path d="M410 95 V459" stroke="#cbd5df"/>
+<text x="410" y="84" text-anchor="middle">-2.995</text>
+<path d="M575 95 V459" stroke="#162536"/>
+<text x="575" y="84" text-anchor="middle">0</text>
+<path d="M740 95 V459" stroke="#cbd5df"/>
+<text x="740" y="84" text-anchor="middle">2.995</text>
+<path d="M905 95 V459" stroke="#cbd5df"/>
+<text x="905" y="84" text-anchor="middle">5.99</text>
+<text x="20" y="115">run-0</text>
+<path d="M585.546 110 H732.145" stroke="#607080"/>
+<circle cx="585.546" cy="110" r="6" fill="#126bb0"/>
+<rect x="728.145" y="106" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="144">run-2</text>
+<path d="M753.164 139 H899.763" stroke="#607080"/>
+<circle cx="753.164" cy="139" r="6" fill="#126bb0"/>
+<rect x="895.763" y="135" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="173">run-10</text>
+<path d="M601.866 168 H748.465" stroke="#607080"/>
+<circle cx="601.866" cy="168" r="6" fill="#126bb0"/>
+<rect x="744.465" y="164" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="202">run-11</text>
+<path d="M591.572 197 H738.171" stroke="#607080"/>
+<circle cx="591.572" cy="197" r="6" fill="#126bb0"/>
+<rect x="734.171" y="193" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="231">run-13</text>
+<path d="M532.172 226 H678.771" stroke="#607080"/>
+<circle cx="532.172" cy="226" r="6" fill="#126bb0"/>
+<rect x="674.771" y="222" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="260">run-15</text>
+<path d="M466.100 255 H612.699" stroke="#607080"/>
+<circle cx="466.100" cy="255" r="6" fill="#126bb0"/>
+<rect x="608.699" y="251" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="289">run-21</text>
+<path d="M686.518 284 H833.117" stroke="#607080"/>
+<circle cx="686.518" cy="284" r="6" fill="#126bb0"/>
+<rect x="829.117" y="280" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="318">run-22</text>
+<path d="M758.401 313 H905.000" stroke="#607080"/>
+<circle cx="758.401" cy="313" r="6" fill="#126bb0"/>
+<rect x="901.000" y="309" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="347">run-24</text>
+<path d="M654.810 342 H801.409" stroke="#607080"/>
+<circle cx="654.810" cy="342" r="6" fill="#126bb0"/>
+<rect x="797.409" y="338" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="376">run-32</text>
+<path d="M709.726 371 H856.325" stroke="#607080"/>
+<circle cx="709.726" cy="371" r="6" fill="#126bb0"/>
+<rect x="852.325" y="367" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="405">run-34</text>
+<path d="M612.448 400 H759.047" stroke="#607080"/>
+<circle cx="612.448" cy="400" r="6" fill="#126bb0"/>
+<rect x="755.047" y="396" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="434">run-35</text>
+<path d="M662.845 429 H809.443" stroke="#607080"/>
+<circle cx="662.845" cy="429" r="6" fill="#126bb0"/>
+<rect x="805.443" y="425" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="497">SHA-256: 0f2e467b4d271b6121ec0fbc25d8df3b43f6c162e263d1f83622164d1f9856e9</text></svg>
