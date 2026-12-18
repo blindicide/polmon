@@ -1,0 +1,464 @@
+{
+  "version": "1.0.0rc1",
+  "seed": 51005,
+  "host": {
+    "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+    "kernel": "7.0.0-1024-azure",
+    "architecture": "x86_64",
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "python": "3.12.16",
+    "logical_cpu_count": 4,
+    "total_memory_bytes": 16759398400,
+    "total_swap_bytes": 3221221376,
+    "available_memory_bytes_at_start": 15322677248,
+    "swap_used_bytes_at_start": 0
+  },
+  "source": {
+    "commit": "e225dd7161fca798b8b85c28aa0f7b7fd3743920",
+    "dirty": false,
+    "python_tree_sha256": "d94d250a04c08542c79caa0a833e3dbcb09b022504bd3e2d5f8472c3a5975199"
+  },
+  "metrics": {
+    "reachable": {
+      "pairs": [
+        {
+          "block": 1,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 2,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 3,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 4,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 5,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 6,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 7,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 8,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 9,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 10,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        }
+      ],
+      "counts": {
+        "compatible": 10
+      }
+    },
+    "http": {
+      "pairs": [
+        {
+          "block": 1,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 2,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 3,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 4,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 5,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 6,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 7,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 8,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 9,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        },
+        {
+          "block": 10,
+          "reference": true,
+          "candidate": true,
+          "status": "compatible"
+        }
+      ],
+      "counts": {
+        "compatible": 10
+      }
+    },
+    "received": {
+      "pairs": [
+        {
+          "block": 1,
+          "reference": 5,
+          "candidate": 5,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 5,
+          "tolerance": 0
+        },
+        {
+          "block": 2,
+          "reference": 5,
+          "candidate": 5,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 5,
+          "tolerance": 0
+        },
+        {
+          "block": 3,
+          "reference": 5,
+          "candidate": 5,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 5,
+          "tolerance": 0
+        },
+        {
+          "block": 4,
+          "reference": 5,
+          "candidate": 5,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 5,
+          "tolerance": 0
+        },
+        {
+          "block": 5,
+          "reference": 5,
+          "candidate": 5,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 5,
+          "tolerance": 0
+        },
+        {
+          "block": 6,
+          "reference": 5,
+          "candidate": 5,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 5,
+          "tolerance": 0
+        },
+        {
+          "block": 7,
+          "reference": 5,
+          "candidate": 5,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 5,
+          "tolerance": 0
+        },
+        {
+          "block": 8,
+          "reference": 5,
+          "candidate": 5,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 5,
+          "tolerance": 0
+        },
+        {
+          "block": 9,
+          "reference": 5,
+          "candidate": 5,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 5,
+          "tolerance": 0
+        },
+        {
+          "block": 10,
+          "reference": 5,
+          "candidate": 5,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 5,
+          "tolerance": 0
+        }
+      ],
+      "counts": {
+        "compatible": 10
+      }
+    },
+    "loss_percent": {
+      "pairs": [
+        {
+          "block": 1,
+          "reference": 0.0,
+          "candidate": 0.0,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 100,
+          "tolerance": 0
+        },
+        {
+          "block": 2,
+          "reference": 0.0,
+          "candidate": 0.0,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 100,
+          "tolerance": 0
+        },
+        {
+          "block": 3,
+          "reference": 0.0,
+          "candidate": 0.0,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 100,
+          "tolerance": 0
+        },
+        {
+          "block": 4,
+          "reference": 0.0,
+          "candidate": 0.0,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 100,
+          "tolerance": 0
+        },
+        {
+          "block": 5,
+          "reference": 0.0,
+          "candidate": 0.0,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 100,
+          "tolerance": 0
+        },
+        {
+          "block": 6,
+          "reference": 0.0,
+          "candidate": 0.0,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 100,
+          "tolerance": 0
+        },
+        {
+          "block": 7,
+          "reference": 0.0,
+          "candidate": 0.0,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 100,
+          "tolerance": 0
+        },
+        {
+          "block": 8,
+          "reference": 0.0,
+          "candidate": 0.0,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 100,
+          "tolerance": 0
+        },
+        {
+          "block": 9,
+          "reference": 0.0,
+          "candidate": 0.0,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 100,
+          "tolerance": 0
+        },
+        {
+          "block": 10,
+          "reference": 0.0,
+          "candidate": 0.0,
+          "status": "compatible",
+          "normalized_error": 0.0,
+          "scale": 100,
+          "tolerance": 0
+        }
+      ],
+      "counts": {
+        "compatible": 10
+      }
+    },
+    "rtt_avg_ms": {
+      "pairs": [
+        {
+          "block": 1,
+          "reference": 0.05,
+          "candidate": 0.23,
+          "status": "different",
+          "normalized_error": 0.18,
+          "scale": 1,
+          "tolerance": 0.1
+        },
+        {
+          "block": 2,
+          "reference": 0.045,
+          "candidate": 0.248,
+          "status": "different",
+          "normalized_error": 0.203,
+          "scale": 1,
+          "tolerance": 0.1
+        },
+        {
+          "block": 3,
+          "reference": 0.047,
+          "candidate": 0.228,
+          "status": "different",
+          "normalized_error": 0.181,
+          "scale": 1,
+          "tolerance": 0.1
+        },
+        {
+          "block": 4,
+          "reference": 0.045,
+          "candidate": 0.227,
+          "status": "different",
+          "normalized_error": 0.182,
+          "scale": 1,
+          "tolerance": 0.1
+        },
+        {
+          "block": 5,
+          "reference": 0.046,
+          "candidate": 0.261,
+          "status": "different",
+          "normalized_error": 0.21500000000000002,
+          "scale": 1,
+          "tolerance": 0.1
+        },
+        {
+          "block": 6,
+          "reference": 0.052,
+          "candidate": 0.225,
+          "status": "different",
+          "normalized_error": 0.17300000000000001,
+          "scale": 1,
+          "tolerance": 0.1
+        },
+        {
+          "block": 7,
+          "reference": 0.046,
+          "candidate": 0.228,
+          "status": "different",
+          "normalized_error": 0.182,
+          "scale": 1,
+          "tolerance": 0.1
+        },
+        {
+          "block": 8,
+          "reference": 0.046,
+          "candidate": 0.242,
+          "status": "different",
+          "normalized_error": 0.196,
+          "scale": 1,
+          "tolerance": 0.1
+        },
+        {
+          "block": 9,
+          "reference": 0.048,
+          "candidate": 0.188,
+          "status": "different",
+          "normalized_error": 0.14,
+          "scale": 1,
+          "tolerance": 0.1
+        },
+        {
+          "block": 10,
+          "reference": 0.042,
+          "candidate": 0.213,
+          "status": "different",
+          "normalized_error": 0.17099999999999999,
+          "scale": 1,
+          "tolerance": 0.1
+        }
+      ],
+      "counts": {
+        "different": 10
+      },
+      "paired_delta_ms": {
+        "n": 10,
+        "mean": 0.1823,
+        "median": 0.1815,
+        "stdev": 0.020265186349446133,
+        "minimum": 0.14,
+        "maximum": 0.21500000000000002,
+        "p95": 0.2096,
+        "p99": 0.21392000000000003,
+        "bootstrap_mean_ci95": [
+          0.1701975,
+          0.1934025
+        ],
+        "bootstrap_seed": 51005
+      }
+    }
+  },
+  "sha256": "7d656610ea59d072297cfce031aa0db598f26cc4651670d5ea8f8d4f4a1cd4a1"
+}

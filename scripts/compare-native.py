@@ -11,6 +11,7 @@ from pathlib import Path
 
 from polmon import __version__
 from polmon.benchmarks.common import hardware, source_revision
+from polmon.core.figures import bars
 from polmon.research.analysis import discrepancy, summarize
 from polmon.topology.io import dump_topology
 from polmon.topology.models import Topology
@@ -107,10 +108,19 @@ def verify(folder):
     return report["metrics"]
 
 
+def timing_plot(metrics):
+    pairs = metrics["rtt_avg_ms"]["pairs"]
+    values = [(f"Блок {p['block']} · {label}", round(1000 * p[key]))
+              for p in pairs for key, label in (("reference", "L1"), ("candidate", "L1 + L0"))
+              if p[key] is not None]
+    return bars(values, "Средний RTT, мкс · пропуски не заменяются нулём")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--isolated-lab", action="store_true")
+    parser.add_argument("--svg", type=Path)
     args = parser.parse_args()
     folder = args.directory
     if args.isolated_lab:
@@ -131,7 +141,10 @@ def main():
                 rows.append(row)
         report.update(metrics=analyze(rows), sha256=hashlib.sha256(path.read_bytes()).hexdigest())
         (folder / "summary.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
-    for key, metric in verify(folder).items():
+    metrics = verify(folder)
+    if args.svg:
+        args.svg.write_text(timing_plot(metrics), "utf-8")
+    for key, metric in metrics.items():
         print(key, metric["counts"])
 
 

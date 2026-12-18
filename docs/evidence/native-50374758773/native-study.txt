@@ -1,0 +1,6 @@
+reachable {'compatible': 10}
+http {'compatible': 10}
+received {'compatible': 10}
+loss_percent {'compatible': 10}
+rtt_avg_ms {'different': 10}
+host network unchanged; no platform lab resources or processes remain

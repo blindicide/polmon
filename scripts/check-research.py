@@ -220,6 +220,24 @@ def verify_packages():
     print("PASS: packaged Linux and Windows restart, GUI and startup evidence")
 
 
+def verify_native():
+    root = EVIDENCE / "native-50374758773"
+    native = runpy.run_path(str(ROOT / "scripts/compare-native.py"))
+    metrics = native["verify"](root / "native-study")
+    source = load(root / "native-study/summary.json")["source"]
+    check(source["dirty"] is False
+          and source["commit"] == "e225dd7161fca798b8b85c28aa0f7b7fd3743920"
+          and "host network unchanged; no platform lab resources or processes remain"
+          in (root / "native-study.txt").read_text("utf-8"), "native provenance or cleanup")
+    cases = ET.parse(root / "l1.xml").findall(".//testcase")
+    check(len(cases) == 6 and all(c.find(tag) is None for c in cases
+                                 for tag in ("error", "failure", "skipped")),
+          "incomplete native validation")
+    check(native["timing_plot"](metrics) == (root / "rtt.svg").read_text("utf-8"),
+          "native timing figure mismatch")
+    print("PASS: native pairs, ICMP, HTTP, loss and RTT:", metrics["rtt_avg_ms"]["counts"])
+
+
 def verify_candidate():
     root = EVIDENCE / "qualification-0d94257"
     revision = "0d942570ff68be2cc26eafc8c179b6768b11156a"
@@ -378,6 +396,7 @@ if __name__ == "__main__":
         verify_namespace()
         verify_packages()
         verify_candidate()
+        verify_native()
         verify_mixed_memory(scratch)
         verify_desktop_guests()
         verify_plans(scratch)
