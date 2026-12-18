@@ -262,6 +262,7 @@ class VMPage(Page):
         self.cores.setRange(1, 2)
         self.disk = QSpinBox()
         self.disk.setRange(255, 4096)
+        self.disk.setValue(1536)
         self.hold = QSpinBox()
         self.hold.setRange(0, 600)
         self.hold.valueChanged.connect(self.refresh_actions)

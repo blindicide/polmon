@@ -1,0 +1,1008 @@
+{
+  "apk_database_sha256": "819a85247a51fa4e227bd0bce544985008fd6b800bf22221cab22bd3e5b38fa5",
+  "count": 200,
+  "image": "generic_alpine-3.24.1-x86_64-bios-cloudinit-r0.qcow2",
+  "packages": {
+    "alpine-base": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "3.24.1-r0"
+    },
+    "alpine-baselayout": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-only",
+      "version": "3.7.2-r1"
+    },
+    "alpine-baselayout-data": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-only",
+      "version": "3.7.2-r1"
+    },
+    "alpine-conf": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "3.22.0-r0"
+    },
+    "alpine-keys": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "2.6-r0"
+    },
+    "alpine-release": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "3.24.1-r0"
+    },
+    "apk-tools": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-only",
+      "version": "3.0.6-r0"
+    },
+    "blkid": {
+      "architecture": "x86_64",
+      "license": "LGPL-1.0-only",
+      "version": "2.42-r0"
+    },
+    "bridge": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later",
+      "version": "1.5-r5"
+    },
+    "busybox": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-only",
+      "version": "1.37.0-r31"
+    },
+    "busybox-binsh": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-only",
+      "version": "1.37.0-r31"
+    },
+    "busybox-mdev-openrc": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-only",
+      "version": "1.37.0-r31"
+    },
+    "busybox-openrc": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-only",
+      "version": "1.37.0-r31"
+    },
+    "busybox-suid": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-only",
+      "version": "1.37.0-r31"
+    },
+    "ca-certificates-bundle": {
+      "architecture": "x86_64",
+      "license": "MPL-2.0 AND MIT",
+      "version": "20260611-r0"
+    },
+    "chrony": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later",
+      "version": "4.8-r7"
+    },
+    "chrony-common": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later",
+      "version": "4.8-r7"
+    },
+    "chrony-openrc": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later",
+      "version": "4.8-r7"
+    },
+    "cloud-init": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-akamai": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-akamai-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-aliyun": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-aliyun-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-altcloud": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-altcloud-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-azure": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-azure-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-bigstep": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-bigstep-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-cloudcix": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-cloudcix-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-cloudsigma": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-cloudsigma-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-cloudstack": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-cloudstack-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-configdrive": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-configdrive-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-digitalocean": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-digitalocean-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-ec2": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-ec2-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-exoscale": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-exoscale-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-gce": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-gce-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-hetzner": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-hetzner-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-ibmcloud": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-ibmcloud-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-lxd": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-lxd-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-maas": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-maas-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-nocloud": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-nocloud-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-nwcs": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-nwcs-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-opennebula": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-opennebula-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-openstack": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-openstack-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-oracle": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-oracle-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-ovf": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-ovf-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-rbx": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-rbx-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-scaleway": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-scaleway-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-smartos": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-smartos-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-upcloud": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-upcloud-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-vmware": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-vmware-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-vultr": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-vultr-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-wsl": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasource-wsl-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-datasources": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-openrc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-init-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0 OR GPL-3.0-only",
+      "version": "26.1-r3"
+    },
+    "cloud-utils-growpart": {
+      "architecture": "x86_64",
+      "license": "GPL-3.0-or-later",
+      "version": "0.33-r1"
+    },
+    "cryptsetup-libs": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later WITH cryptsetup-OpenSSL-exception",
+      "version": "2.8.6-r0"
+    },
+    "device-mapper-libs": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+      "version": "2.03.35-r2"
+    },
+    "dhcpcd": {
+      "architecture": "x86_64",
+      "license": "BSD-2-Clause",
+      "version": "10.3.2-r0"
+    },
+    "dhcpcd-openrc": {
+      "architecture": "x86_64",
+      "license": "BSD-2-Clause",
+      "version": "10.3.2-r0"
+    },
+    "doas": {
+      "architecture": "x86_64",
+      "license": "ISC",
+      "version": "6.8.2-r8"
+    },
+    "e2fsprogs": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT",
+      "version": "1.47.4-r0"
+    },
+    "e2fsprogs-extra": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT",
+      "version": "1.47.4-r0"
+    },
+    "e2fsprogs-libs": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT",
+      "version": "1.47.4-r0"
+    },
+    "gdbm": {
+      "architecture": "x86_64",
+      "license": "GPL-3.0-or-later",
+      "version": "1.26-r0"
+    },
+    "ifupdown-ng": {
+      "architecture": "x86_64",
+      "license": "ISC",
+      "version": "0.13.0-r0"
+    },
+    "ifupdown-ng-iproute2": {
+      "architecture": "x86_64",
+      "license": "ISC",
+      "version": "0.13.0-r0"
+    },
+    "iproute2-minimal": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later",
+      "version": "7.0.0-r0"
+    },
+    "json-c": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "0.18-r1"
+    },
+    "kmod": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later",
+      "version": "34.2-r1"
+    },
+    "kmod-libs": {
+      "architecture": "x86_64",
+      "license": "LGPL-2.1-or-later",
+      "version": "34.2-r1"
+    },
+    "lddtree": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-only",
+      "version": "1.27-r0"
+    },
+    "libapk": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-only",
+      "version": "3.0.6-r0"
+    },
+    "libblkid": {
+      "architecture": "x86_64",
+      "license": "LGPL-2.1-or-later",
+      "version": "2.42-r0"
+    },
+    "libbsd": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause",
+      "version": "0.12.2-r0"
+    },
+    "libbz2": {
+      "architecture": "x86_64",
+      "license": "bzip2-1.0.6",
+      "version": "1.0.8-r6"
+    },
+    "libcap2": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause OR GPL-2.0-only",
+      "version": "2.78-r0"
+    },
+    "libcom_err": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT",
+      "version": "1.47.4-r0"
+    },
+    "libcrypto3": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0",
+      "version": "3.5.7-r0"
+    },
+    "libeconf": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "0.8.3-r0"
+    },
+    "libedit": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause",
+      "version": "20260508.3.1-r1"
+    },
+    "libelf": {
+      "architecture": "x86_64",
+      "license": "GPL-3.0-or-later AND ( GPL-2.0-or-later OR LGPL-3.0-or-later )",
+      "version": "0.195-r0"
+    },
+    "libexpat": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "2.8.1-r0"
+    },
+    "libfdisk": {
+      "architecture": "x86_64",
+      "license": "LGPL-2.1-or-later",
+      "version": "2.42-r0"
+    },
+    "libffi": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "3.5.2-r1"
+    },
+    "libgcc": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+      "version": "15.2.0-r5"
+    },
+    "libmd": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware AND Public Domain",
+      "version": "1.2.0-r0"
+    },
+    "libmnl": {
+      "architecture": "x86_64",
+      "license": "LGPL-2.1-or-later",
+      "version": "1.0.5-r2"
+    },
+    "libmount": {
+      "architecture": "x86_64",
+      "license": "LGPL-2.1-or-later",
+      "version": "2.42-r0"
+    },
+    "libncursesw": {
+      "architecture": "x86_64",
+      "license": "X11",
+      "version": "6.6_p20260516-r0"
+    },
+    "libnvme": {
+      "architecture": "x86_64",
+      "license": "LGPL-2.1-or-later",
+      "version": "1.16.1-r1"
+    },
+    "libnvmemi": {
+      "architecture": "x86_64",
+      "license": "LGPL-2.1-or-later",
+      "version": "1.16.1-r1"
+    },
+    "libpanelw": {
+      "architecture": "x86_64",
+      "license": "X11",
+      "version": "6.6_p20260516-r0"
+    },
+    "libseccomp": {
+      "architecture": "x86_64",
+      "license": "LGPL-2.1-or-later",
+      "version": "2.6.0-r2"
+    },
+    "libsmartcols": {
+      "architecture": "x86_64",
+      "license": "LGPL-2.1-or-later",
+      "version": "2.42-r0"
+    },
+    "libssl3": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0",
+      "version": "3.5.7-r0"
+    },
+    "libstdc++": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+      "version": "15.2.0-r5"
+    },
+    "libuuid": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause",
+      "version": "2.42-r0"
+    },
+    "linux-pam": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause",
+      "version": "1.7.1-r2"
+    },
+    "linux-virt": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-only",
+      "version": "6.18.35-r0"
+    },
+    "mdev-conf": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "4.10-r0"
+    },
+    "mkinitfs": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-only",
+      "version": "3.14.0-r0"
+    },
+    "mount": {
+      "architecture": "x86_64",
+      "license": "GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain",
+      "version": "2.42-r0"
+    },
+    "mpdecimal": {
+      "architecture": "x86_64",
+      "license": "BSD-2-Clause",
+      "version": "4.0.1-r0"
+    },
+    "mtools": {
+      "architecture": "x86_64",
+      "license": "GPL-3.0-or-later",
+      "version": "4.0.49-r0"
+    },
+    "musl": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "1.2.6-r2"
+    },
+    "musl-utils": {
+      "architecture": "x86_64",
+      "license": "MIT AND BSD-2-Clause AND GPL-2.0-or-later",
+      "version": "1.2.6-r2"
+    },
+    "ncurses-terminfo-base": {
+      "architecture": "x86_64",
+      "license": "X11",
+      "version": "6.6_p20260516-r0"
+    },
+    "nvme-cli": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later",
+      "version": "2.16-r1"
+    },
+    "openrc": {
+      "architecture": "x86_64",
+      "license": "BSD-2-Clause",
+      "version": "0.63.2-r0"
+    },
+    "openrc-user": {
+      "architecture": "x86_64",
+      "license": "BSD-2-Clause",
+      "version": "0.63.2-r0"
+    },
+    "openssh": {
+      "architecture": "x86_64",
+      "license": "SSH-OpenSSH",
+      "version": "10.3_p1-r0"
+    },
+    "openssh-client-common": {
+      "architecture": "x86_64",
+      "license": "SSH-OpenSSH",
+      "version": "10.3_p1-r0"
+    },
+    "openssh-client-default": {
+      "architecture": "x86_64",
+      "license": "SSH-OpenSSH",
+      "version": "10.3_p1-r0"
+    },
+    "openssh-keygen": {
+      "architecture": "x86_64",
+      "license": "SSH-OpenSSH",
+      "version": "10.3_p1-r0"
+    },
+    "openssh-server": {
+      "architecture": "x86_64",
+      "license": "SSH-OpenSSH",
+      "version": "10.3_p1-r0"
+    },
+    "openssh-server-common": {
+      "architecture": "x86_64",
+      "license": "SSH-OpenSSH",
+      "version": "10.3_p1-r0"
+    },
+    "openssh-server-common-openrc": {
+      "architecture": "x86_64",
+      "license": "SSH-OpenSSH",
+      "version": "10.3_p1-r0"
+    },
+    "openssh-server-pam": {
+      "architecture": "x86_64",
+      "license": "SSH-OpenSSH",
+      "version": "10.3_p1-r0"
+    },
+    "openssh-sftp-server": {
+      "architecture": "x86_64",
+      "license": "SSH-OpenSSH",
+      "version": "10.3_p1-r0"
+    },
+    "partx": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later",
+      "version": "2.42-r0"
+    },
+    "py3-attrs": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "26.1.0-r0"
+    },
+    "py3-attrs-pyc": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "26.1.0-r0"
+    },
+    "py3-certifi": {
+      "architecture": "x86_64",
+      "license": "MPL-2.0",
+      "version": "2026.2.25-r1"
+    },
+    "py3-certifi-pyc": {
+      "architecture": "x86_64",
+      "license": "MPL-2.0",
+      "version": "2026.2.25-r1"
+    },
+    "py3-charset-normalizer": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "3.4.7-r0"
+    },
+    "py3-charset-normalizer-pyc": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "3.4.7-r0"
+    },
+    "py3-configobj": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause",
+      "version": "5.0.9-r2"
+    },
+    "py3-configobj-pyc": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause",
+      "version": "5.0.9-r2"
+    },
+    "py3-idna": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause",
+      "version": "3.16-r0"
+    },
+    "py3-idna-pyc": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause",
+      "version": "3.16-r0"
+    },
+    "py3-jinja2": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause",
+      "version": "3.1.6-r1"
+    },
+    "py3-jinja2-pyc": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause",
+      "version": "3.1.6-r1"
+    },
+    "py3-jsonpatch": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause",
+      "version": "1.33-r5"
+    },
+    "py3-jsonpatch-pyc": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause",
+      "version": "1.33-r5"
+    },
+    "py3-jsonpointer": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause",
+      "version": "3.1.1-r0"
+    },
+    "py3-jsonpointer-pyc": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause",
+      "version": "3.1.1-r0"
+    },
+    "py3-jsonschema": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "4.26.0-r0"
+    },
+    "py3-jsonschema-pyc": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "4.26.0-r0"
+    },
+    "py3-jsonschema-specifications": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "2025.9.1-r2"
+    },
+    "py3-jsonschema-specifications-pyc": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "2025.9.1-r2"
+    },
+    "py3-markupsafe": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause",
+      "version": "3.0.3-r1"
+    },
+    "py3-markupsafe-pyc": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause",
+      "version": "3.0.3-r1"
+    },
+    "py3-referencing": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "0.37.0-r1"
+    },
+    "py3-referencing-pyc": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "0.37.0-r1"
+    },
+    "py3-requests": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0",
+      "version": "2.33.1-r0"
+    },
+    "py3-requests-pyc": {
+      "architecture": "x86_64",
+      "license": "Apache-2.0",
+      "version": "2.33.1-r0"
+    },
+    "py3-rpds-py": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "0.30.0-r2"
+    },
+    "py3-rpds-py-pyc": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "0.30.0-r2"
+    },
+    "py3-typing-extensions": {
+      "architecture": "x86_64",
+      "license": "Python-2.0",
+      "version": "4.15.0-r1"
+    },
+    "py3-typing-extensions-pyc": {
+      "architecture": "x86_64",
+      "license": "Python-2.0",
+      "version": "4.15.0-r1"
+    },
+    "py3-urllib3": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "2.7.0-r0"
+    },
+    "py3-urllib3-pyc": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "2.7.0-r0"
+    },
+    "py3-yaml": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "6.0.3-r2"
+    },
+    "py3-yaml-pyc": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "6.0.3-r2"
+    },
+    "pyc": {
+      "architecture": "x86_64",
+      "license": "PSF-2.0",
+      "version": "3.14.5-r0"
+    },
+    "python3": {
+      "architecture": "x86_64",
+      "license": "PSF-2.0",
+      "version": "3.14.5-r0"
+    },
+    "python3-pyc": {
+      "architecture": "x86_64",
+      "license": "PSF-2.0",
+      "version": "3.14.5-r0"
+    },
+    "python3-pycache-pyc0": {
+      "architecture": "x86_64",
+      "license": "PSF-2.0",
+      "version": "3.14.5-r0"
+    },
+    "readline": {
+      "architecture": "x86_64",
+      "license": "GPL-3.0-or-later",
+      "version": "8.3.3-r1"
+    },
+    "scanelf": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-only",
+      "version": "1.3.9-r1"
+    },
+    "sfdisk": {
+      "architecture": "x86_64",
+      "license": "GPL-1.0-or-later",
+      "version": "2.42-r0"
+    },
+    "shadow": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause",
+      "version": "4.18.0-r1"
+    },
+    "skalibs-libs": {
+      "architecture": "x86_64",
+      "license": "ISC",
+      "version": "2.15.0.0-r0"
+    },
+    "sqlite-libs": {
+      "architecture": "x86_64",
+      "license": "blessing",
+      "version": "3.53.2-r0"
+    },
+    "ssl_client": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-only",
+      "version": "1.37.0-r31"
+    },
+    "syslinux": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later",
+      "version": "6.04_pre1-r19"
+    },
+    "tzdata": {
+      "architecture": "x86_64",
+      "license": "Public-Domain",
+      "version": "2026b-r0"
+    },
+    "utmps-libs": {
+      "architecture": "x86_64",
+      "license": "ISC",
+      "version": "0.1.3.3-r0"
+    },
+    "xz-libs": {
+      "architecture": "x86_64",
+      "license": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later",
+      "version": "5.8.3-r0"
+    },
+    "yaml": {
+      "architecture": "x86_64",
+      "license": "MIT",
+      "version": "0.2.5-r2"
+    },
+    "zlib": {
+      "architecture": "x86_64",
+      "license": "Zlib",
+      "version": "1.3.2-r0"
+    },
+    "zstd-libs": {
+      "architecture": "x86_64",
+      "license": "BSD-3-Clause OR GPL-2.0-or-later",
+      "version": "1.5.7-r2"
+    }
+  },
+  "sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6"
+}

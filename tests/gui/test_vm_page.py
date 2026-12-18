@@ -91,6 +91,7 @@ def test_page_shows_readiness_and_keeps_unavailable_mode_disabled(
     model = page.mode.model()
     assert model.item(0).isEnabled() and not model.item(1).isEnabled()
     assert page.mode.currentData() == "userns"
+    assert (page.cores.value(), page.memory.value(), page.disk.value()) == (1, 256, 1536)
     assert page.run_button.isEnabled() and not page.cancel_button.isEnabled()
 
 
