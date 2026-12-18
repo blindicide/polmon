@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 185" width="840" font-family="sans-serif" font-size="14" fill="#162536">
+<title>target · attributed_incremental_memory_bytes · complete</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="26" font-size="18">target · attributed_incremental_memory_bytes · complete</text>
+<text x="20" y="51">Mean across runs · bars: 95% bootstrap CI when available</text>
+<path d="M185.0 68 V120" stroke="#cbd5df"/>
+<text x="185.0" y="141" text-anchor="middle">0</text>
+<path d="M290.0 68 V120" stroke="#cbd5df"/>
+<text x="290.0" y="141" text-anchor="middle">1.08e+07</text>
+<path d="M395.0 68 V120" stroke="#cbd5df"/>
+<text x="395.0" y="141" text-anchor="middle">2.159e+07</text>
+<path d="M500.0 68 V120" stroke="#cbd5df"/>
+<text x="500.0" y="141" text-anchor="middle">3.239e+07</text>
+<path d="M605.0 68 V120" stroke="#cbd5df"/>
+<text x="605.0" y="141" text-anchor="middle">4.318e+07</text>
+<text x="20" y="95">50 L0 + 2 L1</text>
+<path d="M603.80088780969 90 H605.0" stroke="#162536" stroke-width="3"/>
+<circle cx="604.4343058769966" cy="90" r="5" fill="#006d77"/>
+<text x="630" y="95">4.31251e+07 (n=10)</text>
+<text x="20" y="173">SHA-256: 32690f569d92973edca7bd79941acefcd34e14da2a6494c6327d05341116bf77</text></svg>

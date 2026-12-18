@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 345" width="840" font-family="sans-serif" font-size="14" fill="#162536">
+<title>L2 · rss_bytes · INCOMPLETE</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="26" font-size="18">L2 · rss_bytes · INCOMPLETE</text>
+<text x="20" y="51">Mean across runs · bars: 95% bootstrap CI when available</text>
+<path d="M185.0 68 V280" stroke="#cbd5df"/>
+<text x="185.0" y="301" text-anchor="middle">0</text>
+<path d="M290.0 68 V280" stroke="#cbd5df"/>
+<text x="290.0" y="301" text-anchor="middle">4.994e+08</text>
+<path d="M395.0 68 V280" stroke="#cbd5df"/>
+<text x="395.0" y="301" text-anchor="middle">9.988e+08</text>
+<path d="M500.00000000000006 68 V280" stroke="#cbd5df"/>
+<text x="500.00000000000006" y="301" text-anchor="middle">1.498e+09</text>
+<path d="M605.0 68 V280" stroke="#cbd5df"/>
+<text x="605.0" y="301" text-anchor="middle">1.998e+09</text>
+<text x="20" y="95">1 L2</text>
+<path d="M238.15197030293098 90 H238.46965916343453" stroke="#162536" stroke-width="3"/>
+<circle cx="238.31103432782487" cy="90" r="5" fill="#006d77"/>
+<text x="630" y="95">2.53569e+08 (n=10)</text>
+<text x="20" y="135">2 L2</text>
+<path d="M290.4936428350659 130 H291.6714882145724" stroke="#162536" stroke-width="3"/>
+<circle cx="291.13052111946087" cy="130" r="5" fill="#006d77"/>
+<text x="630" y="135">5.04799e+08 (n=10)</text>
+<text x="20" y="175">4 L2</text>
+<path d="M396.76564318494104 170 H398.3040048388325" stroke="#162536" stroke-width="3"/>
+<circle cx="397.5411761098437" cy="170" r="5" fill="#006d77"/>
+<text x="630" y="175">1.01093e+09 (n=10)</text>
+<text x="20" y="215">8 L2</text>
+<path d="M602.2889362175829 210 H605.0" stroke="#162536" stroke-width="3"/>
+<circle cx="603.4535219559043" cy="210" r="5" fill="#006d77"/>
+<text x="630" y="215">1.99033e+09 (n=10)</text>
+<text x="20" y="255">12 L2</text>
+<text x="630" y="255">unavailable</text>
+<text x="20" y="333">SHA-256: 60a0e56adcdbe08ce8118daf8564328d7f753b7bfe43f18e6daa8a75f6f76c9f</text></svg>

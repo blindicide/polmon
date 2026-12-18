@@ -1,0 +1,15 @@
+[benchmark target]   0.0% step 0/10 elapsed 0.0s eta ? starting
+[benchmark target]  10.0% step 1/10 elapsed 2.6s eta 23.7s l0=50 l1=2 repeat=1
+[benchmark target]  20.0% step 2/10 elapsed 6.2s eta 24.9s l0=50 l1=2 repeat=2
+[benchmark target]  30.0% step 3/10 elapsed 10.0s eta 23.2s l0=50 l1=2 repeat=3
+[benchmark target]  40.0% step 4/10 elapsed 13.9s eta 20.8s l0=50 l1=2 repeat=4
+[benchmark target]  50.0% step 5/10 elapsed 17.8s eta 17.8s l0=50 l1=2 repeat=5
+[benchmark target]  60.0% step 6/10 elapsed 21.6s eta 14.4s l0=50 l1=2 repeat=6
+[benchmark target]  70.0% step 7/10 elapsed 25.4s eta 10.9s l0=50 l1=2 repeat=7
+[benchmark target]  80.0% step 8/10 elapsed 29.3s eta 7.3s l0=50 l1=2 repeat=8
+[benchmark target]  90.0% step 9/10 elapsed 33.1s eta 3.7s l0=50 l1=2 repeat=9
+[benchmark target] 100.0% step 10/10 elapsed 37.1s eta 0.0s l0=50 l1=2 repeat=10
+status: complete
+JSON: /tmp/opencode/target-20261218/target-20261218T201130Z.json
+CSV: /tmp/opencode/target-20261218/target-20261218T201130Z.csv
+host network unchanged; no platform lab resources or processes remain

@@ -42,15 +42,20 @@ def compare_files(first, second, names):
             check(left.read_text("utf-8") == right.read_text("utf-8"), f"file mismatch: {left}")
 
 
-def verify_scaling(scratch):
-    source = EVIDENCE / "l0-repeated"
-    raw, = source.glob("l0-*.json")
+def verify_csv(raw):
     document = load(raw)
     with raw.with_suffix(".csv").open(encoding="utf-8", newline="") as stream:
         csv_rows = list(csv.DictReader(stream))
     for item, row in zip(document["measurements"], csv_rows, strict=True):
         check({k: str(v) if v is not None else "" for k, v in item.items()} == row,
               "inconsistent CSV and JSON measurements")
+    return document
+
+
+def verify_scaling(scratch):
+    source = EVIDENCE / "l0-repeated"
+    raw, = source.glob("l0-*.json")
+    verify_csv(raw)
     run("evaluate-scaling.py", raw, scratch)
     compare_files(source, scratch, [
         "statistics.json", "scaling.json", "pareto.svg", "incremental_memory_bytes.svg",
@@ -272,7 +277,8 @@ def verify_candidate():
     for kind in ("exe", "zip"):
         check(all(f"{kind} : polmon {v}" in upgrade for v in ("0.7.2", "1.0.0rc1")),
               f"missing upgrade: {kind}")
-    for file in ("linux/linux-local-backend.txt", "linux/deb-upgrade.txt", "linux/rpm-upgrade.txt",
+    for file in ("linux/linux-local-backend.txt", "linux/local-backend-self-test.txt",
+                 "linux/deb-upgrade.txt", "linux/rpm-upgrade.txt",
                  "windows/windows-onefile-local-backend.txt",
                  "windows/windows-portable-local-backend.txt"):
         text = (root / file).read_text("utf-8-sig")
@@ -361,6 +367,66 @@ def verify_desktop_guests():
     print("PASS: two archived Qt/KVM jobs, same inputs, guest rollback and mixed measurements")
 
 
+def verify_hybrid():
+    from polmon.benchmarks.cli import analyze_series
+    from polmon.core.figures import interval_svg
+
+    target = EVIDENCE / "target-laptop"
+    placement = EVIDENCE / "placement-laptop"
+    for folder in (target, placement):
+        check("host network unchanged; no platform lab resources or processes remain"
+              in (folder / "guard.txt").read_text("utf-8"), f"cleanup not confirmed: {folder}")
+    raw, = target.glob("target-*.json")
+    document = verify_csv(raw)
+    rows = document["measurements"]
+    check(document["status"] == "complete" and len(rows) == 10, "target repetitions")
+    for row in rows:
+        check(row["l0_count"] == 50 and row["l1_count"] == row["l1_services_reachable"] == 2
+              and row["l0_to_l0_successes"] == row["l0_to_l0_attempts"] == 49
+              and row["l0_to_l1_successes"] == row["l0_to_l1_attempts"] == 50
+              and row["l1_to_l1_received"] == row["l1_to_l1_transmitted"] == 5
+              and row["cleanup_complete"] is True and not row["remaining_lab_resources"]
+              and row["controller_incremental_rss_bytes"] + row["service_tree_rss_bytes"]
+              == row["attributed_incremental_memory_bytes"] <= row["target_incremental_bytes"]
+              == 2**30, "invalid target observation")
+    stats = analyze_series(raw.read_bytes(), seed=51007)
+    check(stats == load(target / "statistics.json")
+          and interval_svg(stats, "attributed_incremental_memory_bytes")
+          == (target / "rss.svg").read_text("utf-8"), "target analysis mismatch")
+    study = placement / "study"
+    result = runpy.run_path(str(ROOT / "scripts/compare-placement.py"))["analyze"](study)
+    check(result == load(study / "summary.json")
+          and all(group["received"] == 60 for group in result["groups"].values()),
+          "two-segment comparison mismatch")
+    print("PASS: 50 L0 + 2 L1 memory target, 10 paired two-segment deployments including planning")
+
+
+def verify_guest_series(scratch):
+    root = EVIDENCE / "guest-scaling-repeat"
+    study = load(root / "study.json")
+    check(study["execution_requested"] is True and study["repeats"] == 10
+          and study["hardware"]["logical_cpu_count"] == 8, "unexpected guest study")
+    run("analyze-guests.py", root, scratch / "guest-scaling")
+    compare_files(root / "analysis", scratch / "guest-scaling", [
+        "summary.json", "ready_seconds.svg", "elapsed_seconds.svg", "cpu_seconds.svg",
+        "rss_bytes.svg", "overlay_allocated_bytes.svg",
+    ])
+    for group in study["groups"]:
+        if group["guests"] == 12:
+            check(group["status"] == "not_run" and not group["runs"]
+                  and group["reason"] == group["plan"]["error_code"] == "vm.host_cpu_limit",
+                  "unexpected 12-guest result")
+        else:
+            check(group["status"] == "complete"
+                  and len({r["result"]["configuration_sha256"] for r in group["runs"]}) == 1,
+                  "incomplete or inconsistent guest repeats")
+    cases = ET.parse(root / "rootless.xml").findall(".//testcase")
+    check(len(cases) == 712 and sum(c.find("skipped") is not None for c in cases) == 13
+          and all(c.find("failure") is None and c.find("error") is None for c in cases),
+          "unexpected laptop regression result")
+    print("PASS: 40 KVM deployments, 150 guests, 12 concurrent guests rejected by CPU limit")
+
+
 def verify_plans(scratch):
     paired = EVIDENCE / "paired-classes"
     study = runpy.run_path(str(ROOT / "scripts/compare-classes.py"))
@@ -390,7 +456,7 @@ def verify_plans(scratch):
     check(len(diagrams) == 12, "missing diagram export")
     for diagram in diagrams:
         check(ET.parse(diagram).getroot().tag == "{http://www.w3.org/2000/svg}svg", diagram.name)
-    print("PASS: 12 SVG diagrams and 5 L2 definitions; archived guest execution: NOT RUN")
+    print("PASS: 12 SVG diagrams and 5 VPS L2 definitions; VPS execution: NOT RUN")
 
 
 if __name__ == "__main__":
@@ -406,3 +472,5 @@ if __name__ == "__main__":
         verify_mixed_memory(scratch)
         verify_desktop_guests()
         verify_plans(scratch)
+        verify_guest_series(scratch)
+        verify_hybrid()

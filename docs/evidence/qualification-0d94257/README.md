@@ -45,3 +45,21 @@
 [Windows](https://github.com/blindicide/polmon/actions/runs/49670791941).
 Результаты не переносятся автоматически на последующие изменения и не
 заменяют проверку интерфейса человеком на физическом экране.
+
+## Повтор после скачивания
+
+Все пять файлов скачаны и [суммы SHA-256](package-sha256.txt) сверены
+с контрольными суммами поставки. Пока артефакты доступны, из корня проекта:
+
+```bash
+gh run download 49670791842 -n polmon-linux-x64 -D packages/linux
+gh run download 49670791941 -n polmon-windows-x64 -D packages/windows
+(cd packages && sha256sum --check --strict ../docs/evidence/qualification-0d94257/package-sha256.txt)
+```
+
+На ноутбуке архив Linux распакован вне рабочей копии. При отдельном `HOME`
+и `QT_QPA_PLATFORM=offscreen` прошли [проверка Qt](linux/self-test.txt)
+и [локальный HTTP-цикл с 12 эталонами](linux/local-backend-self-test.txt).
+SHA-256 вложенного диска совпал с [манифестом](../../../examples/vm/alpine-3.24.1-manifest.json).
+Проверка CRC всех 114 записей ZIP прошла; Windows-программы выполнялись на
+исполнителе Windows. Суммы относятся только к этим сборкам `0d94257`.

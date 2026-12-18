@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 345" width="840" font-family="sans-serif" font-size="14" fill="#162536">
+<title>L2 · cpu_seconds · INCOMPLETE</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="26" font-size="18">L2 · cpu_seconds · INCOMPLETE</text>
+<text x="20" y="51">Mean across runs · bars: 95% bootstrap CI when available</text>
+<path d="M185.0 68 V280" stroke="#cbd5df"/>
+<text x="185.0" y="301" text-anchor="middle">0</text>
+<path d="M290.0 68 V280" stroke="#cbd5df"/>
+<text x="290.0" y="301" text-anchor="middle">37.53</text>
+<path d="M395.0 68 V280" stroke="#cbd5df"/>
+<text x="395.0" y="301" text-anchor="middle">75.06</text>
+<path d="M500.0 68 V280" stroke="#cbd5df"/>
+<text x="500.0" y="301" text-anchor="middle">112.6</text>
+<path d="M605.0 68 V280" stroke="#cbd5df"/>
+<text x="605.0" y="301" text-anchor="middle">150.1</text>
+<text x="20" y="95">1 L2</text>
+<path d="M202.76383292108312 90 H207.12048609330023" stroke="#162536" stroke-width="3"/>
+<circle cx="204.80093410813726" cy="90" r="5" fill="#006d77"/>
+<text x="630" y="95">7.077 (n=10)</text>
+<text x="20" y="135">2 L2</text>
+<path d="M236.35015665064077 130 H251.13783391101657" stroke="#162536" stroke-width="3"/>
+<circle cx="243.1885017163954" cy="130" r="5" fill="#006d77"/>
+<text x="630" y="135">20.797 (n=10)</text>
+<text x="20" y="175">4 L2</text>
+<path d="M357.654520551778 170 H373.03892583559775" stroke="#162536" stroke-width="3"/>
+<circle cx="365.40198226513564" cy="170" r="5" fill="#006d77"/>
+<text x="630" y="175">64.477 (n=10)</text>
+<text x="20" y="215">8 L2</text>
+<path d="M589.6195118149158 210 H605.0" stroke="#162536" stroke-width="3"/>
+<circle cx="597.0200304974117" cy="210" r="5" fill="#006d77"/>
+<text x="630" y="215">147.259 (n=10)</text>
+<text x="20" y="255">12 L2</text>
+<text x="630" y="255">unavailable</text>
+<text x="20" y="333">SHA-256: 60a0e56adcdbe08ce8118daf8564328d7f753b7bfe43f18e6daa8a75f6f76c9f</text></svg>

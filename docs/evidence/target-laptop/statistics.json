@@ -1,0 +1,247 @@
+{
+  "complete": true,
+  "groups": [
+    {
+      "excluded_cleanup_repeats": [],
+      "included": 10,
+      "metrics": {
+        "attributed_incremental_memory_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              43060019.2,
+              43183308.8
+            ],
+            "bootstrap_seed": 51007,
+            "maximum": 43257856,
+            "mean": 43125145.6,
+            "median": 43161600.0,
+            "minimum": 42950656,
+            "n": 10,
+            "p95": 43237580.8,
+            "p99": 43253800.96,
+            "stdev": 107683.17438279555
+          }
+        },
+        "controller_incremental_rss_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              365363.2,
+              368640.0
+            ],
+            "bootstrap_seed": 51007,
+            "maximum": 372736,
+            "mean": 367001.6,
+            "median": 366592.0,
+            "minimum": 364544,
+            "n": 10,
+            "p95": 370892.8,
+            "p99": 372367.36,
+            "stdev": 2863.9473614032936
+          }
+        },
+        "deployment_seconds": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.13614898693004193,
+              0.16018940121752734
+            ],
+            "bootstrap_seed": 51007,
+            "maximum": 0.1786907020000399,
+            "mean": 0.14904473760002473,
+            "median": 0.14997196200010876,
+            "minimum": 0.10641948400007095,
+            "n": 10,
+            "p95": 0.17640404004991977,
+            "p99": 0.17823336961001587,
+            "stdev": 0.020889863216238726
+          }
+        },
+        "host_available_memory_delta_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              2308392.9600000004,
+              77335787.51999998
+            ],
+            "bootstrap_seed": 51007,
+            "maximum": 190640128,
+            "mean": 37435801.6,
+            "median": 25102336.0,
+            "minimum": -48787456,
+            "n": 10,
+            "p95": 138814873.59999987,
+            "p99": 180275077.12,
+            "stdev": 66617624.16809425
+          }
+        },
+        "l0_to_l0_latency_p50_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.15050907256295432,
+              0.28005865252566764
+            ],
+            "bootstrap_seed": 51007,
+            "maximum": 0.4845889998250641,
+            "mean": 0.20670710000558756,
+            "median": 0.1588964998973097,
+            "minimum": 0.128340000173921,
+            "n": 10,
+            "p95": 0.4142382499594531,
+            "p99": 0.4705188498519419,
+            "stdev": 0.11414828053555401
+          }
+        },
+        "l0_to_l1_latency_p50_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.3228886125612007,
+              0.6002063724577056
+            ],
+            "bootstrap_seed": 51007,
+            "maximum": 1.0804419998748926,
+            "mean": 0.4442959000243718,
+            "median": 0.34137100010411814,
+            "minimum": 0.2762680001069384,
+            "n": 10,
+            "p95": 0.8648303499967365,
+            "p99": 1.0373196698992615,
+            "stdev": 0.2519213507037582
+          }
+        },
+        "l0_to_l1_loss_percent": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.0,
+              0.0
+            ],
+            "bootstrap_seed": 51007,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "median": 0.0,
+            "minimum": 0.0,
+            "n": 10,
+            "p95": 0.0,
+            "p99": 0.0,
+            "stdev": 0.0
+          }
+        },
+        "l1_to_l1_rtt_avg_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.047397499999999995,
+              0.06570000000000001
+            ],
+            "bootstrap_seed": 51007,
+            "maximum": 0.077,
+            "mean": 0.0566,
+            "median": 0.056499999999999995,
+            "minimum": 0.037,
+            "n": 10,
+            "p95": 0.077,
+            "p99": 0.077,
+            "stdev": 0.01572824776565329
+          }
+        },
+        "service_tree_rss_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              42693007.36,
+              42816716.8
+            ],
+            "bootstrap_seed": 51007,
+            "maximum": 42893312,
+            "mean": 42758144.0,
+            "median": 42795008.0,
+            "minimum": 42577920,
+            "n": 10,
+            "p95": 42871193.6,
+            "p99": 42888888.32,
+            "stdev": 108764.89054428875
+          }
+        },
+        "teardown_seconds": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.09435039026006393,
+              0.1187644956750205
+            ],
+            "bootstrap_seed": 51007,
+            "maximum": 0.13336329000003389,
+            "mean": 0.10642771360003281,
+            "median": 0.10180945100000827,
+            "minimum": 0.07848317499974655,
+            "n": 10,
+            "p95": 0.13196352990007654,
+            "p99": 0.1330833379800424,
+            "stdev": 0.021140293968564615
+          }
+        }
+      },
+      "size": {
+        "l0_count": 50,
+        "l1_count": 2
+      },
+      "unrecorded": 0
+    }
+  ],
+  "manifest": {
+    "benchmark": "target",
+    "error": null,
+    "finished_at": "2026-12-18T20:12:07.951250+00:00",
+    "hardware": {
+      "architecture": "x86_64",
+      "available_memory_bytes_at_start": 8898412544,
+      "cpu_model": "Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz",
+      "kernel": "7.0.0-44-generic",
+      "logical_cpu_count": 8,
+      "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+      "python": "3.12.3",
+      "swap_used_bytes_at_start": 24576,
+      "total_memory_bytes": 16535371776,
+      "total_swap_bytes": 8589926400
+    },
+    "limitations": [
+      "Attributed incremental memory = control-process RSS growth + L1 service process-tree RSS. Kernel memory for namespaces, veths, the bridge, and the TAP is not attributable to a process; the host MemAvailable delta is reported beside it as a noisy upper-bound indicator influenced by unrelated host activity.",
+      "L0-to-L1 echoes cross the TAP boundary through the synthetic protocol engine; L0-to-L0 echoes stay in-process; L1-to-L1 echoes use the kernel. The three latencies measure different paths and are not equivalent.",
+      "One measurement on one host is evidence for this host and configuration only."
+    ],
+    "limits": {
+      "max_endpoints": 64,
+      "max_incremental_memory_mb": 512,
+      "max_namespaces": 4,
+      "max_run_seconds": 120.0,
+      "memory_reserve_mb": 256
+    },
+    "polmon_version": "1.0.0rc1",
+    "schema_version": 2,
+    "source": {
+      "commit": "21f40430496e06d99c3ee3af367b51a00b0f36b3",
+      "dirty": true,
+      "python_tree_sha256": "29fdbe27c72bb0262f3484c50c5cea924f85f7016821aecbec29974fc7758b82"
+    },
+    "started_at": "2026-12-18T20:11:30.831209+00:00",
+    "status": "complete",
+    "workload": {
+      "fidelity": "hybrid: L0 synthetic endpoints and L1 namespaces bridged through one shared TAP",
+      "idle_seconds_per_run": 1.0,
+      "isolation": "one fresh Python process per run",
+      "l0_count": 50,
+      "l1_count": 2,
+      "repeats": 10,
+      "services": "one built-in static HTTP service in every L1 namespace",
+      "settle_seconds_between_runs": 1.0,
+      "target": "approximately 1 GB incremental memory for 50 L0 + 2 L1 (specification \u00a72)",
+      "traffic": "one L0-to-L1 echo per L0 endpoint across the TAP, one L0-to-L0 echo per L0 endpoint, five kernel L1-to-L1 echoes"
+    }
+  },
+  "sha256": "32690f569d92973edca7bd79941acefcd34e14da2a6494c6327d05341116bf77"
+}
