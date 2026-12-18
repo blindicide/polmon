@@ -1,5 +1,7 @@
 # Development
 
+[Расширение исполнителей, новые наблюдения и контракты HTTP](docs/diploma/development.md)
+
 Use only Python 3.12 through the project environment:
 
 ```bash
