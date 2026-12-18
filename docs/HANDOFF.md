@@ -1,3 +1,6 @@
+Текущая передача работы от 18.12.2026: [корневой HANDOFF.md](../HANDOFF.md).
+Ниже сохранён исторический отчёт по PR #4.
+
 # PR #4 fixes and validation — 2026-11-07
 
 This replaces the October 24 investigation notes. PR #4 was merged to `main` on

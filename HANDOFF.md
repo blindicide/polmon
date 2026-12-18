@@ -1,4 +1,76 @@
-# Current state and PR #4 release preparation
+# POLMON — передача работы, 18.12.2026
+
+Работа приостановлена по просьбе пользователя. Ветка `feat/polmon-v1`,
+рабочая копия `/home/op/Documents/projects/polmon-v1-remote`. Последняя
+ревизия кода для проверки: `427a724f841f06c52ccefc966fe91842ae73a3b7`.
+Версия `1.0.0rc1`. Итоговая приёмка не подписана, выпуск 1.0.0 не создан.
+Начать с [§19 спецификации](docs/SPECIFICATION.md#19-final-acceptance-criteria),
+[матрицы приёмки](docs/diploma/acceptance.md) и [результатов](docs/diploma/results.md).
+Соблюдать `AGENTS.md` для коммитов и изменений версий.
+
+## С чего продолжить
+
+1. Проверить `git status -sb`. Локальная серия `docs/evidence/mixed-variable-ram/`
+   запущена, на момент передачи не завершена и не включена в коммит.
+   Не перезаписывать каталог. План: 25 L0, один L1, одна или две ВМ,
+   256/288/320 МиБ на гостя, три повтора, всего 18. Запущенная команда
+   после измерений сама формирует `study.json`, `analysis/` и проверяет архив.
+   При прерывании сохранить частичные данные отдельно и повторить в новом каталоге.
+   Не объединять серии. После завершения выполнить команды ниже. Новый скрипт
+   сравнения ещё не проверен на полной серии. Для старого профиля 256 МиБ
+   проверить шесть новых запусков и отказ прогноза при 288 и 320 МиБ.
+   Для новой модели отложены шесть запусков при 288 МиБ.
+2. Собрать результаты **одной ревизии `427a724`**:
+   [CI](https://github.com/blindicide/polmon/actions/runs/50379885497),
+   [KVM](https://github.com/blindicide/polmon/actions/runs/50379885022),
+   [Linux](https://github.com/blindicide/polmon/actions/runs/50379886246),
+   [Windows](https://github.com/blindicide/polmon/actions/runs/50379886141).
+   Запущен сбор в `/tmp/opencode/candidate-427a724/`; если каталог неполон,
+   скачать недостающее через `gh run download`. Проверить JUnit, пропуски,
+   именованные случаи KVM, длительное наблюдение, контрольные суммы, обновление,
+   удаление и все 12 эталонов в каждой поставке. Запуски 50377692910,
+   50377693268 и 50377693111 относятся к более ранней `a6e59fb`.
+3. Добавить проверки новых архивов в `scripts/check-research.py`, обновить
+   `docs/diploma/{acceptance,qualification,results}.md`. Повторить полный
+   пересчёт, Ruff и проверку из чистой копии. Проверить покрытие всех 19
+   разделов. Для физического экрана Windows/Linux и независимого повтора
+   нужен заполненный [протокол оператора](docs/diploma/operator-check.md).
+   Отдельно проверить восстановление после перезагрузки хоста. Откат ВМ
+   и пересоздание смешанного стенда не доказывают совместный откат памяти
+   L0/L1/L2. Не объявлять минимальный объём ОЗУ по одному испытанному хосту.
+
+```bash
+.venv/bin/python scripts/verify-mixed-memory.py docs/evidence/mixed-variable-ram
+.venv/bin/python scripts/compare-guest-ram.py docs/evidence/mixed-memory-repeat docs/evidence/mixed-variable-ram
+.venv/bin/python scripts/verify-endurance.py docs/evidence/endurance-50375647791/endurance.json
+.venv/bin/python scripts/check-research.py
+.venv/bin/ruff check .
+```
+
+## Подтверждённые результаты
+
+- [Длительное наблюдение на 81350f1](docs/evidence/endurance-50375647791/):
+  проверены оба JUnit, по 12 из 12 без пропусков. За 600,005 с до отката
+  приняты начальный и 12 дополнительных отсчётов, после отката ещё один.
+  PID и UUID стабильны, счётчик восстановлен в том же экземпляре ВМ.
+  [Журнал очистки](docs/evidence/endurance-50375647791/endurance-cleanup.txt)
+  подтверждает отсутствие оставшихся ресурсов и изменений сети хоста.
+- [Масштабирование](docs/evidence/guest-scaling-repeat/README.md): 40 запусков,
+  150 гостей, до 8 одновременно; 12 отклонены по ЦП. Локально 699 тестов
+  прошли, 13 пропущены, 36 исключены. После уточнения описания метрик прошли
+  28 тестов бенчмарков.
+- [50 L0 и два L1](docs/evidence/target-laptop/README.md): максимум учтённого
+  прироста RSS 41,25 МиБ, без памяти ядра. [Два сегмента](docs/evidence/placement-laptop/README.md):
+  средняя парная экономия с учётом поиска 34,69%. [RTT](docs/evidence/native-50374758773/README.md)
+  вышел за допуск 0,1 мс во всех десяти парах.
+- [Пять поставок 0d94257](docs/evidence/qualification-0d94257/README.md):
+  проверены SHA-256 и 12 эталонов в каждой, включая семь расчётов по трассам.
+  Это предыдущая ревизия. В `9950385` изменён начальный размер диска GUI
+  на 1536 МиБ и сохранён [состав Alpine](docs/diploma/appliance.md).
+
+---
+
+# Current state and PR #4 release preparation (архив)
 
 Last checked: 2026-11-07. This is a status snapshot, not a merge waiver or a
 complete VM functional/security acceptance report.
