@@ -299,7 +299,8 @@ def verify_plans(scratch):
     laptop = EVIDENCE / "paired-laptop"
     run("analyze-paired.py", laptop, scratch / "paired")
     compare_files(laptop / "analysis", scratch / "paired",
-                  ["summary.json", "saved_seconds.svg", "reduction_percent.svg"])
+                  ["summary.json", "saved_seconds.svg", "reduction_percent.svg",
+                   "pareto.json", "pareto.svg"])
     results = load(laptop / "study.json")["summary"]
     check(all(results[arm]["measured"] == results[arm]["all_reachable"] == 10
               for arm in study["ARMS"]), "incomplete laptop comparison")

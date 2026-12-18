@@ -27,6 +27,24 @@ def test_savings_use_each_paired_baseline_and_keep_disagreements():
     assert groups["l2"]["metrics"]["saved_seconds"]["statistics"] is None
 
 
+def test_frontier_requires_paired_reference_and_capability_before_cost():
+    path = Path(__file__).parents[2] / "scripts/analyze-paired.py"
+    frontiers = runpy.run_path(str(path))["frontiers"]
+    rows = [{"block": 1, "arm": arm, "status": "measured", "ready_seconds": duration,
+             "answers": dict.fromkeys(study["PEERS"], True)}
+            for arm, duration in (("l0", 1), ("optimized", 2), ("manual", 3), ("l2", 4))]
+    assert all(not p["pareto"] for p in frontiers(rows[:-1], 1)["profiles"].values())
+    profiles = frontiers(rows, 1)["profiles"]
+    assert profiles["Только ICMP"]["pareto"] == ["l0"]
+    assert profiles["Источник"]["pareto"] == ["optimized"]
+    assert profiles["Первые два"]["pareto"] == ["manual"]
+    rows[1]["answers"]["node-001"] = False
+    source = frontiers(rows, 1)["profiles"]["Источник"]
+    assert source["pareto"] == ["manual"]
+    assert source["excluded"] == {"l0": "unsupported", "optimized": "incompatible",
+                                  "l1": "incomplete"}
+
+
 def test_blocked_effects_keep_negatives_and_exclude_missing_references():
     def run(block, arm, duration, ok):
         return {"arm": arm, "block": block, "status": "measured", "ready_seconds": duration,
