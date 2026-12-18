@@ -316,9 +316,9 @@ def command_target(args: argparse.Namespace) -> int:
         "services": "one built-in static HTTP service in every L1 namespace",
         "repeats": args.repeats,
         "idle_seconds_per_run": args.idle_seconds,
-        "traffic": "one L0-to-L1 echo per L0 endpoint across the TAP, one L0-to-L0 echo per "
-        "L0 endpoint, five kernel L1-to-L1 echoes",
-        "target": "approximately 1 GB incremental memory for 50 L0 + 2 L1 (specification §2)",
+        "traffic": "По одному эхо-запросу от каждого L0 к L1 через TAP, от первого L0 к "
+        "остальным L0 и пять запросов между L1 через ядро Linux",
+        "target": "Ориентир прироста памяти для 50 L0 и двух L1 — 1 ГиБ (спецификация, §9)",
         "isolation": "one fresh Python process per run",
         "settle_seconds_between_runs": args.settle_seconds,
     }

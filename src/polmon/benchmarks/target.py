@@ -30,10 +30,11 @@ from polmon.topology.models import (
 TARGET_INCREMENTAL_BYTES = 1_073_741_824  # "approximately 1 GB" from the specification
 FIDELITY = "hybrid: L0 synthetic endpoints and L1 namespaces bridged through one shared TAP"
 LIMITATIONS = [
-    "Attributed incremental memory = control-process RSS growth + L1 service process-tree RSS. "
-    "Kernel memory for namespaces, veths, the bridge, and the TAP is not attributable to a "
-    "process; the host MemAvailable delta is reported beside it as a noisy upper-bound "
-    "indicator influenced by unrelated host activity.",
+    "Учитываются прирост RSS контроллера после обмена и сумма RSS деревьев процессов "
+    "служб L1 после простоя. Это не синхронный пик. Общие страницы могут учитываться "
+    "несколько раз, память ядра не включена. Разность MemAvailable по всему хосту "
+    "зависит от посторонней нагрузки, может быть отрицательной и не ограничивает "
+    "потребление стенда сверху.",
     "L0-to-L1 echoes cross the TAP boundary through the synthetic protocol engine; L0-to-L0 "
     "echoes stay in-process; L1-to-L1 echoes use the kernel. The three latencies measure "
     "different paths and are not equivalent.",
