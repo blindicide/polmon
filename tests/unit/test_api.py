@@ -195,6 +195,10 @@ cleanup_policy: never
     assert html.headers["content-type"].startswith("text/html")
     assert "repeat-one" in html.text and "report-ping" in html.text
     assert "<svg" in html.text and "sensor-1" in html.text
+    printable = html.text.split("<pre>", 1)[0]
+    assert "Не сработало" in printable and "Выполнено" in printable
+    assert document["reproducibility"]["configuration_sha256"] in printable
+    assert "Медиана" in printable and "Пропуски" in printable
     url = "/v1/experiments/repeat-one/traffic"
     traffic = client.get(url, params={"node": "sensor-1", "protocol": "ICMP"}).json()
     assert len(traffic["flows"]) == len(traffic["packets"]) == 2
