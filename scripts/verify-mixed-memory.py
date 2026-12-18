@@ -14,7 +14,7 @@ from polmon.topology.io import dump_topology
 RUNNER = runpy.run_path(str(Path(__file__).with_name("measure-mixed-memory.py")))
 
 
-def verify_run(row, lab):
+def verify_run(row, lab, ram=256):
     sample = row["sample"]
     mixed = sample["mixed"]
     guests = sample["nodes"]
@@ -24,7 +24,7 @@ def verify_run(row, lab):
     if (expected != actual or set(guests) != {k for k, (_, c) in expected.items() if c == "l2"}
             or set(peers) != expected.keys() - guests.keys()
             or set(mixed["namespace_pids"]) != {k for k, (_, c) in expected.items() if c == "l1"}
-            or sample["guest_memory_mb_each"] != 256
+            or sample["guest_memory_mb_each"] != ram
             or sample["image"]["sha256"] != MANIFEST["sha256"]
             or not row["ready_seconds"] > 0):
         raise ValueError(f"{row['run']}: состав стенда не соответствует плану")
@@ -42,7 +42,8 @@ def verify_run(row, lab):
 
 def verify(directory):
     manifest = json.loads((directory / "manifest.json").read_bytes())
-    design = [list(size) for size in RUNNER["DESIGN"]]
+    variable = manifest.get("vary_ram") is True
+    design = [list(size) for size in RUNNER["RAM_DESIGN" if variable else "DESIGN"]]
     repeats = len(manifest["order"]) // len(design)
     order = list(range(len(design))) * repeats
     random.Random(RUNNER["SEED"]).shuffle(order)
@@ -57,7 +58,7 @@ def verify(directory):
     for i, (row, index) in enumerate(zip(rows, order, strict=True)):
         if row["run"] != f"run-{i}" or row["size"] != design[index]:
             raise ValueError("Нарушен порядок запусков")
-        verify_run(row, labs[index])
+        verify_run(row, labs[index], design[index][3] if variable else 256)
     raw = (directory / "study.json").read_bytes()
     study = Study.model_validate_json(raw)
     if (study.environment != manifest["hardware"]["platform"]
