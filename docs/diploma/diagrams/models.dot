@@ -2,6 +2,7 @@ digraph architecture {
   "Клиент Qt" -> FastAPI [label=" HTTP / JSON"]
   FastAPI -> ControlPlane -> Orchestrator -> "L0 / L1 / гибрид"
   FastAPI -> VMJobs -> "Процесс дополнения QEMU"
+  VMJobs -> "История заданий ВМ (SQLite)"
   ControlPlane -> "SQLite и отчёты"
   FastAPI -> "Планировщик классов"
 }
@@ -26,10 +27,10 @@ digraph storage {
   node [shape=record]
   experiments [label="{experiments|PK id|version, topology_id, scenario_id|started_at, finished_at, status}"]
   events [label="{events|PK sequence|FK experiment_id|timestamp, category, event|node_id, payload_json}"]
-  captures [label="{captures|PK, FK experiment_id|захват}"]
+  captures [label="{captures|PK, FK experiment_id|path, frame_count, captured_bytes|dropped_frames, truncated_frames}"]
   experiments -> events [label=" 1 : 0..*"]
   experiments -> captures [label=" 1 : 0..1"]
-  samples [label="{Отдельная БД ресурсов|samples}"]
+  samples [label="{Отдельная БД ресурсов|samples|PK seq|payload (BLOB, JSON)}"]
   runs [label="{Отдельная БД заданий ВМ|runs|PK id|document (JSON)}"]
 }
 digraph deployment {
@@ -50,8 +51,12 @@ digraph selection {
   "Требования, классы, бюджеты" -> "Отбор кандидатов"
   "Отбор кандидатов" -> "Нет решения" [label=" пустое множество"]
   "Отбор кандидатов" -> "Фиксированные назначения"
-  "Фиксированные назначения" -> "Жадный выбор" -> "План или отказ"
-  "Фиксированные назначения" -> "Перебор до 65 536 вариантов" -> "План или отказ"
+  "Отбор кандидатов" -> "Перебор не выполнен" [label=" точный метод: более 65 536 вариантов"]
+  "Фиксированные назначения" -> "Нет решения" [label=" превышен бюджет"]
+  "Фиксированные назначения" -> "Жадный выбор" -> "План"
+  "Жадный выбор" -> "Решение не найдено"
+  "Фиксированные назначения" -> "Перебор до 65 536 вариантов" -> "Оптимальный план"
+  "Перебор до 65 536 вариантов" -> "Нет решения"
 }
 digraph admission {
   "Запрос и активные резервы" -> "Число узлов и пространств"
@@ -65,13 +70,17 @@ digraph measurement {
   "Ресурсы процесса и хоста" -> "Выборки" -> "История ресурсов"
   "Шаги сценария" -> "События" -> SQLite
   "Кадры" -> "Ограниченный захват" -> "Разбор пакетов и потоков"
-  "Ограниченный захват" -> SQLite
+  "Ограниченный захват" -> SQLite [label=" путь и счётчики"]
+  "Ограниченный захват" -> "Файл PCAP"
+  "Отсчёты задания ВМ" -> "История заданий ВМ"
 }
 digraph report {
   "Конфигурация и контрольные суммы" -> "Отчёт опыта"
   "События и итог" -> "Отчёт опыта"
   "Отчёт опыта" -> JSON -> "Сравнение опытов"
   "Отчёт опыта" -> Markdown
+  JSON -> CSV
+  JSON -> "HTML для печати" -> "Схема и графики SVG"
   "Захват" -> PCAP
 }
 digraph isolation {
