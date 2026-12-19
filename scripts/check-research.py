@@ -183,8 +183,21 @@ def verify_namespace():
 
 
 def verify_packages():
-    linux = EVIDENCE / "linux-runner-49668218349"
-    windows = EVIDENCE / "windows-runner-49668773775"
+    verify_package_pair(
+        EVIDENCE / "linux-runner-49668218349", "83e7c78bc3102b6116ec57e85babb9a54de23f78",
+        EVIDENCE / "windows-runner-49668773775", "97e30bd451425f1f193cf5fec4732e2bb1181472",
+    )
+    root = EVIDENCE / "qualification-427a724"
+    revision = "427a724f841f06c52ccefc966fe91842ae73a3b7"
+    verify_package_pair(root / "linux", revision, root / "windows", revision)
+    manifest = load(root / "linux/package-manifest.json")
+    sums = (root / "package-sha256.txt").read_text().splitlines()
+    check(len(sums) == 5 and len(manifest["packages"]) == 2 and all(
+        f"{pkg['sha256']}  linux/{pkg['name']}" in sums for pkg in manifest["packages"]
+    ), "native package checksum mismatch")
+
+
+def verify_package_pair(linux, linux_revision, windows, windows_revision):
     original = load(windows / "original-crlf.json")
     check(set(original) == {p.name for p in windows.glob("windows-*.json")},
           "incomplete Windows checksum list")
@@ -192,9 +205,8 @@ def verify_packages():
         raw = (windows / name).read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
         check(hashlib.sha256(raw).hexdigest() == digest, f"changed Windows evidence: {name}")
     for folder, system, report, revision, killed in (
-        (linux, "linux", "linux-restart.json", "83e7c78bc3102b6116ec57e85babb9a54de23f78", -9),
-        (windows, "windows", "windows-portable-restart.json",
-         "97e30bd451425f1f193cf5fec4732e2bb1181472", 1),
+        (linux, "linux", "linux-restart.json", linux_revision, -9),
+        (windows, "windows", "windows-portable-restart.json", windows_revision, 1),
     ):
         workflow = load(folder / "run.json")
         jobs = workflow["jobs"]
@@ -250,8 +262,31 @@ def verify_native():
 
 
 def verify_candidate():
-    root = EVIDENCE / "qualification-0d94257"
-    revision = "0d942570ff68be2cc26eafc8c179b6768b11156a"
+    verify_revision("0d942570ff68be2cc26eafc8c179b6768b11156a", 626)
+    verify_revision("427a724f841f06c52ccefc966fe91842ae73a3b7", 628)
+    verify_endurance(EVIDENCE / "endurance-50375647791",
+                     "81350f1aff3e36c890fc1fee6d05ed8c1fc5d55c")
+    verify_endurance(EVIDENCE / "qualification-427a724/kvm",
+                     "427a724f841f06c52ccefc966fe91842ae73a3b7")
+
+
+def verify_endurance(root, revision):
+    gate = load(root / "summary.json")
+    workflow = load(root / "run.json")
+    check(workflow["headSha"] == gate["host"]["git_commit"] == revision
+          and workflow["conclusion"] == "success" and gate["status"] == "PASS"
+          and gate["host"]["git_dirty"] is False, "unexpected endurance revision")
+    verify_gate(root, gate["modes"])
+    check((root / "endurance-cleanup.txt").read_text().strip()
+          == "host network unchanged; no platform lab resources or processes remain",
+          "missing endurance cleanup")
+    result = runpy.run_path(str(ROOT / "scripts/verify-endurance.py"))["verify"](
+        load(root / "endurance.json"))
+    print("PASS:", revision[:7], "KVM endurance", result)
+
+
+def verify_revision(revision, unit_count):
+    root = EVIDENCE / f"qualification-{revision[:7]}"
     for platform, count in (("ci", 6), ("kvm", 1), ("linux", 2), ("windows", 2)):
         run_info = load(root / platform / "run.json")
         check(run_info["headSha"] == revision and run_info["conclusion"] == "success"
@@ -264,7 +299,7 @@ def verify_candidate():
     verify_gate(root / "kvm", gate["modes"])
     expected = {"l1": (6, 0), "ubuntu-results-perf": (1, 0)}
     for platform, unit, gui in (("ubuntu", 15, 1), ("windows", 37, 3)):
-        expected[f"{platform}-results-unit"] = (626, unit)
+        expected[f"{platform}-results-unit"] = (unit_count, unit)
         for suffix in ("gui", "gui-en"):
             expected[f"{platform}-results-{suffix}"] = (84, gui)
     for name, counts in expected.items():
@@ -277,10 +312,12 @@ def verify_candidate():
     for kind in ("exe", "zip"):
         check(all(f"{kind} : polmon {v}" in upgrade for v in ("0.7.2", "1.0.0rc1")),
               f"missing upgrade: {kind}")
-    for file in ("linux/linux-local-backend.txt", "linux/local-backend-self-test.txt",
-                 "linux/deb-upgrade.txt", "linux/rpm-upgrade.txt",
-                 "windows/windows-onefile-local-backend.txt",
-                 "windows/windows-portable-local-backend.txt"):
+    reports = [
+        "linux/linux-local-backend.txt", "linux/local-backend-self-test.txt",
+        "linux/deb-upgrade.txt", "linux/rpm-upgrade.txt",
+        "windows/windows-onefile-local-backend.txt", "windows/windows-portable-local-backend.txt",
+    ]
+    for file in reports:
         text = (root / file).read_text("utf-8-sig")
         if file.endswith("-upgrade.txt"):
             check(text.startswith(f"{Path(file).stem[:3].upper()}: 0.7.2 -> 1.0.0rc1"),
@@ -297,7 +334,7 @@ def verify_candidate():
                   and row["status"] == "passed" and row["expected"] == row["observed"]
                   and all(row[k] == original[k] for k in ("id", "source", "expected", "inputs")),
                   f"invalid packaged reference: {file}/{row['id']}")
-    print("PASS: 0d94257, CI and KVM JUnit, four upgrades, 12 references in five packages")
+    print(f"PASS: {revision[:7]}, CI and KVM JUnit, four upgrades, 12 references in five packages")
 
 
 def verify_mixed_memory(scratch):
@@ -309,6 +346,14 @@ def verify_mixed_memory(scratch):
     compare_files(source / "analysis", scratch / "mixed",
                   ["evaluation.json", "profile.json", "errors.svg"])
     print("PASS: mixed process-tree RSS, 36 runs, 12 held out, recalculated figure")
+    variable = EVIDENCE / "mixed-variable-ram"
+    compare = runpy.run_path(str(ROOT / "scripts/compare-guest-ram.py"))["compare"]
+    check(compare(source, variable) == load(variable / "transfer.json"),
+          "guest RAM transfer analysis mismatch")
+    run("calibrate-memory.py", variable / "study.json", scratch / "variable")
+    compare_files(variable / "analysis", scratch / "variable",
+                  ["evaluation.json", "profile.json", "errors.svg"])
+    print("PASS: 18 mixed runs, original scope and held-out 288 MiB guest RAM")
 
 
 def verify_gate(directory, records):
@@ -341,29 +386,71 @@ def verify_desktop_guests():
           "unexpected KVM runner revision")
     verify_gate(runner, summary["modes"])
     print("PASS: two KVM hosts, JUnit and named cases in both modes (no guest rerun)")
-    directory = EVIDENCE / "gui-kvm-laptop"
-    jobs = load(directory / "jobs.json")["jobs"]
+    verify_desktop(load(EVIDENCE / "gui-kvm-laptop/jobs.json")["jobs"])
+    root = EVIDENCE / "qualification-427a724"
+    for kind in ("source", "packaged"):
+        case, = ET.parse(root / f"linux/{kind}-gui.xml").findall(".//testcase")
+        check(case.get("name") == "test_real_mixed_desktop_recreation"
+              and all(case.find(k) is None for k in ("failure", "error", "skipped")),
+              f"incomplete Qt/KVM test: {kind}")
+    packaged = load(root / "linux/packaged-jobs.json")
+    verify_desktop(packaged["jobs"])
+    limits = root / "client-limit"
+    check(load(limits / "manifest.json")["binary_sha256"] == packaged["backend_binary_sha256"],
+          "different Linux binaries for desktop and memory tests")
+    verify = runpy.run_path(str(ROOT / "scripts/measure-client-limit.py"))["verify"]
+    check(verify(limits) == {"passed_mib": [512, 384, 256, 192, 160],
+                             "lower_mib": 128, "lower_passes": 0},
+          "unexpected client memory-limit results")
+    print("PASS: 15 client lifecycle tests, three confirmed cgroup OOM stops at 128 MiB")
+
+
+def verify_desktop(jobs):
+    from polmon.research.prediction import admission_profile
+
+    profile = admission_profile(load(EVIDENCE / "mixed-memory-repeat/analysis/profile.json"))
     check(len(jobs) == 2 and len({j["job_id"] for j in jobs}) == 2, "expected two distinct jobs")
     topology = load_topology(ROOT / "examples/topologies/three-classes.yml")
     expected = topology.model_dump(mode="json", by_alias=True)
     check(jobs[0]["result"]["configuration"] == jobs[1]["result"]["configuration"],
           "desktop recreation changed configuration")
+    identities = {n.id: (str(n.uuid), n.node_class.value) for n in topology.nodes}
+    previous_pids = set()
     for job in jobs:
         result = job["result"]
         config = result["configuration"]
         encoded = json.dumps(config, sort_keys=True, separators=(",", ":")).encode()
         check(hashlib.sha256(encoded).hexdigest() == result["configuration_sha256"]
               and config["topology"] == expected, "guest inputs changed")
+        estimate = profile.topology_estimate(
+            topology, monitor=bool(result["observations"]), capture_bytes=0,
+            guest_ram_mb=config["limits"]["memory_mb"],
+        )
+        check(estimate == {"status": "unsupported", "outside_scope": ["monitor", "services"]},
+              "unexpected transfer of idle model to monitored two-service desktop job")
         witness = result["checkpoint"]["guest_state"]["guest"]
         check(job["state"] == "succeeded" and job["archived"] is True
               and witness["status"] == "verified" and witness["same_instance"] is True
               and witness["first_after_save"] == witness["first_after_restore"] == 1
               and result["probes"]["namespace"] == result["probes"]["guest"] == [True],
               "incomplete mixed desktop evidence")
-        for sample in [result["sample"], *result["observations"], result["restored_sample"]]:
-            check(sample["nodes"]["guest"]["rss_bytes"] > 0
-                  and set(sample["mixed"]["peers"]) == {"namespace", "synthetic"},
-                  "missing desktop telemetry")
+        initial = result["sample"]
+        stats = initial["mixed"]["l0"]["stats"]
+        check(stats["endpoint_count"] == stats["network_count"] == 1
+              and stats["scheduled_event_count"] == stats["queued_packet_count"] == 0,
+              "unexpected synthetic state at first observation")
+        pids = {initial["nodes"]["guest"]["pid"], initial["mixed"]["namespace_pids"]["namespace"]}
+        check(len(pids) == 2 and pids.isdisjoint(previous_pids), "repeated desktop process IDs")
+        previous_pids = pids
+        for sample in [initial, *result["observations"], result["restored_sample"]]:
+            mixed = sample["mixed"]
+            nodes = sample["nodes"] | mixed["peers"]
+            check({k: (v["uuid"], v["fidelity"]) for k, v in nodes.items()} == identities
+                  and mixed["l0"]["running"] is True
+                  and nodes["guest"]["rss_bytes"] > 0
+                  and nodes["guest"]["pid"] == initial["nodes"]["guest"]["pid"]
+                  and mixed["namespace_pids"] == initial["mixed"]["namespace_pids"],
+                  "missing or inconsistent desktop telemetry")
     print("PASS: two archived Qt/KVM jobs, same inputs, guest rollback and mixed measurements")
 
 

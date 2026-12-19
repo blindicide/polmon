@@ -1,20 +1,66 @@
 """Натурный цикл Qt → HTTP → KVM. Только при явном выборе оператора."""
 
+import hashlib
 import json
 import os
+import secrets
+import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
-from conftest import connect, wait_connected
+from conftest import connect, free_port, wait_connected
 
 from polmon.api.vm import MANIFEST
 from polmon.benchmarks.common import source_revision
+from polmon.client.api import ApiClient, ApiClientError
+
+
+@pytest.fixture
+def mixed_server(backend_factory, tmp_path, qtbot):
+    executable = os.getenv("POLMON_GUI_PACKAGED_BACKEND")
+    if not executable:
+        yield backend_factory()
+        return
+    launcher = Path(executable).resolve(strict=True)
+    binary = launcher.with_name("polmon-client")
+    with binary.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    port = free_port()
+    server = SimpleNamespace(url=f"http://127.0.0.1:{port}", token=secrets.token_hex(32),
+                             binary_sha256=digest)
+    client = ApiClient(server.url, token=server.token)
+    env = {"HOME": str(tmp_path), "PATH": os.environ["PATH"], "POLMON_API_TOKEN": server.token,
+           "QT_QPA_PLATFORM": "offscreen", "LANG": "C.UTF-8"}
+    process = subprocess.Popen(
+        [launcher, "--port", str(port), "--data-dir", str(tmp_path / "data"), "--exit-with-stdin"],
+        cwd=tmp_path, env=env, stdin=subprocess.PIPE,
+    )
+
+    def ready():
+        assert process.poll() is None, "Сервер из поставки завершился при запуске"
+        try:
+            return bool(client.health())
+        except ApiClientError:
+            return False
+
+    try:
+        qtbot.waitUntil(ready, timeout=30000)
+        yield server
+    finally:
+        process.stdin.close()
+        try:
+            assert process.wait(timeout=60) == 0
+        except subprocess.TimeoutExpired:
+            process.terminate()
+            process.wait(timeout=30)
+            raise
 
 
 @pytest.mark.skipif(os.getenv("POLMON_GUI_KVM") != "1", reason="NOT RUN: POLMON_GUI_KVM=1")
-def test_real_mixed_desktop_recreation(window, qtbot, live_backend):
+def test_real_mixed_desktop_recreation(window, qtbot, mixed_server):
     source = Path(__file__).parents[2] / "examples/topologies/three-classes.yml"
-    connect(qtbot, window, live_backend)
+    connect(qtbot, window, mixed_server)
     wait_connected(qtbot, window)
     window.navigate("topologies")
     editor = window.pages["topologies"]
@@ -25,7 +71,7 @@ def test_real_mixed_desktop_recreation(window, qtbot, live_backend):
     window.navigate("vm")
     qtbot.waitUntil(lambda: page.lab_topology.findData("three-classes") >= 0, timeout=20000)
     page.lab_topology.setCurrentIndex(page.lab_topology.findData("three-classes"))
-    page.disk.setValue(1536)
+    assert page.disk.value() == 1536
     page.checkpoint.setChecked(True)
     page.hold.setValue(10)
 
@@ -64,9 +110,12 @@ def test_real_mixed_desktop_recreation(window, qtbot, live_backend):
         assert result["checkpoint"]["guest_state"]["guest"]["status"] == "verified"
         assert result["restored_sample"]["nodes"]["guest"]["rss_bytes"] > 0
         assert result["observations"]
-        assert not live_backend.plane.vm.running()
+        assert ApiClient(mixed_server.url, token=mixed_server.token).vm_status()["running"] is None
         records.append({k: v for k, v in record.items() if k != "stderr_tail"})
     assert records[0]["job_id"] != records[1]["job_id"]
     assert (records[0]["result"]["configuration_sha256"]
             == records[1]["result"]["configuration_sha256"])
-    print("GUI-KVM-EVIDENCE " + json.dumps({"source": source_revision(), "jobs": records}))
+    print("GUI-KVM-EVIDENCE " + json.dumps({
+        "source": source_revision(), "jobs": records,
+        "backend_binary_sha256": getattr(mixed_server, "binary_sha256", None),
+    }))

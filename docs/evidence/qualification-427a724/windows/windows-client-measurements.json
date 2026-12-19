@@ -1,0 +1,38 @@
+{
+  "command": [
+    "dist/polmon-1.0.0rc1-windows-x64.exe"
+  ],
+  "runs": [
+    {
+      "exit_code": 0,
+      "cold_start_seconds": 3.22,
+      "idle_rss_mib": 135.9,
+      "platform": "windows",
+      "summary": "polmon 1.0.0rc1 smoke-start: PASS platform=windows visible=True exposed=True in-process-startup=1.371s idle-rss-after-10s=135.9MiB language=ru minimum-size=1277x814"
+    },
+    {
+      "exit_code": 0,
+      "cold_start_seconds": 3.065,
+      "idle_rss_mib": 136.1,
+      "platform": "windows",
+      "summary": "polmon 1.0.0rc1 smoke-start: PASS platform=windows visible=True exposed=True in-process-startup=1.404s idle-rss-after-10s=136.1MiB language=ru minimum-size=1277x814"
+    },
+    {
+      "exit_code": 0,
+      "cold_start_seconds": 3.065,
+      "idle_rss_mib": 136.3,
+      "platform": "windows",
+      "summary": "polmon 1.0.0rc1 smoke-start: PASS platform=windows visible=True exposed=True in-process-startup=1.380s idle-rss-after-10s=136.3MiB language=ru minimum-size=1277x814"
+    }
+  ],
+  "cold_start_seconds": {
+    "median": 3.065,
+    "min": 3.065,
+    "max": 3.22
+  },
+  "idle_rss_mib": {
+    "median": 136.1,
+    "min": 135.9,
+    "max": 136.3
+  }
+}

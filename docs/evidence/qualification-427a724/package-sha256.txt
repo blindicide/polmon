@@ -1,0 +1,5 @@
+00bc9f4685fd390c2974c5722af01a01c30906c41c101b8504c4f5d51d177410  linux/polmon-client-1.0.0rc1-1.x86_64.rpm
+0d951c7b4e023875e63ee693e01627688637dfc0a9e7a09aace8b1b2114b0b7a  linux/polmon-client_1.0.0rc1_amd64.deb
+11b0052c32805a1a9fef6943e24800a3bdbb0e67aaf00f249c59125325118390  linux/polmon-1.0.0rc1-linux-x64.tar.gz
+34dd3763f3417cd4f0bdd548ecb8cd7101f97ef3492707e8e9f56fe139a0d81a  windows/polmon-1.0.0rc1-windows-x64.exe
+d3ecf5bae0e62803dacc702ff5b6cd3ec837c52fa34025d18f28bb83d4f8c790  windows/polmon-1.0.0rc1-windows-x64-portable.zip

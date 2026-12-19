@@ -1,0 +1,36 @@
+{
+  "architectures": {
+    "deb": "amd64",
+    "rpm": "x86_64"
+  },
+  "contents": [
+    "/opt/polmon (client, backend launcher, namespace runtime and _sqlite3)",
+    "/usr/bin/polmon-client",
+    "/usr/bin/polmon-backend",
+    "/usr/share/applications/polmon-client.desktop",
+    "/usr/share/icons/hicolor/256x256/apps/polmon.png",
+    "/usr/share/doc/polmon/copyright"
+  ],
+  "dependencies": {
+    "deb": "libc6 (>= 2.35), libstdc++6, libgcc-s1, libglib2.0-0, libx11-6, libx11-xcb1, libxcb1, libxkbcommon0, libxkbcommon-x11-0, libxcb-cursor0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-randr0, libxcb-render-util0, libxcb-shape0, libxcb-xfixes0, libxcb-xinerama0, libegl1, libgl1, libfontconfig1, libfreetype6, libdbus-1-3",
+    "rpm": "glibc >= 2.35, libstdc++, libgcc, glib2, libX11, libxcb, libxkbcommon, libxkbcommon-x11, xcb-util-cursor, xcb-util-wm, xcb-util-image, xcb-util-keysyms, xcb-util-renderutil, mesa-libEGL, mesa-libGL, fontconfig, freetype, dbus-libs"
+  },
+  "license": "No license granted for POLMON; bundled PySide6/Qt and Alpine component terms apply separately.",
+  "native_version": "1.0.0~rc1",
+  "packages": [
+    {
+      "bytes": 139811194,
+      "name": "polmon-client_1.0.0rc1_amd64.deb",
+      "sha256": "0d951c7b4e023875e63ee693e01627688637dfc0a9e7a09aace8b1b2114b0b7a"
+    },
+    {
+      "bytes": 161168067,
+      "name": "polmon-client-1.0.0rc1-1.x86_64.rpm",
+      "sha256": "00bc9f4685fd390c2974c5722af01a01c30906c41c101b8504c4f5d51d177410"
+    }
+  ],
+  "platform_limits": "Linux glibc 2.35+; GUI requires X11/Qt xcb libraries. L1 and hybrid require Linux namespace tools and explicitly configured privileges; L2 still requires separate VM prerequisites.",
+  "source_date_epoch": 1797624945,
+  "user_data": "No maintainer scripts; removal leaves home directories, results and settings intact.",
+  "version": "1.0.0rc1"
+}

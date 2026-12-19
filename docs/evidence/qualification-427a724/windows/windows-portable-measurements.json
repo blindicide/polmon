@@ -1,0 +1,38 @@
+{
+  "command": [
+    "D:\\a\\_temp/portable-check/polmon-1.0.0rc1-windows-x64-portable/polmon-client.exe"
+  ],
+  "runs": [
+    {
+      "exit_code": 0,
+      "cold_start_seconds": 1.867,
+      "idle_rss_mib": 136.2,
+      "platform": "windows",
+      "summary": "polmon 1.0.0rc1 smoke-start: PASS platform=windows visible=True exposed=True in-process-startup=1.364s idle-rss-after-10s=136.2MiB language=ru minimum-size=1277x814"
+    },
+    {
+      "exit_code": 0,
+      "cold_start_seconds": 1.846,
+      "idle_rss_mib": 135.8,
+      "platform": "windows",
+      "summary": "polmon 1.0.0rc1 smoke-start: PASS platform=windows visible=True exposed=True in-process-startup=1.357s idle-rss-after-10s=135.8MiB language=ru minimum-size=1277x814"
+    },
+    {
+      "exit_code": 0,
+      "cold_start_seconds": 1.833,
+      "idle_rss_mib": 135.8,
+      "platform": "windows",
+      "summary": "polmon 1.0.0rc1 smoke-start: PASS platform=windows visible=True exposed=True in-process-startup=1.327s idle-rss-after-10s=135.8MiB language=ru minimum-size=1277x814"
+    }
+  ],
+  "cold_start_seconds": {
+    "median": 1.846,
+    "min": 1.833,
+    "max": 1.867
+  },
+  "idle_rss_mib": {
+    "median": 135.8,
+    "min": 135.8,
+    "max": 136.2
+  }
+}
