@@ -49,7 +49,7 @@ def snapshot():
     return samples
 
 
-def measure(size, directory):
+def measure(size, directory, *, observe=False):
     from polmon_l1_vm.backend import VMLimits, readiness
     from polmon_l1_vm.images import ImageManifest
     from polmon_l1_vm.mixed import MixedBackend
@@ -80,6 +80,16 @@ def measure(size, directory):
             raise RuntimeError("Нет отсчёта для гостя или процесса пространства имён")
         result = {"before": before, "after": after, "ready_seconds": elapsed,
                   "sample": vm.sample()}
+        if observe:
+            samples = []
+            started = time.monotonic()
+            for _ in range(10):
+                time.sleep(1)
+                sample = vm.sample()
+                tree = snapshot()
+                samples.append({"seconds": time.monotonic() - started,
+                                "sample": sample, "after": tree})
+            result["monitoring"] = samples
     finally:
         vm.destroy()
     if vm.resources() or any(directory.iterdir()):
@@ -108,18 +118,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--repeats", type=int, choices=range(1, 11), default=3)
-    parser.add_argument("--vary-ram", action="store_true",
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--vary-ram", action="store_true",
                         help="Обучение на 256 и 320 МиБ, проверка на 288 МиБ на гостя")
+    modes.add_argument("--observe", action="store_true",
+                       help="Десять отсчётов мониторинга после готовности без переобучения")
     parser.add_argument("--worker", type=int, choices=range(len(DESIGN)), help=argparse.SUPPRESS)
     args = parser.parse_args()
     if sys.platform != "linux" or os.geteuid() == 0:
         parser.error("Требуется обычный пользователь Linux")
     out = args.directory.resolve()
     design = RAM_DESIGN if args.vary_ram else DESIGN
+    if args.observe:
+        design = [(25, 1, 1), (25, 1, 2)]
     if args.worker is not None:
         if args.worker >= len(design):
             parser.error("Нет такой конфигурации в плане")
-        print(json.dumps(measure(design[args.worker], out)))
+        print(json.dumps(measure(design[args.worker], out, observe=args.observe)))
         return
     out.mkdir(mode=0o700)
     order = list(range(len(design))) * args.repeats
@@ -128,6 +143,8 @@ def main():
             "source": source_revision(), "seed": SEED, "order": order, "design": design}
     if args.vary_ram:
         info["vary_ram"] = True
+    if args.observe:
+        info["monitoring"] = {"samples": 10, "pause_seconds": 1}
     (out / "manifest.json").write_text(json.dumps(info, indent=2) + "\n")
     for size in design:
         lab = topology(size)
@@ -138,7 +155,8 @@ def main():
             run = f"run-{i}"
             done = subprocess.run(
                 [sys.executable, __file__, out / run, "--worker", str(index),
-                 *(["--vary-ram"] if args.vary_ram else [])],
+                 *(["--vary-ram"] if args.vary_ram else []),
+                 *(["--observe"] if args.observe else [])],
                 env={**os.environ, "PYTHONPATH": str(ROOT / "addons/l1-vm/src")},
                 text=True, capture_output=True, check=False,
             )
@@ -148,6 +166,8 @@ def main():
                 raise SystemExit(done.stderr[-2000:])
             rows.append({"run": run, "size": design[index], **json.loads(done.stdout)})
             print(json.dumps(rows[-1]), file=stream, flush=True)
+    if args.observe:
+        return
     data = {
         "environment": info["hardware"]["platform"],
         "measurement": "Прирост суммы RSS дерева процессов до готовности, без экспорта PCAP",

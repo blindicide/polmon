@@ -1,0 +1,45 @@
+{
+  "started_at": "2026-12-19T22:26:16.608773+00:00",
+  "hardware": {
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "kernel": "7.0.0-44-generic",
+    "architecture": "x86_64",
+    "cpu_model": "Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz",
+    "python": "3.12.3",
+    "logical_cpu_count": 8,
+    "total_memory_bytes": 16535367680,
+    "total_swap_bytes": 8589926400,
+    "available_memory_bytes_at_start": 8964907008,
+    "swap_used_bytes_at_start": 20480
+  },
+  "source": {
+    "commit": "54d18eeb1144deedec8beb484ec0096ab9e913a6",
+    "dirty": true,
+    "python_tree_sha256": "a29028f5a47c4f49f97ac29c9fa7b9fffdba2f2b453885221a307f8c6118a1bb"
+  },
+  "seed": 51004,
+  "order": [
+    1,
+    0,
+    1,
+    0,
+    0,
+    1
+  ],
+  "design": [
+    [
+      25,
+      1,
+      1
+    ],
+    [
+      25,
+      1,
+      2
+    ]
+  ],
+  "monitoring": {
+    "samples": 10,
+    "pause_seconds": 1
+  }
+}

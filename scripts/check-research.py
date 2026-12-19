@@ -354,6 +354,11 @@ def verify_mixed_memory(scratch):
     compare_files(variable / "analysis", scratch / "variable",
                   ["evaluation.json", "profile.json", "errors.svg"])
     print("PASS: 18 mixed runs, original scope and held-out 288 MiB guest RAM")
+    monitored = EVIDENCE / "mixed-monitoring"
+    run("analyze-mixed-monitoring.py", monitored, source / "analysis/profile.json",
+        scratch / "monitored")
+    compare_files(monitored / "analysis", scratch / "monitored", ["summary.json", "rss.svg"])
+    print("PASS: six mixed deployments, 60 monitoring samples, idle profile rejected")
 
 
 def verify_gate(directory, records):

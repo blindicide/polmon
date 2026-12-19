@@ -1,0 +1,274 @@
+{
+  "runs": [
+    {
+      "run": "run-0",
+      "guests": 2,
+      "elapsed_seconds": 10.282939695000096,
+      "ready_bytes": 529948672,
+      "observed_bytes": [
+        529948672,
+        529948672,
+        529948672,
+        529948672,
+        529948672,
+        529948672,
+        529948672,
+        530079744,
+        530079744,
+        530079744
+      ],
+      "maximum_bytes": 530079744,
+      "change_bytes": 131072,
+      "last_change_bytes": 131072,
+      "ready_with_margin_bytes": 537948843,
+      "monitored": {
+        "status": "unsupported",
+        "outside_scope": [
+          "monitor"
+        ]
+      }
+    },
+    {
+      "run": "run-1",
+      "guests": 1,
+      "elapsed_seconds": 10.204256613000325,
+      "ready_bytes": 289091584,
+      "observed_bytes": [
+        289091584,
+        289091584,
+        289091584,
+        289091584,
+        289091584,
+        289091584,
+        289878016,
+        289878016,
+        290009088,
+        290009088
+      ],
+      "maximum_bytes": 290009088,
+      "change_bytes": 917504,
+      "last_change_bytes": 917504,
+      "ready_with_margin_bytes": 293115222,
+      "monitored": {
+        "status": "unsupported",
+        "outside_scope": [
+          "monitor"
+        ]
+      }
+    },
+    {
+      "run": "run-2",
+      "guests": 2,
+      "elapsed_seconds": 10.338947753999946,
+      "ready_bytes": 524242944,
+      "observed_bytes": [
+        524242944,
+        524374016,
+        524374016,
+        524374016,
+        524374016,
+        524374016,
+        524374016,
+        524374016,
+        524374016,
+        524374016
+      ],
+      "maximum_bytes": 524374016,
+      "change_bytes": 131072,
+      "last_change_bytes": 131072,
+      "ready_with_margin_bytes": 537948843,
+      "monitored": {
+        "status": "unsupported",
+        "outside_scope": [
+          "monitor"
+        ]
+      }
+    },
+    {
+      "run": "run-3",
+      "guests": 1,
+      "elapsed_seconds": 10.277830934000121,
+      "ready_bytes": 289361920,
+      "observed_bytes": [
+        289361920,
+        289361920,
+        289492992,
+        289492992,
+        289492992,
+        289624064,
+        289624064,
+        289624064,
+        289624064,
+        289624064
+      ],
+      "maximum_bytes": 289624064,
+      "change_bytes": 262144,
+      "last_change_bytes": 262144,
+      "ready_with_margin_bytes": 293115222,
+      "monitored": {
+        "status": "unsupported",
+        "outside_scope": [
+          "monitor"
+        ]
+      }
+    },
+    {
+      "run": "run-4",
+      "guests": 1,
+      "elapsed_seconds": 10.301283699000123,
+      "ready_bytes": 291901440,
+      "observed_bytes": [
+        291901440,
+        291901440,
+        292032512,
+        292032512,
+        292032512,
+        292032512,
+        292032512,
+        292032512,
+        292032512,
+        292032512
+      ],
+      "maximum_bytes": 292032512,
+      "change_bytes": 131072,
+      "last_change_bytes": 131072,
+      "ready_with_margin_bytes": 293115222,
+      "monitored": {
+        "status": "unsupported",
+        "outside_scope": [
+          "monitor"
+        ]
+      }
+    },
+    {
+      "run": "run-5",
+      "guests": 2,
+      "elapsed_seconds": 10.305219361000127,
+      "ready_bytes": 527474688,
+      "observed_bytes": [
+        527474688,
+        527474688,
+        527474688,
+        527605760,
+        527605760,
+        527605760,
+        527605760,
+        527605760,
+        527605760,
+        527605760
+      ],
+      "maximum_bytes": 527605760,
+      "change_bytes": 131072,
+      "last_change_bytes": 131072,
+      "ready_with_margin_bytes": 537948843,
+      "monitored": {
+        "status": "unsupported",
+        "outside_scope": [
+          "monitor"
+        ]
+      }
+    }
+  ],
+  "statistics_mib": {
+    "1": {
+      "ready": {
+        "n": 3,
+        "mean": 276.6783854166667,
+        "median": 275.95703125,
+        "stdev": 1.4783251163866435,
+        "minimum": 275.69921875,
+        "maximum": 278.37890625,
+        "p95": 278.13671875,
+        "p99": 278.33046875,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      },
+      "maximum": {
+        "n": 3,
+        "mean": 277.0950520833333,
+        "median": 276.57421875,
+        "stdev": 1.2338392165268468,
+        "minimum": 276.20703125,
+        "maximum": 278.50390625,
+        "p95": 278.3109375,
+        "p99": 278.4653125,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      },
+      "change": {
+        "n": 3,
+        "mean": 0.4166666666666667,
+        "median": 0.25,
+        "stdev": 0.4018187817080398,
+        "minimum": 0.125,
+        "maximum": 0.875,
+        "p95": 0.8125,
+        "p99": 0.8625,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      },
+      "last_change": {
+        "n": 3,
+        "mean": 0.4166666666666667,
+        "median": 0.25,
+        "stdev": 0.4018187817080398,
+        "minimum": 0.125,
+        "maximum": 0.875,
+        "p95": 0.8125,
+        "p99": 0.8625,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      }
+    },
+    "2": {
+      "ready": {
+        "n": 3,
+        "mean": 502.7981770833333,
+        "median": 503.0390625,
+        "stdev": 2.7286892150548714,
+        "minimum": 499.95703125,
+        "maximum": 505.3984375,
+        "p95": 505.1625,
+        "p99": 505.35125,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      },
+      "maximum": {
+        "n": 3,
+        "mean": 502.9231770833333,
+        "median": 503.1640625,
+        "stdev": 2.7286892150548714,
+        "minimum": 500.08203125,
+        "maximum": 505.5234375,
+        "p95": 505.2875,
+        "p99": 505.47625,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      },
+      "change": {
+        "n": 3,
+        "mean": 0.125,
+        "median": 0.125,
+        "stdev": 0.0,
+        "minimum": 0.125,
+        "maximum": 0.125,
+        "p95": 0.125,
+        "p99": 0.125,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      },
+      "last_change": {
+        "n": 3,
+        "mean": 0.125,
+        "median": 0.125,
+        "stdev": 0.0,
+        "minimum": 0.125,
+        "maximum": 0.125,
+        "p95": 0.125,
+        "p99": 0.125,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      }
+    }
+  }
+}
