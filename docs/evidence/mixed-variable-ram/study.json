@@ -1,0 +1,294 @@
+{
+  "environment": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "measurement": "Прирост суммы RSS дерева процессов до готовности, без экспорта PCAP",
+  "trials": [
+    {
+      "run": "run-0",
+      "split": "train",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 1,
+        "guest_ram_mb": 256,
+        "networks": 1,
+        "interfaces": 27,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 290824192
+    },
+    {
+      "run": "run-1",
+      "split": "test",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 2,
+        "guest_ram_mb": 576,
+        "networks": 1,
+        "interfaces": 28,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 540700672
+    },
+    {
+      "run": "run-2",
+      "split": "test",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 1,
+        "guest_ram_mb": 288,
+        "networks": 1,
+        "interfaces": 27,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 293543936
+    },
+    {
+      "run": "run-3",
+      "split": "test",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 2,
+        "guest_ram_mb": 576,
+        "networks": 1,
+        "interfaces": 28,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 541552640
+    },
+    {
+      "run": "run-4",
+      "split": "train",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 1,
+        "guest_ram_mb": 320,
+        "networks": 1,
+        "interfaces": 27,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 293216256
+    },
+    {
+      "run": "run-5",
+      "split": "train",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 2,
+        "guest_ram_mb": 512,
+        "networks": 1,
+        "interfaces": 28,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 535293952
+    },
+    {
+      "run": "run-6",
+      "split": "test",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 1,
+        "guest_ram_mb": 288,
+        "networks": 1,
+        "interfaces": 27,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 290881536
+    },
+    {
+      "run": "run-7",
+      "split": "train",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 2,
+        "guest_ram_mb": 640,
+        "networks": 1,
+        "interfaces": 28,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 540291072
+    },
+    {
+      "run": "run-8",
+      "split": "train",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 1,
+        "guest_ram_mb": 256,
+        "networks": 1,
+        "interfaces": 27,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 288948224
+    },
+    {
+      "run": "run-9",
+      "split": "train",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 2,
+        "guest_ram_mb": 512,
+        "networks": 1,
+        "interfaces": 28,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 535183360
+    },
+    {
+      "run": "run-10",
+      "split": "test",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 1,
+        "guest_ram_mb": 288,
+        "networks": 1,
+        "interfaces": 27,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 294952960
+    },
+    {
+      "run": "run-11",
+      "split": "train",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 1,
+        "guest_ram_mb": 320,
+        "networks": 1,
+        "interfaces": 27,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 293109760
+    },
+    {
+      "run": "run-12",
+      "split": "train",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 2,
+        "guest_ram_mb": 640,
+        "networks": 1,
+        "interfaces": 28,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 545800192
+    },
+    {
+      "run": "run-13",
+      "split": "train",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 2,
+        "guest_ram_mb": 640,
+        "networks": 1,
+        "interfaces": 28,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 542052352
+    },
+    {
+      "run": "run-14",
+      "split": "test",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 2,
+        "guest_ram_mb": 576,
+        "networks": 1,
+        "interfaces": 28,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 542183424
+    },
+    {
+      "run": "run-15",
+      "split": "train",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 1,
+        "guest_ram_mb": 256,
+        "networks": 1,
+        "interfaces": 27,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 291123200
+    },
+    {
+      "run": "run-16",
+      "split": "train",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 2,
+        "guest_ram_mb": 512,
+        "networks": 1,
+        "interfaces": 28,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 537194496
+    },
+    {
+      "run": "run-17",
+      "split": "train",
+      "features": {
+        "l0": 25,
+        "l1": 1,
+        "l2": 1,
+        "guest_ram_mb": 320,
+        "networks": 1,
+        "interfaces": 27,
+        "services": 1,
+        "monitor": 0,
+        "capture_bytes": 0
+      },
+      "incremental_memory_bytes": 293855232
+    }
+  ]
+}

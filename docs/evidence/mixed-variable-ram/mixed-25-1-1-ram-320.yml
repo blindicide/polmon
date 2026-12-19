@@ -1,0 +1,280 @@
+id: mixed-25-1-1-ram-320
+address_space: lab-profile
+networks:
+- id: benchmark
+  ipv4_subnet: 192.168.239.0/24
+nodes:
+- id: node-000
+  name: node-000
+  uuid: bf8e8a25-d05b-42b1-afdb-952eaafa7967
+  class: l2
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:00
+    ipv4: 192.168.239.1
+  services:
+  - id: web
+    protocol: tcp
+    port: 8080
+    implementation: static_http
+- id: node-001
+  name: node-001
+  uuid: 180709f2-f4e2-4e54-90e3-64a39b560046
+  class: l1
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:01
+    ipv4: 192.168.239.2
+  services: []
+- id: node-002
+  name: node-002
+  uuid: 28f7e35b-4b38-4e3d-b7fe-e1e1e1041ea8
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:02
+    ipv4: 192.168.239.3
+  services: []
+- id: node-003
+  name: node-003
+  uuid: caa0fd41-fe51-472d-8e0d-8364bd4239d7
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:03
+    ipv4: 192.168.239.4
+  services: []
+- id: node-004
+  name: node-004
+  uuid: 52d7520c-421c-42fe-9114-1b051cd3217f
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:04
+    ipv4: 192.168.239.5
+  services: []
+- id: node-005
+  name: node-005
+  uuid: 86fc89ed-47e7-4d11-9b33-cf1a56eda2c4
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:05
+    ipv4: 192.168.239.6
+  services: []
+- id: node-006
+  name: node-006
+  uuid: b84cf436-b8aa-4849-a668-fce931a78028
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:06
+    ipv4: 192.168.239.7
+  services: []
+- id: node-007
+  name: node-007
+  uuid: c338818e-ce15-4cc7-8785-6aced5cfebd1
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:07
+    ipv4: 192.168.239.8
+  services: []
+- id: node-008
+  name: node-008
+  uuid: 5bba2342-6e9a-4625-95d2-84376aaef69c
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:08
+    ipv4: 192.168.239.9
+  services: []
+- id: node-009
+  name: node-009
+  uuid: 0f342ed6-92d1-4111-8248-e81c2bab36ce
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:09
+    ipv4: 192.168.239.10
+  services: []
+- id: node-010
+  name: node-010
+  uuid: 169e3bb9-4744-4b6b-b6b6-657ba94d8c18
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:0a
+    ipv4: 192.168.239.11
+  services: []
+- id: node-011
+  name: node-011
+  uuid: 8087ccf1-cf3d-4215-a8b1-ce06ef8a3c73
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:0b
+    ipv4: 192.168.239.12
+  services: []
+- id: node-012
+  name: node-012
+  uuid: 40e741f2-e456-4e6e-b213-e05b7eac2dc7
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:0c
+    ipv4: 192.168.239.13
+  services: []
+- id: node-013
+  name: node-013
+  uuid: 4cd90bb8-d97f-4be9-9cf0-39ac0b2918e8
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:0d
+    ipv4: 192.168.239.14
+  services: []
+- id: node-014
+  name: node-014
+  uuid: 6206df95-5669-4f6a-ab6e-edd2586557f5
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:0e
+    ipv4: 192.168.239.15
+  services: []
+- id: node-015
+  name: node-015
+  uuid: 95e1553f-f2f0-4f75-8ee3-6a440956c8fc
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:0f
+    ipv4: 192.168.239.16
+  services: []
+- id: node-016
+  name: node-016
+  uuid: ec3597b5-5a49-411f-8f43-af7137db5c19
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:10
+    ipv4: 192.168.239.17
+  services: []
+- id: node-017
+  name: node-017
+  uuid: d7c21eca-3931-4079-b5f7-e6a96fc9fe50
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:11
+    ipv4: 192.168.239.18
+  services: []
+- id: node-018
+  name: node-018
+  uuid: 65f0f6bf-99ce-4898-9115-8e89cfeff3ee
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:12
+    ipv4: 192.168.239.19
+  services: []
+- id: node-019
+  name: node-019
+  uuid: 4da498eb-3ec4-45be-bda6-a3bdec95b222
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:13
+    ipv4: 192.168.239.20
+  services: []
+- id: node-020
+  name: node-020
+  uuid: 532083fd-5512-46b1-8976-aadf38cf6a23
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:14
+    ipv4: 192.168.239.21
+  services: []
+- id: node-021
+  name: node-021
+  uuid: da0a66ad-b12a-44b1-9d7e-1737d42d48ad
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:15
+    ipv4: 192.168.239.22
+  services: []
+- id: node-022
+  name: node-022
+  uuid: 2270e7c5-c463-42a2-b5e5-ca1585f23a5e
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:16
+    ipv4: 192.168.239.23
+  services: []
+- id: node-023
+  name: node-023
+  uuid: f9db715c-65c2-4dc7-a289-fb8528c7c754
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:17
+    ipv4: 192.168.239.24
+  services: []
+- id: node-024
+  name: node-024
+  uuid: 917f6f19-e590-4954-9cb0-970afaaaea8a
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:18
+    ipv4: 192.168.239.25
+  services: []
+- id: node-025
+  name: node-025
+  uuid: b7268420-b674-4bae-b487-d657adbdd044
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:19
+    ipv4: 192.168.239.26
+  services: []
+- id: node-026
+  name: node-026
+  uuid: 78c3c6ec-beac-4368-9f29-64d21030683f
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:1a
+    ipv4: 192.168.239.27
+  services: []

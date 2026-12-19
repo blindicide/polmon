@@ -1,0 +1,80 @@
+{
+  "started_at": "2026-12-18T20:12:26.153476+00:00",
+  "hardware": {
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "kernel": "7.0.0-44-generic",
+    "architecture": "x86_64",
+    "cpu_model": "Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz",
+    "python": "3.12.3",
+    "logical_cpu_count": 8,
+    "total_memory_bytes": 16535371776,
+    "total_swap_bytes": 8589926400,
+    "available_memory_bytes_at_start": 8720490496,
+    "swap_used_bytes_at_start": 24576
+  },
+  "source": {
+    "commit": "21f40430496e06d99c3ee3af367b51a00b0f36b3",
+    "dirty": true,
+    "python_tree_sha256": "29fdbe27c72bb0262f3484c50c5cea924f85f7016821aecbec29974fc7758b82"
+  },
+  "seed": 51004,
+  "order": [
+    0,
+    4,
+    1,
+    4,
+    2,
+    3,
+    1,
+    5,
+    0,
+    3,
+    1,
+    2,
+    5,
+    5,
+    4,
+    0,
+    3,
+    2
+  ],
+  "design": [
+    [
+      25,
+      1,
+      1,
+      256
+    ],
+    [
+      25,
+      1,
+      1,
+      288
+    ],
+    [
+      25,
+      1,
+      1,
+      320
+    ],
+    [
+      25,
+      1,
+      2,
+      256
+    ],
+    [
+      25,
+      1,
+      2,
+      288
+    ],
+    [
+      25,
+      1,
+      2,
+      320
+    ]
+  ],
+  "vary_ram": true
+}

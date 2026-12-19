@@ -1,0 +1,51 @@
+{
+  "original_profile_by_guest_mib": {
+    "256": {
+      "predicted_bytes": {
+        "n": 6,
+        "bias": -352597.29338974756,
+        "mae": 811576.8983557323,
+        "rmse": 1075860.27526803,
+        "underestimates": 5,
+        "overestimates": 1,
+        "largest_shortfall": 2035712.0683441162
+      },
+      "with_margin_bytes": {
+        "n": 6,
+        "bias": 2437461.8333333335,
+        "mae": 2437461.8333333335,
+        "rmse": 2640903.3897187216,
+        "underestimates": 0,
+        "overestimates": 6,
+        "largest_shortfall": 0
+      }
+    },
+    "288": {
+      "unsupported": 6
+    },
+    "320": {
+      "unsupported": 6
+    }
+  },
+  "refitted_288_mib": {
+    "n": 6,
+    "predicted_bytes": {
+      "n": 6,
+      "bias": -1728170.6666666865,
+      "mae": 2049706.6666666865,
+      "rmse": 2190208.7875374597,
+      "underestimates": 5,
+      "overestimates": 1,
+      "largest_shortfall": 3106816.0
+    },
+    "with_margin_bytes": {
+      "n": 6,
+      "bias": 1420834.5,
+      "mae": 1420834.5,
+      "rmse": 1956837.0414725817,
+      "underestimates": 0,
+      "overestimates": 6,
+      "largest_shortfall": 0
+    }
+  }
+}
