@@ -556,6 +556,10 @@ if __name__ == "__main__":
         scratch = Path(directory)
         verify_scaling(scratch)
         verify_references(scratch)
+        run("evaluate-traces.py", scratch / "traces")
+        compare_files(EVIDENCE / "trace-controls", scratch / "traces",
+                      ["inputs.json", "labels.json", "decisions.json", "metrics.json"])
+        print("PASS: D01–D03 synthetic paired controls")
         verify_external()
         verify_namespace()
         verify_packages()
