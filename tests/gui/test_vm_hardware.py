@@ -17,7 +17,7 @@ from polmon.client.api import ApiClient, ApiClientError
 
 
 @pytest.fixture
-def mixed_server(backend_factory, tmp_path, qtbot):
+def mixed_server(backend_factory, tmp_path, qtbot, window, monkeypatch):
     executable = os.getenv("POLMON_GUI_PACKAGED_BACKEND")
     if not executable:
         yield backend_factory()
@@ -26,6 +26,23 @@ def mixed_server(backend_factory, tmp_path, qtbot):
     binary = launcher.with_name("polmon-client")
     with binary.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    if os.getenv("POLMON_GUI_OWNED_LAB") == "1":
+        monkeypatch.setenv("POLMON_BACKEND_EXECUTABLE", str(launcher))
+        window.local_backend.state_directory = tmp_path / "owned"
+        window.dashboard.launch.click()
+        wait_connected(qtbot, window, timeout=30_000)
+        assert window.session.connection_kind == "lab" and not window.session.l0_only
+        qtbot.waitUntil(lambda: "l2" in window.session.lab_checks, timeout=55_000)
+        assert window.session.lab_checks["l2"]
+        process = window.local_backend.process
+        try:
+            yield SimpleNamespace(url=window.session.url, token=window.session.token,
+                                  binary_sha256=digest)
+        finally:
+            window.disconnect_backend()
+            qtbot.waitUntil(lambda: process.poll() is not None, timeout=65_000)
+            assert process.returncode == 0
+        return
     port = free_port()
     server = SimpleNamespace(url=f"http://127.0.0.1:{port}", token=secrets.token_hex(32),
                              binary_sha256=digest)
@@ -58,10 +75,84 @@ def mixed_server(backend_factory, tmp_path, qtbot):
 
 
 @pytest.mark.skipif(os.getenv("POLMON_GUI_KVM") != "1", reason="NOT RUN: POLMON_GUI_KVM=1")
+def test_direct_guests_without_services(window, qtbot, mixed_server):
+    from polmon.client.studio import TopologyStudioModel
+    from polmon.topology import parse_topology
+
+    if not window.session.connected:
+        connect(qtbot, window, mixed_server)
+        wait_connected(qtbot, window)
+    model = TopologyStudioModel()
+    qtbot.addWidget(model)
+    first, second = model.add_node("l2"), model.add_node("l2")
+    model.connect_devices(("node", first), ("node", second), "eth0", "eth0")
+    topology = parse_topology(model.source())
+    assert not any(node.services for node in topology.nodes)
+    window.navigate("vm", {"draft": topology.model_dump(mode="json", by_alias=True)})
+    page = window.pages["vm"]
+    qtbot.waitUntil(page.run_button.isEnabled, timeout=30000)
+    assert page.lab_topology.currentData() == "@draft"
+    page.hold.setValue(0)
+    page.run_button.click()
+    qtbot.waitUntil(lambda: page.job_badge.status in {"succeeded", "failed", "error"},
+                    timeout=240000)
+    assert page.job_badge.status == "succeeded", page.job_detail.text()
+    qtbot.waitUntil(lambda: page.jobs.rowCount() == 1, timeout=15000)
+    page.jobs.selectRow(0)
+    record = page._selected_record()
+    nodes = record["result"]["sample"]["nodes"]
+    assert set(nodes) == {first, second}
+    assert all(node["rss_bytes"] > 0 for node in nodes.values())
+
+
+@pytest.mark.skipif(os.getenv("POLMON_GUI_KVM") != "1", reason="NOT RUN: POLMON_GUI_KVM=1")
+def test_live_guest_power_and_stop(window, qtbot, mixed_server):
+    if not window.session.connected:
+        connect(qtbot, window, mixed_server)
+        wait_connected(qtbot, window)
+    window.navigate("vm")
+    page = window.pages["vm"]
+    qtbot.waitUntil(page.run_button.isEnabled, timeout=30000)
+    page.run_button.click()
+    qtbot.waitUntil(lambda: bool(page.current_job.get("live")), timeout=150000)
+    page.links[0].click()
+    viewer = page.viewer
+    qtbot.waitUntil(viewer.off.isEnabled, timeout=15000)
+    assert viewer.lab.ports.rowCount() == 2
+    viewer.nodes.setCurrentText("alpha")
+    if window.session.connection_kind == "lab":
+        from PySide6.QtCore import Qt
+
+        from polmon.client.i18n import tr
+
+        assert str(window.context.operation_name) == tr("vm.active")
+        viewer.tabs.setCurrentIndex(1)
+        terminal = viewer.terminal
+        qtbot.waitUntil(lambda: terminal.sock is not None, timeout=10000)
+        qtbot.keyClick(terminal, Qt.Key.Key_Return)
+        qtbot.waitUntil(lambda: "login:" in terminal.toPlainText(), timeout=30000)
+        for text, expected in (("root", "Password:"), ("root", "alpha:~#"),
+                               ("hostname", "\nalpha\n")):
+            qtbot.keyClicks(terminal, text)
+            qtbot.keyClick(terminal, Qt.Key.Key_Return)
+            qtbot.waitUntil(lambda e=expected: e in terminal.toPlainText(), timeout=10000)
+        viewer.tabs.setCurrentIndex(0)
+        assert terminal.sock is None
+    viewer.off.click()
+    qtbot.waitUntil(lambda: "alpha" in viewer.job["live"]["stopped"], timeout=30000)
+    nodes = viewer.job["live"]["sample"]["nodes"]
+    assert nodes["alpha"]["pid"] is None and nodes["bravo"]["pid"]
+    viewer.stop_lab.click()
+    qtbot.waitUntil(lambda: page.job_badge.status == "cancelled", timeout=60000)
+    assert not viewer.isVisible() and not window.session.client().vm_status()["running"]
+
+
+@pytest.mark.skipif(os.getenv("POLMON_GUI_KVM") != "1", reason="NOT RUN: POLMON_GUI_KVM=1")
 def test_real_mixed_desktop_recreation(window, qtbot, mixed_server):
     source = Path(__file__).parents[2] / "examples/topologies/three-classes.yml"
-    connect(qtbot, window, mixed_server)
-    wait_connected(qtbot, window)
+    if not window.session.connected:
+        connect(qtbot, window, mixed_server)
+        wait_connected(qtbot, window)
     window.navigate("topologies")
     editor = window.pages["topologies"]
     editor.set_source(source.read_text("utf-8"), source.name)

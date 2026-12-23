@@ -143,6 +143,35 @@ def resolve_backend_command(override: str | Path | None = None) -> list[str]:
     return [sys.executable, "-m", "polmon.backend"]
 
 
+def check_lab_host(command: list[str], client: ApiClient) -> dict[str, bool]:
+    """Проверяем возможности хоста отдельно от наличия модулей в пакете."""
+    checks = {}
+    try:
+        result = subprocess.run(
+            [*command, "--lab-readiness"], stdin=subprocess.DEVNULL,
+            capture_output=True, timeout=15, check=False,
+        )
+        report = json.loads(result.stdout)
+        if isinstance(report, dict):
+            for name in ("l1", "hybrid", "console", "vnc"):
+                value = report.get(f"{name}_ready")
+                if isinstance(value, bool):
+                    checks[name] = value
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        pass
+    try:
+        status = client.vm_status()
+        image = status.get("image") or {}
+        readiness = client.vm_readiness()
+        checks["l2"] = bool(
+            status.get("available") and image.get("present") and readiness.get("ready")
+            and any((readiness.get("modes") or {}).values())
+        )
+    except ApiClientError:
+        pass
+    return checks
+
+
 def _free_loopback_port() -> int:
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
@@ -341,7 +370,7 @@ class _WindowsKillJob:
 
 
 class LocalBackendManager:
-    """Start, monitor, log, and reap one loopback-only L0 backend."""
+    """Запуск и остановка собственного сервера на петлевом интерфейсе."""
 
     def __init__(
         self,
@@ -360,6 +389,7 @@ class LocalBackendManager:
         # Persistent across sessions: experiment history, reports and captures survive a
         # reconnect or restart and stay bounded by the backend's own --max-data-mb admission.
         self.data_directory = self.state_directory / "data"
+        self.lab = False
         self._log = None
         self._job: _WindowsKillJob | None = None
         self._lock = threading.RLock()
@@ -378,10 +408,18 @@ class LocalBackendManager:
         timeout: float = 20.0,
         attempts: int = 5,
         cancelled: Callable[[], bool] | None = None,
+        lab: bool = False,
     ) -> dict[str, object]:
+        if lab and sys.platform != "linux":
+            raise LocalBackendError("Linux required", "not_linux_lab")
         with self._lock:
             if self.running:
+                if self.lab != lab:
+                    raise LocalBackendError("Backend mode mismatch", "not_linux_lab" if lab
+                                            else "not_l0_only")
                 return self.connection()
+            self.lab = lab
+            self.data_directory = self.state_directory / ("linux-lab" if lab else "data")
             self.command = resolve_backend_command(self._executable)
             self.state_directory.mkdir(parents=True, exist_ok=True)
             sessions = self.state_directory / "sessions"
@@ -419,7 +457,7 @@ class LocalBackendManager:
                         "127.0.0.1",
                         "--port",
                         str(self.port),
-                        "--local-l0-only",
+                        *([] if lab else ["--local-l0-only"]),
                         "--data-dir",  # explicit; "var" keeps the v0.3.1 layout readable
                         str(self.data_directory / "var"),
                         # Lifeline: the backend leaves at EOF on this pipe, i.e. when we close
@@ -462,10 +500,11 @@ class LocalBackendManager:
                     capabilities = resources.get("capabilities") or {}
                     if (
                         not isinstance(capabilities, dict)
-                        or capabilities.get("fidelity") != "l0_only"
+                        or capabilities.get("fidelity") != ("linux_lab" if lab else "l0_only")
                     ):
+                        self.stop()
                         raise LocalBackendError(
-                            "local backend did not advertise L0-only fidelity", "not_l0_only"
+                            "Backend mode mismatch", "not_linux_lab" if lab else "not_l0_only"
                         )
                     return self.connection()
                 except ApiClientError:
@@ -496,7 +535,7 @@ class LocalBackendManager:
             "pid": None if self.process is None else self.process.pid,
             "log_path": self.log_path,
             "data_directory": self.data_directory,
-            "label": LOCAL_LABEL,
+            "label": "Linux lab" if self.lab else LOCAL_LABEL,
         }
 
     def stop(self, *, timeout: float = 10.0) -> int | None:
@@ -506,10 +545,14 @@ class LocalBackendManager:
                 self._close_log()
                 self._close_job()
                 return None
-            if process.poll() is None and self.url:
+            if not self.lab and process.poll() is None and self.url:
                 with contextlib.suppress(ApiClientError, OSError):
                     ApiClient(self.url, timeout=2.0, token=self.token).reset_all()
-            code = self._terminate_child(timeout=timeout)
+            # В режиме лаборатории сервер сначала отменяет задания ВМ и освобождает стенд.
+            if self.lab:
+                code = self._terminate_child(timeout=max(timeout, 60), graceful=60)
+            else:
+                code = self._terminate_child(timeout=timeout)
             self._close_job()
             self._close_log()
             return code

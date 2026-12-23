@@ -382,7 +382,7 @@ def required_families() -> dict[str, set[str]]:
             for kind in KINDS
             for family in ("kind", "kind_short", "kind_label")
         } | {f"benchmark.kind.{kind}.limitation" for kind in KINDS},
-        "connection": {"connection.mode.local", "connection.mode.remote"}
+        "connection": {"connection.mode.lab", "connection.mode.local", "connection.mode.remote"}
         | {f"connection.state.{state.value}" for state in ConnectionState},
         "themes": {f"theme.{name}" for name in theme.THEMES},
         "fidelity": {f"fidelity.{v}" for v in ("l0_only", "linux_lab")}

@@ -3,6 +3,7 @@
 import io
 import os
 import socket
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -132,13 +133,44 @@ def test_unreachable_backend_is_explained_and_ui_stays_live(window, qtbot) -> No
     assert "Traceback" not in log_text(window)
 
 
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux")
+def test_bundled_lab_from_dashboard(window, qtbot, tmp_path) -> None:
+    window.local_backend.state_directory = tmp_path / "owned"
+    assert window.bar.mode.currentData() == "lab"
+    assert not window.bar.url.isVisible()
+    window.dashboard.remote.click()
+    assert window.bar.url.isVisible()
+    window.dashboard.launch.click()
+    wait_connected(qtbot, window, timeout=30_000)
+    assert window.session.local_backend and not window.session.l0_only
+    assert window.session.capabilities["fidelity"] == "linux_lab"
+    assert window.session.capabilities["l1"]
+    assert window.settings.value("connection/kind") == "lab"
+    assert window.session.url not in window.recent_urls()
+    assert "--local-l0-only" not in window.local_backend.process.args
+    qtbot.waitUntil(lambda: "l1" in window.session.lab_checks, timeout=55_000)
+    assert window.dashboard.open_vm.isVisible() == bool(window.session.capabilities["vm"])
+    process = window.local_backend.process
+    window.bar.connect_button.click()
+    qtbot.waitUntil(lambda: process.poll() is not None, timeout=20_000)
+    assert process.returncode == 0
+
+
 def test_local_preset_starts_connects_and_reaps_owned_backend(window, qtbot) -> None:
+    dashboard = window.pages["dashboard"]
+    assert dashboard.start.isVisible() and not dashboard.tiles.isVisible()
+    dashboard.remote.click()
+    assert window.bar.mode.currentData() == "remote" and window.bar.url.isVisible()
     window.bar.mode.setCurrentIndex(window.bar.mode.findData("local"))
-    window.connect_backend()
+    window.bar.connect_button.click()
     wait_connected(qtbot, window, timeout=20_000)
     process = window.local_backend.process
     assert process is not None and process.poll() is None
     assert window.session.l0_only
+    assert dashboard.tiles.isVisible() and not dashboard.start.isVisible()
+    dashboard.references.click()
+    assert window.pages["scenarios"].evaluate.isVisible()
+    window.navigate("dashboard")
     assert window.bar.state_label.text() == tr("connection.state.connected")
     assert tr("connection.local_label") in window.status_text.text()
     assert window.bar.fidelity.isVisible()  # persistent fidelity indicator
@@ -161,6 +193,7 @@ def test_local_preset_starts_connects_and_reaps_owned_backend(window, qtbot) -> 
     window.session.deployments = {}
     window.disconnect_backend()
     qtbot.waitUntil(lambda: process.poll() is not None, timeout=20_000)
+    assert dashboard.start.isVisible()
     assert process.returncode is not None
     if os.name == "posix":
         with pytest.raises(ProcessLookupError):
@@ -383,6 +416,7 @@ def test_gui_entry_point_builds_and_runs_the_main_window(qapp, monkeypatch, tmp_
     assert shown[0].isVisible()
     shown[0].shutdown(wait_ms=1000)
     shown[0].close()
+    shown[0].deleteLater()
 
 
 def test_navigation_rows_are_laid_out_with_the_themed_item_size(window, qtbot) -> None:

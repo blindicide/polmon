@@ -1200,7 +1200,10 @@ class ScenariosPage(Page):
         self.editor.setReadOnly(running)
 
     def activated(self, argument: object = None) -> None:
-        if isinstance(argument, Path):
+        if argument == "references":
+            self.document_tabs.setCurrentIndex(2)
+            self.evaluate.setFocus()
+        elif isinstance(argument, Path):
             self.open_path(argument)
         elif not self.source().strip() and document_id(self.source()) is None:
             self.editor.setFocus()

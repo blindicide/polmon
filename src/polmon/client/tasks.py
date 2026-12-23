@@ -49,6 +49,7 @@ class ProgressUpdate:
     elapsed: float | None = None
     eta: float | None = None
     payload: object = None
+    phase: object = None
 
     @property
     def percent(self) -> float | None:

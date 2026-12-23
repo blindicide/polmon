@@ -4,7 +4,52 @@ All notable changes are documented here. Versions follow Semantic Versioning.
 
 ## [Unreleased]
 
-Changes planned after the `1.0.0rc1` qualification candidate.
+Changes planned after the `1.0.0-rc1.3` qualification candidate.
+
+## [1.0.0-rc1.3] - 2026-12-23
+
+POLMON 1.0.0 qualification-candidate rebuild. The application and download-facing version
+is `1.0.0-rc1.3`; Python package metadata uses `1.0.0rc1.post3`, and Debian package
+metadata uses `1.0.0~rc1.3`. The optional L1 VM addon is bumped to `0.1.4` to pin this
+exact Python package version.
+
+### Fixed
+
+- Corrected live VM phase reporting.
+
+### Added
+
+- A local interactive guest console.
+- «Мои ВМ» for local Linux: create independent VMs from the Alpine template, with persistent
+  disks and a shared isolated Ethernet network; adjust RAM and CPU while VMs are stopped, and
+  access the console with `root`/`root`. These VMs are separate from timed labs.
+
+Qualification remains separate from final acceptance: §19 remains
+**not accepted**; the documented integration and reproduction gaps remain open.
+
+## [1.0.0-rc1.2] - 2026-12-23
+
+POLMON 1.0.0 qualification-candidate rebuild. The application and download-facing version
+is `1.0.0-rc1.2`; Python package metadata uses `1.0.0rc1.post2`, and Debian package
+metadata uses `1.0.0~rc1.2`. The optional L1 VM addon is bumped to `0.1.3` to pin this
+exact Python package version.
+
+### Added
+
+- Live topology editing and refresh, VM power-off controls, stop-after-reconnect behavior,
+  packet counters, and simulated packet delivery.
+
+Qualification remains separate from final acceptance: §19 remains
+**not accepted**; the documented integration and reproduction gaps remain open.
+
+## [1.0.0-rc1.1] - 2026-12-23
+
+POLMON 1.0.0 qualification-candidate rebuild. The application and download-facing version
+is `1.0.0-rc1.1`; Python package metadata uses `1.0.0rc1.post1`, and Debian package
+metadata uses `1.0.0~rc1.1` so the rebuild sorts before the eventual stable release.
+The optional L1 VM addon is bumped to `0.1.2` to pin this exact Python package version.
+As with the original candidate, qualification is not final acceptance: §19 remains
+**not accepted** and the integration and reproduction gaps recorded below remain open.
 
 ## [1.0.0rc1] - 2026-12-12
 

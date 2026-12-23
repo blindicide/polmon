@@ -557,6 +557,11 @@ def vm_display(job_id: JobId, request: Request, response: Response) -> dict:
     return control(request).vm.display(job_id)
 
 
+@router.post("/vm/jobs/{job_id}/guests/{node_id}/power-off")
+def power_off_guest(job_id: JobId, node_id: TopologyId, request: Request) -> dict[str, object]:
+    return control(request).vm.power_off(job_id, node_id)
+
+
 @router.post("/vm/jobs/{job_id}/cancel")
 def cancel_vm_job(job_id: JobId, request: Request) -> dict[str, object]:
     return control(request).vm.cancel(job_id)

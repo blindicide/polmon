@@ -418,6 +418,10 @@ class ApiClient:
     def vm_jobs(self) -> list[dict[str, object]]:
         return self._list("/v1/vm/jobs")
 
+    def power_off_guest(self, job_id: str, node_id: str) -> dict[str, object]:
+        path = f"/v1/vm/jobs/{_segment(job_id)}/guests/{_segment(node_id)}/power-off"
+        return self._dict("POST", path)
+
     def cancel_vm_job(self, job_id: str) -> dict[str, object]:
         return self._dict("POST", f"/v1/vm/jobs/{_segment(job_id)}/cancel")
 

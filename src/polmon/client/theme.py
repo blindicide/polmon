@@ -258,15 +258,15 @@ QToolTip {{ background: {v["surface"]}; color: {v["text"]}; border: 1px solid {v
 
 /* -- structure: sidebar, header, pages, cards ------------------------------------------ */
 QFrame#sidebar {{ background: {v["nav_bg"]}; border: none; }}
-QLabel#brand {{ color: {v["nav_text_active"]}; font-size: {t["subtitle"]}px; font-weight: 700;
-                padding: {s["lg"]}px {s["lg"]}px 0 {s["lg"]}px; }}
+QLabel#brand {{ color: {v["nav_text_active"]}; font-size: 17px; font-weight: 700; }}
+QFrame#labWelcome {{ background: {v["nav_bg"]}; border-radius: 12px; }}
+QLabel#welcomeTitle {{ color: {v["nav_text_active"]}; font-size: 24px; font-weight: 700; }}
+QLabel#welcomeDetail {{ color: {v["nav_text"]}; font-size: 14px; }}
 QLabel#brandVersion {{ color: {v["nav_muted"]}; font-size: {t["caption"]}px;
                        padding: 0 {s["lg"]}px {s["md"]}px {s["lg"]}px; }}
-QLabel#navSection {{ color: {v["nav_muted"]}; font-size: {t["caption"]}px; font-weight: 600;
-                     padding: {s["sm"]}px {s["lg"]}px {s["xs"]}px {s["lg"]}px; }}
 QListWidget#navigation {{ background: {v["nav_bg"]}; border: none; color: {v["nav_text"]};
                           padding: 0 {s["sm"]}px; }}
-QListWidget#navigation::item {{ padding: {s["sm"] - 1}px {s["md"]}px; margin: 1px 0;
+QListWidget#navigation::item {{ padding: 3px {s["md"]}px; margin: 1px 0;
                                 border-radius: {r["control"]}px; color: {v["nav_text"]}; }}
 QListWidget#navigation::item:hover:!selected {{ background: {v["nav_hover"]}; }}
 QListWidget#navigation::item:selected {{ background: {v["nav_active"]};

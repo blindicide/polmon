@@ -38,6 +38,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       version: ${{ steps.metadata.outputs.version }}
+      pep440_version: ${{ steps.metadata.outputs.pep440_version }}
       prerelease: ${{ steps.metadata.outputs.prerelease }}
       addon_version: ${{ steps.metadata.outputs.addon_version }}
     steps:
@@ -94,11 +95,12 @@ jobs:
         working-directory: dist
         run: |
           version="${{ needs.candidate.outputs.version }}"
+          pep440_version="${{ needs.candidate.outputs.pep440_version }}"
           assets=(
             "polmon-${version}-windows-x64.exe"
             "polmon-${version}-windows-x64-portable.zip"
             "polmon-${version}-linux-x64.tar.gz"
-            "polmon-${version}-py3-none-any.whl"
+            "polmon-${pep440_version}-py3-none-any.whl"
             "polmon_l1_vm-${{ needs.candidate.outputs.addon_version }}-py3-none-any.whl"
             "polmon-client_${version}_amd64.deb"
             "polmon-client-${version}-1.x86_64.rpm"
@@ -122,6 +124,7 @@ jobs:
           RELEASE_NOTES: ${{ inputs.notes }}
         run: |
           version="${{ needs.candidate.outputs.version }}"
+          pep440_version="${{ needs.candidate.outputs.pep440_version }}"
           python scripts/release_metadata.py "$RELEASE_TAG" --notes-file release-notes.md
           tarball="dist/polmon-${version}-linux-x64.tar.gz"
           if tar -tzf "$tarball" | grep -Eq '/polmon-backend$'; then
@@ -169,7 +172,7 @@ jobs:
             "dist/polmon-${version}-windows-x64.exe" \
             "dist/polmon-${version}-windows-x64-portable.zip" \
             "dist/polmon-${version}-linux-x64.tar.gz" \
-            "dist/polmon-${version}-py3-none-any.whl" \
+            "dist/polmon-${pep440_version}-py3-none-any.whl" \
             "dist/polmon_l1_vm-${{ needs.candidate.outputs.addon_version }}-py3-none-any.whl" \
             "dist/polmon-client_${version}_amd64.deb" \
             "dist/polmon-client-${version}-1.x86_64.rpm" \

@@ -10,6 +10,7 @@ import ipaddress
 import json
 import os
 import re
+import select
 import signal
 import sys
 import time
@@ -117,6 +118,40 @@ def _observe(vm: VMBackend, seconds: int) -> list[dict]:
     return history
 
 
+def _live(vm: VMBackend, seconds: int, report: dict) -> list[dict]:
+    """Канал управления принадлежит родительскому процессу, а не гостям."""
+    deadline = time.monotonic() + seconds
+    interval = max(5, (seconds + 11) // 12)
+    next_record = time.monotonic() + interval
+    history = []
+    stopped: list[str] = []
+    sample = report["sample"]
+    while True:
+        remaining = max(0, deadline - time.monotonic())
+        live = {"sample": sample, "stopped": stopped, "remaining": int(remaining),
+                "topology": report["configuration"]["topology"]}
+        print(json.dumps({"vm_live": live}), file=sys.stderr, flush=True)
+        if not remaining or len(stopped) == len(vm.identities):
+            break
+        if select.select([sys.stdin], [], [], min(3, remaining))[0]:
+            line = sys.stdin.buffer.readline(64)
+            if not line:
+                raise VMError("vm.parent_exited")
+            node = line.decode("ascii").strip()
+            if node in vm.identities and node not in stopped and not vm.limits.checkpoint:
+                vm.power_off(node)
+                stopped.append(node)
+                report["powered_off"] = stopped
+        if any(not alive(pid) for name, pid in vm.identities.items() if name not in stopped):
+            raise VMError("vm.qemu_exited")
+        sample = vm.sample()
+        if time.monotonic() >= next_record or time.monotonic() >= deadline:
+            if len(history) < 12:
+                history.append(sample)
+            next_record += interval
+    return history
+
+
 def _run(args: argparse.Namespace) -> dict:
     """Создаёт гостей, ждёт готовности, снимает измерения и всегда всё удаляет."""
     topology = load_topology(args.topology)
@@ -154,7 +189,10 @@ def _run(args: argparse.Namespace) -> dict:
             },
             "sample": vm.sample(),
         }
-        report["observations"] = _observe(vm, args.hold_seconds)
+        if args.hold_seconds and getattr(args, "live", False):
+            report["observations"] = _live(vm, args.hold_seconds, report)
+        else:
+            report["observations"] = _observe(vm, args.hold_seconds)
         if args.checkpoint:
             checkpoint["restore_seconds"] = vm.checkpoint(restore=True)
             checkpoint["guest_state"] = vm.restore_evidence
@@ -171,6 +209,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", action="version", version=f"polmon {__version__}")
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("readiness")
+    library = sub.add_parser("library")
+    library.add_argument("--directory", type=Path, required=True)
     sub.add_parser("bundle-check")
     helper = sub.add_parser("mixed-helper")
     helper.add_argument("arguments", nargs=argparse.REMAINDER)
@@ -199,6 +239,7 @@ def main(argv: list[str] | None = None) -> int:
     commands["run"].add_argument("--mode", choices=MODES, default="userns")
     commands["run"].add_argument("--parent-pid", type=int)
     commands["run"].add_argument("--parent-start")
+    commands["run"].add_argument("--live", action="store_true")
     commands["run"].add_argument(
         "--hold-seconds", type=int, default=0, choices=range(MAX_HOLD_SECONDS + 1), metavar="N"
     )
@@ -206,6 +247,10 @@ def main(argv: list[str] | None = None) -> int:
     # SIGTERM проходит через блоки finally: иначе остались бы гости, пространство, частичный образ.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     try:
+        if args.action == "library":
+            from polmon_l1_vm.library import serve
+
+            return serve(args.directory)
         if args.action == "mixed-helper":
             from polmon_l1_vm.mixed import helper_main
 

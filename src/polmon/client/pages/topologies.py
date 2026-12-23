@@ -27,6 +27,7 @@ from polmon.client.errors import error_message, yaml_problem
 from polmon.client.formatting import format_mebibytes, format_millicores
 from polmon.client.i18n import Msg, bind_fn, bind_tip, tr
 from polmon.client.pages import Context, Page, default_folder, write_document
+from polmon.client.pages.live_lab import LiveLab
 from polmon.client.studio import TopologyStudio
 from polmon.client.widgets import (
     RAW_ROLE,
@@ -58,11 +59,35 @@ class TopologyEditorDialog(QDialog):
         self.studio = TopologyStudio(self)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
+        bar = QHBoxLayout()
+        bar.setContentsMargins(10, 6, 10, 0)
+        self.launch = primary_button("topologies.deploy", name="launchCanvas")
+        self.simulate = button("vm.model")
+        self.scenarios = button("page.scenarios.title")
+        bar.addWidget(self.launch)
+        bar.addWidget(self.simulate)
+        bar.addWidget(self.scenarios)
+        bar.addStretch()
+        layout.addLayout(bar)
         layout.addWidget(self.studio)
+        self.preview = QDialog(self)
+        self.preview.resize(940, 650)
+        self.model_view = LiveLab()
+        QVBoxLayout(self.preview).addWidget(self.model_view)
+        self.model_view.tabs.setTabVisible(0, False)
+        self.model_view.tabs.setTabVisible(1, False)
+        self.preview.finished.connect(self.model_view.reset)
+        self.simulate.clicked.connect(self._simulate)
         self.retranslate()
+
+    def _simulate(self) -> None:
+        self.model_view.build(self.studio.model.document)
+        self.preview.open()
 
     def retranslate(self) -> None:
         self.setWindowTitle(tr("studio.window"))
+        self.preview.setWindowTitle(tr("vm.model"))
+        self.model_view.retranslate()
         self.studio.retranslate()
 
     def open_centered(self) -> None:
@@ -398,6 +423,10 @@ class TopologiesPage(Page):
         if self.canvas_dialog is None:
             self.canvas_dialog = TopologyEditorDialog(self.window())
             self.canvas_dialog.studio.source_changed.connect(self._studio_edited)
+            self.canvas_dialog.launch.clicked.connect(self._launch_canvas)
+            self.canvas_dialog.scenarios.clicked.connect(self.canvas_dialog.accept)
+            self.canvas_dialog.scenarios.clicked.connect(lambda: self.context.navigate("scenarios"))
+        self.canvas_dialog.launch.setEnabled(self.session.connected and not self.context.busy)
         current = self.source()
         if current != self._canvas_source:
             try:
@@ -409,6 +438,27 @@ class TopologiesPage(Page):
                 return
             self._canvas_source = current
         self.canvas_dialog.open_centered()
+
+    def _launch_canvas(self) -> None:
+        self.canvas_dialog.accept()
+        source = self.source()
+        if not source.strip() or not self.session.connected or self.context.busy:
+            return
+        client = self.session.client()
+
+        def launch(result):
+            if source != self.source():
+                return
+            if result["resources"].get("l2_virtual_machines") and not self.session.l0_only:
+                self.context.navigate("vm", {"draft": result["topology"]})
+            else:
+                self.context.navigate("deployment", {
+                    "deploy_source": source, "resources": result["resources"],
+                })
+
+        self.context.run(Msg("operation.validate_topology"),
+                         lambda *_: client.validate_topology(source),
+                         on_success=launch, banner=self.banner)
 
     def source(self) -> str:
         return self.editor.toPlainText()
@@ -803,6 +853,9 @@ class TopologiesPage(Page):
         self.unload_button.setEnabled(connected and current is not None and not deployed)
 
     def activated(self, argument: object = None) -> None:
+        if argument == "canvas":
+            self.open_canvas()
+            return
         if isinstance(argument, Path):
             self.open_path(argument)
         self.editor.setFocus(Qt.FocusReason.OtherFocusReason)

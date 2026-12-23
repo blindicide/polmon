@@ -66,8 +66,9 @@ def _group_label(title: str, item: dict) -> str:
 
 def _next_subnet(used: list[str], *, direct: bool = False) -> str:
     occupied = [IPv4Network(item) for item in used]
+    # Два узла и адрес стенда для проверки готовности ВМ не помещаются в /30.
     candidates = (
-        (subnet for block in reversed(LAB_NETWORKS) for subnet in block.subnets(new_prefix=30))
+        (subnet for block in reversed(LAB_NETWORKS) for subnet in block.subnets(new_prefix=29))
         if direct
         else iter(LAB_NETWORKS)
     )

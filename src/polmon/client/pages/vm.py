@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QSpinBox,
     QSplitter,
+    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
@@ -36,6 +37,9 @@ from polmon.client.formatting import (
 )
 from polmon.client.i18n import Joined, Msg, bind_fn, bind_text, status_msg, tr
 from polmon.client.pages import Context, Page, write_document
+from polmon.client.pages.live_lab import LiveLab
+from polmon.client.pages.serial_console import SerialConsole, job_socket
+from polmon.client.pages.vm_library import LibraryDialog
 from polmon.client.tasks import Cancelled, CancelToken, ProgressUpdate
 from polmon.client.widgets import (
     Card,
@@ -43,6 +47,7 @@ from polmon.client.widgets import (
     StatusBadge,
     accessible,
     button,
+    confirm,
     fill_table,
     label,
     make_table,
@@ -155,17 +160,42 @@ class GuestViewer(QDialog):
 
     def __init__(self, parent: QWidget) -> None:
         super().__init__(parent)
-        self.resize(820, 720)
+        self.resize(960, 680)
+        self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint)
         self.views = {}
         self.nodes = QComboBox()
         self.screen = QLabel()
         self.screen.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.console = QPlainTextEdit()
         self.console.setReadOnly(True)
+        self.terminal = SerialConsole()
+        self.directory = None
         layout = QVBoxLayout(self)
-        layout.addWidget(self.nodes)
-        layout.addWidget(self.screen, 3)
-        layout.addWidget(self.console, 1)
+        toolbar = QHBoxLayout()
+        self.remaining = label(name="muted")
+        self.off = button("vm.off", name="powerOffGuest")
+        self.off.setEnabled(False)
+        self.stop_lab = button("vm.stop", name="stopLiveLab")
+        toolbar.addWidget(self.remaining, 1)
+        toolbar.addWidget(self.nodes)
+        toolbar.addWidget(self.off)
+        toolbar.addWidget(self.stop_lab)
+        layout.addLayout(toolbar)
+        self.tabs = QTabWidget()
+        self.lab = LiveLab()
+        self.lab.selected.connect(self.nodes.setCurrentText)
+        output = QWidget()
+        panel = QVBoxLayout(output)
+        self.terminal_label = label("vm.terminal", wrap=True)
+        panel.addWidget(self.terminal_label)
+        panel.addWidget(self.terminal, 4)
+        panel.addWidget(self.screen, 3)
+        panel.addWidget(self.console, 1)
+        self.tabs.addTab(self.lab, tr("vm.live"))
+        self.tabs.addTab(output, tr("page.console.title"))
+        layout.addWidget(self.tabs)
+        self.job = {}
+        self.tabs.currentChanged.connect(self.render)
         self.nodes.currentIndexChanged.connect(self.render)
         self.timer = QTimer(self)
         self.timer.setInterval(4000)
@@ -175,25 +205,60 @@ class GuestViewer(QDialog):
         accessible(self.screen, "vm.display")
 
     def clear(self) -> None:
+        self.terminal.attach(None)
         self.timer.stop()
         self.views = {}
         self.nodes.clear()
         self.console.clear()
         self.screen.clear()
+        self.update_job({})
+
+    def update_job(self, job: dict) -> None:
+        previous = self.job.get("live")
+        self.job = job
+        live = job.get("live") or {}
+        if live != previous:
+            self.lab.update_sample(live)
+        self.remaining.setText(tr("vm.remaining", seconds=live["remaining"]) if live
+                               else tr("vm.wait"))
+        self.render()
 
     def update_views(self, data: dict) -> None:
         current = self.nodes.currentText()
         self.views = data.get("guests") or {}
-        self.nodes.blockSignals(True)
-        self.nodes.clear()
-        self.nodes.addItems(list(self.views))
-        if current in self.views:
-            self.nodes.setCurrentText(current)
-        self.nodes.blockSignals(False)
+        guests = self.job.get("live", {}).get("sample", {}).get("nodes", {})
+        names = list(guests or self.views)
+        if names != [self.nodes.itemText(i) for i in range(self.nodes.count())]:
+            self.nodes.blockSignals(True)
+            self.nodes.clear()
+            self.nodes.addItems(names)
+            if current in names:
+                self.nodes.setCurrentText(current)
+            self.nodes.blockSignals(False)
         self.render()
 
     def render(self) -> None:
-        view = self.views.get(self.nodes.currentText(), {})
+        live = self.job.get("live", {})
+        node = self.nodes.currentText()
+        local = self.directory is not None
+        self.terminal_label.setVisible(local)
+        self.terminal.setVisible(local)
+        path = None
+        if (local and self.tabs.currentIndex() == 1 and live.get("remaining")
+                and node not in live.get("stopped", [])):
+            path = job_socket(self.directory, self.job.get("job_id", ""), node)
+        self.terminal.attach(path)
+        self.off.setEnabled(bool(
+            live.get("remaining") and not self.job.get("checkpoint")
+            and node in live["sample"]["nodes"] and node not in live["stopped"]
+            and node not in self.job.get("stopping", [])
+        ))
+        self.off.setToolTip(tr("vm.off.checkpoint" if self.job.get("checkpoint") else "vm.off"))
+        if node in live.get("stopped", []):
+            self.screen.setText(tr("status.stopped"))
+            self.console.clear()
+            return
+        view = self.views.get(node, {})
         self.console.setPlainText(str(view.get("serial", ""))[-16384:])
         scroll = self.console.verticalScrollBar()
         scroll.setValue(scroll.maximum())
@@ -222,7 +287,22 @@ class VMPage(Page):
         # Последний ответ бэкенда: status, readiness и jobs; None, пока он не получен.
         self.snapshot: dict[str, object] | None = None
         self.viewer = GuestViewer(self)
+        self.library = LibraryDialog(self)
+        self.library.changed.connect(self.refresh_actions)
+        self.library_button = primary_button("vm.library", name="vmLibrary")
+        self.library_button.clicked.connect(self.open_library)
+        self.header_actions.addWidget(self.library_button)
         self.viewer.timer.timeout.connect(self._display)
+        self.viewer.tabs.currentChanged.connect(self._display)
+        self.viewer.stop_lab.clicked.connect(self._request_cancel)
+        self.viewer.off.clicked.connect(self._power_off)
+        self.current_job: dict = {}
+        self.watch = QTimer(self)
+        self.watch.setInterval(1500)
+        self.watch.timeout.connect(self._watch_job)
+        self.watching = False
+        self.links = []
+        self.live_link(self, "vm.live")
         self.display_pending = False
         self.saved_inputs: dict | None = None
         self.draft: dict | None = None
@@ -265,6 +345,7 @@ class VMPage(Page):
         self.disk.setValue(1536)
         self.hold = QSpinBox()
         self.hold.setRange(0, 600)
+        self.hold.setValue(300)
         self.hold.valueChanged.connect(self.refresh_actions)
         bind_fn(self.disk, lambda box: box.setSpecialValueText(tr("vm.disk_base")))
         for field, title in (
@@ -324,10 +405,10 @@ class VMPage(Page):
         self.plan_button = button("vm.plan", tip="vm.plan.tip", name="planVM")
         self.plan_button.clicked.connect(lambda: self.start("plan"))
         self.run_button = primary_button("vm.run", tip="vm.run.tip", name="runVM")
-        self.cancel_button = button("common.cancel", tip="vm.cancel.tip", name="cancelVM")
+        self.cancel_button = button("vm.stop", tip="vm.cancel.tip", name="cancelVM")
         self.recover_button = button("vm.recover", "quiet", tip="vm.recover.tip", name="recoverVM")
         self.run_button.clicked.connect(lambda: self.start("run"))
-        self.cancel_button.clicked.connect(self.context.cancel_operation)
+        self.cancel_button.clicked.connect(self._request_cancel)
         self.recover_button.clicked.connect(self.recover)
         lab_buttons.addWidget(self.run_button)
         lab_buttons.addWidget(self.cancel_button)
@@ -416,7 +497,7 @@ class VMPage(Page):
 
     @property
     def advertised(self) -> bool:
-        return bool(self.session.capabilities.get("vm"))
+        return not self.session.l0_only and bool(self.session.capabilities.get("vm"))
 
     @property
     def usable(self) -> bool:
@@ -437,8 +518,23 @@ class VMPage(Page):
         running = self._section("status").get("running")
         return str(running) if running else None
 
+    def local_directory(self):
+        manager = getattr(self.window(), "local_backend", None)
+        if (manager and self.session.connection_kind == "lab" and self.session.connected
+                and manager.running and manager.lab):
+            return manager.data_directory / "var" / "vm"
+        return None
+
+    def open_library(self):
+        directory = self.local_directory()
+        if directory:
+            self.library.open_library(directory / "library")
+
     def _connection_changed(self) -> None:
         if not self.session.connected:
+            self.library.shutdown()
+            self.watch.stop()
+            self.current_job = {}
             self.viewer.close()
             self.saved_inputs = None
             self.draft = None
@@ -472,7 +568,10 @@ class VMPage(Page):
         self.refresh_actions()
 
     def retranslate(self) -> None:
-        self.viewer.setWindowTitle(tr("vm.display.tip"))
+        self.viewer.setWindowTitle(tr("vm.live"))
+        self.viewer.lab.retranslate()
+        self.viewer.tabs.setTabText(0, tr("vm.live"))
+        self.viewer.tabs.setTabText(1, tr("page.console.title"))
         self.lab_topology.setAccessibleName(tr("column.topology"))
         if not self.lab_topology.count():
             self._topologies()
@@ -678,19 +777,70 @@ class VMPage(Page):
         assert isinstance(snapshot, dict)
         self.snapshot = snapshot
         running = self._running_job()
-        if running and self.job_id is None:
+        if running and self.job_id is None and self.context.operation_kind != "vm":
             self.job_id = running
+            self.watch.start()
+            self._watch_job()
         self.retranslate()
         self.refresh_actions()
 
-    def _open_display(self) -> None:
+    def live_link(self, page: Page, key: str) -> None:
+        link = button(key)
+        link.clicked.connect(lambda: self._open_display(
+            console=page.key == "console", panel=2 if page.key == "scenarios" else 0
+        ))
+        link.hide()
+        page.header_actions.addWidget(link)
+        self.links.append(link)
+
+    def _watch_job(self) -> None:
+        job_id = self.job_id
+        if self.watching or not job_id or not self.session.connected:
+            return
+        self.watching = True
+        client = self.session.client()
+
+        def finish(job):
+            self.watching = False
+            if self.job_id != job_id or not isinstance(job, dict):
+                return
+            if job["state"] in TERMINAL:
+                self._finished(job)
+            else:
+                self._progress(ProgressUpdate(0, 0, "", payload=job))
+
+        self.context.run(Msg("vm.live"), lambda *_: client.vm_job(job_id),
+                         on_success=finish, on_failure=finish, quiet=True)
+
+    def _power_off(self) -> None:
+        job_id = self.job_id
+        name = self.viewer.nodes.currentText()
+        if not job_id or not name or not confirm(
+            self.viewer, "vm.off", Msg("vm.off.ask", node=Msg.raw(name)), "vm.off"
+        ) or job_id != self.job_id:
+            return
+        client = self.session.client()
+        self.viewer.off.setEnabled(False)
+        self.context.run(
+            Msg("vm.off"), lambda *_: client.power_off_guest(job_id, name),
+            on_success=lambda _: None, banner=self.banner,
+        )
+
+    def _open_display(self, *, console: bool = True, panel: int = 0) -> None:
+        self.viewer.tabs.setCurrentIndex(int(console))
+        self.viewer.lab.tabs.setCurrentIndex(panel)
+        self.viewer.update_job(self.current_job)
+        self.viewer.update_views({"guests": self.viewer.views})
         self.viewer.show()
+        self.viewer.lab.fit()
+        self.viewer.raise_()
         self.viewer.timer.start()
         self._display()
 
     def _display(self) -> None:
         job_id = self.job_id
-        if not job_id or self.display_pending or not self.viewer.isVisible():
+        if (not job_id or self.display_pending or not self.viewer.isVisible()
+                or self.viewer.tabs.currentIndex() != 1):
             return
         client = self.session.client()
         self.display_pending = True
@@ -708,6 +858,10 @@ class VMPage(Page):
             self.display_pending = False
 
     def start(self, action: str) -> None:
+        if action == "run" and self.library.active:
+            return
+        if action == "run":
+            self.library.close()
         request: dict[str, object] = {"action": action, "mode": str(self.mode.currentData())}
         client = self.session.client()
         selected = self.lab_topology.currentData() if action in {"plan", "run"} else None
@@ -759,14 +913,20 @@ class VMPage(Page):
                     if error.status is not None or failures >= LOST_POLLS:
                         raise
                     continue
+                remaining = (job.get("live") or {}).get("remaining")
+                total = int(job.get("hold_seconds") or 0) if remaining is not None else 0
+                phase = None
+                if total:
+                    phase = Msg("vm.active" if remaining else "vm.cleaning")
                 report(
                     ProgressUpdate(
-                        0,
-                        0,
-                        Msg(f"vm.action.{action}"),
+                        total - remaining if total else 0,
+                        total,
+                        "" if total else Msg(f"vm.action.{action}"),
                         float(job.get("elapsed_seconds") or 0),  # type: ignore[arg-type]
-                        None,
+                        remaining,
                         job,
+                        phase,
                     )
                 )
             return job
@@ -788,6 +948,8 @@ class VMPage(Page):
         self.refresh_actions()
 
     def _failed(self, error: BaseException) -> None:
+        self.watch.stop()
+        self.current_job = {}
         self.viewer.close()
         self.job_id = None
         self.job_badge.set_status("cancelled" if isinstance(error, Cancelled) else "error")
@@ -796,14 +958,27 @@ class VMPage(Page):
     def _progress(self, update: ProgressUpdate) -> None:
         job = update.payload if isinstance(update.payload, dict) else {}
         self.job_id = str(job.get("job_id") or self.job_id or "")
-        self.display_button.setEnabled(bool(
-            self.job_id and job.get("action") == "run" and self.hold.value()
-        ))
+        first_sample = bool(job.get("live") and not self.current_job.get("live"))
+        self.current_job = job
+        if self.job_badge.status != "cancelling":
+            self.job_badge.set_status("running")
+        if first_sample and self.isVisible() and not self.viewer.isVisible():
+            self._open_display(console=False)
+        if self.viewer.isVisible():
+            self.viewer.update_job(job)
+            self.viewer.update_views({"guests": self.viewer.views})
+        self.refresh_actions()
+        remaining = (job.get("live") or {}).get("remaining")
+        action = Msg(f"vm.action.{job.get('action')}")
+        if remaining is not None:
+            action = Msg("vm.remaining", seconds=remaining) if remaining else Msg("vm.cleaning")
+            if self.context.operation_kind == "vm":
+                self.context.operation_name = Msg("vm.active" if remaining else "vm.cleaning")
         self.job_line = Msg(
             "vm.job.progress",
             job=Msg.raw(self.job_id),
             state=status_msg(job.get("state")),
-            action=Msg(f"vm.action.{job.get('action')}"),
+            action=action,
             elapsed=duration(job.get("elapsed_seconds")),
         )
         self.job_detail.setText(str(self.job_line))
@@ -811,24 +986,34 @@ class VMPage(Page):
     def _request_cancel(self) -> None:
         job_id = self.job_id
         if not job_id:
-            if self.context.operation is not None:
+            if self.context.operation is not None and self.context.operation_kind == "vm":
                 self.context.operation.cancel()
             return
         client = self.session.client()
         self.job_badge.set_status("cancelling")
+        self.refresh_actions()
         self.context.run(
             Msg("operation.vm_cancel", job=Msg.raw(job_id)),
             lambda token, report: client.cancel_vm_job(job_id),
             on_success=lambda result: None,
+            on_failure=lambda _: self._cancel_failed(job_id),
             banner=self.banner,
         )
 
+    def _cancel_failed(self, job_id: str) -> None:
+        if self.job_id == job_id:
+            self.job_badge.set_status("running")
+            self.refresh_actions()
+
     def _finished(self, job: object) -> None:
         assert isinstance(job, dict)
+        self.watch.stop()
+        self.current_job = {}
         self.viewer.close()
         self.display_button.setEnabled(False)
         state = str(job.get("state"))
         self.job_id = None
+        self.refresh_actions()
         self.job_badge.set_status(state)
         parts: list[object] = [
             Msg("vm.job.finished", job=Msg.raw(str(job.get("job_id"))), state=status_msg(state))
@@ -905,7 +1090,10 @@ class VMPage(Page):
 
     def refresh_actions(self) -> None:
         connected = self.session.connected and self.advertised
-        idle = connected and not self.context.busy and self._running_job() is None
+        idle = connected and not self.context.busy and not self.job_id and not self._running_job()
+        self.viewer.directory = self.local_directory()
+        self.library_button.setVisible(self.viewer.directory is not None)
+        self.library_button.setEnabled(idle or self.library.active)
         running = self.context.busy and self.context.operation_kind == "vm"
         usable = self.usable
         present = self._image_present()
@@ -921,15 +1109,22 @@ class VMPage(Page):
         self.lab_topology.setEnabled(idle)
         for field in (self.memory, self.cores, self.disk, self.checkpoint, self.hold):
             field.setEnabled(idle)
-        self.display_button.setEnabled(bool(connected and running and self.job_id and
-                                            self.hold.value()))
+        visible = bool(connected and self.job_id and self.current_job.get("action") == "run"
+                       and self.current_job.get("hold_seconds", self.hold.value()))
+        self.display_button.setEnabled(visible)
+        for link in self.links:
+            link.setVisible(visible)
         self.plan_button.setEnabled(idle and usable and self.lab_topology.currentIndex() >= 0)
         self.run_button.setEnabled(
-            idle and usable and present and self._mode_ready(self.mode.currentData())
+            idle and not self.library.active and usable and present
+            and self._mode_ready(self.mode.currentData())
             and self.lab_topology.currentIndex() >= 0
         )
         self.recover_button.setEnabled(idle and bool(self._section("status").get("available")))
-        self.cancel_button.setEnabled(running)
+        can_stop = bool(connected and (running or self.job_id)
+                        and self.job_badge.status != "cancelling")
+        self.cancel_button.setEnabled(can_stop)
+        self.viewer.stop_lab.setEnabled(can_stop)
 
     def activated(self, argument: object = None) -> None:
         if self.session.connected and self.advertised:

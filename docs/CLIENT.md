@@ -55,11 +55,69 @@ their English labels; terms and their Russian equivalents are in the glossary of
 L0-only refusal) are shown in the UI language; the English backend text appears only for a
 backend older than v0.4.0.
 
+## Схема стенда и моделирование
+
+1. На странице «Обзор» запустите встроенный сервер и нажмите **Открыть схему**.
+   Добавьте два узла L2, соедините их свободные порты. Для прямого соединения
+   редактор выделяет `/29`: два адреса занимают гости, ещё один нужен для проверок.
+2. **Симуляция** работает и без сервера. Выберите отправителя и получателя
+   в общей подсети, затем «Один пакет» или «Запрос и ответ». Кнопка **Шаг**
+   перемещает маркер к следующему элементу схемы, **Воспроизвести** проходит
+   весь путь. Это модель связи в одном сегменте, а не наблюдение за сетью.
+   Для сценариев экспериментов откройте **Сценарии** на панели редактора.
+3. Кнопка развёртывания в редакторе передаёт схему с L2 в менеджер ВМ.
+   Проверьте длительность и нажмите **Запустить**. По умолчанию стенд работает
+   300 секунд после загрузки. Ноль означает короткий прогон без наблюдения.
+4. Когда гости готовы, откроется **Схема стенда**. Вкладка **Пакеты L2**
+   показывает накопительные значения на интерфейсах ВМ. Приём на стороне
+   хоста соответствует передаче гостя. Жёлтая линия отмечает активность
+   за интервал. В истории остаются последние 200 изменений счётчиков;
+   пропуск или сброс счётчика не считается переданным пакетом.
+5. Выберите гостя на схеме и откройте **Консоль** для просмотра экрана
+    и последовательного вывода. Во встроенном режиме Linux в верхнем поле
+    можно вводить команды. После загрузки нажмите Enter, введите `root`,
+    затем пароль `root` (символы пароля не отображаются). Если сеть уже
+    работает, а приглашения ещё нет, дождитесь завершения cloud-init.
+    **Выключить ВМ** отключает питание выбранного
+   гостя без сохранения данных. При включённом откате нужны все гости,
+   поэтому эта кнопка недоступна. **Остановить стенд** завершает всё задание
+   и освобождает его ресурсы. Закрытие окна схемы только скрывает его.
+   После переподключения откройте менеджер ВМ, чтобы увидеть текущее задание.
+
+## Мои ВМ: постоянные машины
+
+1. Запустите встроенный сервер Linux. В менеджере ВМ откройте **Мои ВМ →
+   Создать ВМ**. Например, создайте `alpha` и `bravo`. Каждая получает свой
+   UUID, MAC, адрес IPv4 и записываемый диск поверх проверенного образа Alpine.
+   Ёмкость диска задаётся при создании. **Параметры** меняет память и число
+   процессоров выключенной машины.
+2. Выберите строку и нажмите **Запустить**. Повторите для второй машины.
+   В нижней части окна находится последовательная консоль выбранной ВМ.
+   Вход `root` / `root` предназначен для локальной консоли. Вход по SSH
+   с паролем выключен. Для проверки выполните `ping -c 3 192.168.239.12`
+   на первой машине, подставив адрес второй из таблицы.
+3. Машины подключены к общему изолированному сегменту без выхода в сеть хоста.
+   TX считает принятые от гостя кадры, RX — поставленные в очередь для гостя.
+   Счётчики начинаются с нуля при каждом запуске. Это не подтверждение
+   получения кадра приложением. Временные топологии экспериментов используют
+   отдельные диски и сеть. Перед опытом остановите постоянные ВМ.
+4. Закрытие окна библиотеки оставляет машины работающими без таймера.
+   Для штатного выключения выполните `poweroff` в госте. Кнопки выключения
+   и перезапуска, отключение сервера и выход из программы снимают питание:
+   незаписанные данные могут потеряться. Диски и настройки хранятся в
+   `$XDG_STATE_HOME/polmon/linux-lab/var/vm/library` (по умолчанию в
+   `~/.local/state`). **Удалить ВМ** после подтверждения удаляет и её диск.
+
 ## Connect
 
-Choose a connection type and press **Connect** (Ctrl+Return):
+Choose a connection type in the header (Ctrl+Return), or use the dashboard:
 
-- **Local backend (L0 only)** is the default. The client starts its embedded backend on a free
+- **Bundled Linux** is the Linux default. **Start server** launches the packaged server
+  and connects over loopback. The Linux package includes L0, L1, the VM runtime and Alpine.
+  Check host readiness on the dashboard. Use **L2 virtual machines** for VM and mixed
+  topologies. QEMU/KVM and namespace permissions are host prerequisites. The server stops
+  on disconnect or exit and keeps data under `$XDG_STATE_HOME/polmon/linux-lab`.
+- **L0 only** is the Windows default and remains selectable on Linux. The client starts its embedded backend on a free
   `127.0.0.1` port with an ephemeral token, waits for health without blocking the window, and
   stops/reaps it on disconnect or exit. The status bar keeps the fidelity label visible. *Backend
   log* opens the captured stdout/stderr. On Windows a kill-on-close Job Object also reaps the
@@ -71,12 +129,12 @@ Choose a connection type and press **Connect** (Ctrl+Return):
   it). Each start writes its log to a new `sessions/<time>-<pid>-<id>/` directory beside it;
   the newest 20 are kept.
 - **Remote Linux backend** enables the URL/token fields. The URL drop-down remembers eight
-  backends. This is required for L1 namespace and hybrid TAP topologies. Remote backends are best
+  backends. This connects to a separately managed server. Remote backends are best
   reached through an SSH tunnel (`ssh -N -L 8080:127.0.0.1:8080 operator@lab-host`, then
   `http://127.0.0.1:8080`); on the same Linux host, start its packaged `polmon-backend` and use
   `http://127.0.0.1:8080` directly. See [OPERATIONS.md](OPERATIONS.md). The token is held in memory only.
 
-The local backend never silently lowers fidelity. Deploying a topology containing L1 or L2 shows
+In **L0 only**, deploying a topology containing L1 or L2 shows
 the same actionable refusal in the UI and API: “Local backend supports L0 synthetic nodes only;
 L1/L2 requires a polmon backend on a Linux host with network namespace privileges.”
 
@@ -173,7 +231,7 @@ system unless chosen in *View → Theme*; the language is Russian unless chosen 
 | Rejected / Problems tab | The document is invalid: each problem names the field and line. |
 | Unexpected response | The URL does not point at a polmon backend (for example a web server or proxy). |
 | Backend lost (during an experiment) | The backend stopped answering mid-run; the outcome is unknown until it is reachable — check the Reports page afterwards. |
-| Local backend — L0 only | The owned Windows-compatible backend runs synthetic endpoints only. Select Remote Linux backend for L1/hybrid work. |
+| Local backend — L0 only | Select Bundled Linux or connect to a remote Linux server for L1/hybrid work. |
 | Local backend stopped | The child exited unexpectedly; open *Backend log*, run its `--self-test`, then reconnect. |
 | Not supported by this backend / Older backend | The backend is older than the client; upgrade it to the same version. |
 

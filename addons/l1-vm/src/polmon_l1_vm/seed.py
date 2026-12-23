@@ -67,7 +67,8 @@ while True:
 
 
 def seed_documents(
-    node: Node, topology: Topology, *, peer_report: bool = False, checkpoint: bool = False
+    node: Node, topology: Topology, *, peer_report: bool = False, checkpoint: bool = False,
+    console: bool = False,
 ) -> dict[str, str]:
     networks = {network.id: network.ipv4_subnet for network in topology.networks}
     config = []
@@ -87,7 +88,14 @@ def seed_documents(
         )
     # В BusyBox образа Alpine нет апплета httpd, а пакеты в гость не скачиваются:
     # используется python3 из базового образа (он нужен самому cloud-init).
-    commands = []
+    # Пароль предназначен для локальной консоли, не для входа по сети.
+    commands = [["sh", "-ec", "echo 'root:root' | chpasswd"]]
+    if console:
+        commands.append(["sh", "-ec",
+         "grep -qx ttyS1 /etc/securetty || echo ttyS1 >> /etc/securetty; "
+         "grep -q '^ttyS1:' /etc/inittab || "
+         "echo 'ttyS1::respawn:/sbin/getty -L 115200 ttyS1 vt100' >> /etc/inittab; "
+         "kill -HUP 1"])
     for index, service in enumerate(node.services):
         server = (
             f"setsid python3 -m http.server {service.port} --bind {node.interfaces[0].ipv4}"
@@ -156,6 +164,8 @@ def seed_documents(
     user = {
         "hostname": node.id,
         "manage_etc_hosts": True,
+        "ssh_pwauth": False,
+        "disable_root": True,
         "package_update": False,
         "package_upgrade": False,
         "write_files": files,
@@ -176,6 +186,7 @@ def create_seed(
     *,
     peer_report: bool = False,
     checkpoint: bool = False,
+    console: bool = False,
 ) -> Path:
     """Собирает ISO-образ NoCloud для одного узла; существующий файл не перезаписывается."""
     if not re.fullmatch(r"[a-z][a-z0-9-]{0,31}", node.id):
@@ -185,7 +196,9 @@ def create_seed(
     os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
     staging = Path(tempfile.mkdtemp(prefix=".seed-", dir=directory))
     try:
-        documents = seed_documents(node, topology, peer_report=peer_report, checkpoint=checkpoint)
+        documents = seed_documents(
+            node, topology, peer_report=peer_report, checkpoint=checkpoint, console=console
+        )
         for name, content in documents.items():
             (staging / name).write_text(content, encoding="utf-8")
         runner.run(

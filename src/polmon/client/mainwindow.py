@@ -46,7 +46,7 @@ from polmon.client.formatting import duration
 from polmon.client.i18n import Msg, bind, bind_fn, bind_text, bind_tip, tr
 from polmon.client.icon import app_icon
 from polmon.client.language import apply_language
-from polmon.client.local_backend import LocalBackendError, LocalBackendManager
+from polmon.client.local_backend import LocalBackendError, LocalBackendManager, check_lab_host
 from polmon.client.locales import AUTONYMS
 from polmon.client.pages import Context, Page
 from polmon.client.pages.analytics import AnalyticsPage, OptimizerPage
@@ -172,6 +172,8 @@ class ConnectionBar(QFrame):
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
         )
         self.mode.setMinimumContentsLength(15)
+        if sys.platform == "linux":
+            self.mode.addItem("", "lab")
         self.mode.addItem("", "local")
         self.mode.addItem("", "remote")
         bind_fn(
@@ -212,7 +214,7 @@ class ConnectionBar(QFrame):
         bind(self.token, "setPlaceholderText", "connection.token.placeholder")
         bind_tip(self.token, "connection.token.tip")
         self.token.setMinimumWidth(64)
-        self.token.setMaximumWidth(88)
+        self.token.setMaximumWidth(180)
         # A long token filled in without focus (restored, pasted by a script) shows its start
         # instead of a clipped tail.
         self.token.textChanged.connect(
@@ -322,11 +324,17 @@ class MainWindow(QMainWindow):
         side = QVBoxLayout(sidebar)
         side.setContentsMargins(0, 0, 0, 0)
         side.setSpacing(0)
-        brand = QLabel("polmon")
+        logo = QLabel()
+        logo.setPixmap(self.windowIcon().pixmap(32, 32))
+        brand = QLabel("POLMON")
         brand.setObjectName("brand")
-        side.addWidget(brand)
+        heading = QHBoxLayout()
+        heading.setSpacing(9)
+        heading.setContentsMargins(16, 14, 16, 6)
+        heading.addWidget(logo)
+        heading.addWidget(brand, 1)
+        side.addLayout(heading)
         side.addWidget(label("app.tagline", name="brandVersion", wrap=True))
-        side.addWidget(label("nav.section", name="navSection"))
         self.navigation = QListWidget()
         self.navigation.setObjectName("navigation")
         # Polish before adding rows: the item size then includes the theme's padding. Rows added
@@ -405,6 +413,16 @@ class MainWindow(QMainWindow):
         self.progress.cancel_requested.connect(self.context.cancel_operation)
 
         self.poll_timer = QTimer(self)
+        self.dashboard = self.pages["dashboard"]
+        vm = self.pages["vm"]
+        vm.live_link(self.pages["console"], "vm.live.console")
+        vm.live_link(self.pages["packets"], "vm.live.packets")
+        vm.live_link(self.pages["traffic"], "vm.live.packets")
+        vm.live_link(self.pages["scenarios"], "vm.model")
+        vm.live_link(self.pages["topologies"], "vm.live")
+        vm.live_link(self.dashboard, "vm.live")
+        self.dashboard.local_requested.connect(self._launch_local)
+        self.dashboard.remote_requested.connect(self._focus_url)
         self.preferences = self.pages["settings"]
         self.preferences.language_requested.connect(self.set_language)
         self.preferences.theme_requested.connect(self.set_theme)
@@ -678,8 +696,15 @@ class MainWindow(QMainWindow):
 
     # -- connection ---------------------------------------------------------------------------
 
+    def _launch_local(self) -> None:
+        if self.session.state is ConnectionState.DISCONNECTED and self.bar.mode.isEnabled():
+            self.bar.mode.setCurrentIndex(self.bar.mode.findData(
+                "lab" if sys.platform == "linux" else "local"
+            ))
+            self.bar.connect_button.click()
+
     def _focus_url(self) -> None:
-        if self.bar.mode.currentData() == "local":
+        if self.bar.mode.currentData() != "remote":
             self.bar.mode.setCurrentIndex(self.bar.mode.findData("remote"))
         self.bar.url.setFocus()
         self.bar.url.selectAll()
@@ -731,15 +756,15 @@ class MainWindow(QMainWindow):
             self.session.log(Msg("log.local.busy"), "warning")
             return
         session = self.session
-        session.connection_kind = "local"
+        lab = session.connection_kind == "lab"
         session.url = "http://127.0.0.1"
         session.token = ""
         session.timeout = float(self.bar.timeout.value())
         session.set_state(ConnectionState.CONNECTING)
-        session.log(Msg("log.local.starting"))
+        session.log(Msg("log.lab.starting" if lab else "log.local.starting"))
 
         def work(token: CancelToken, report) -> dict[str, object]:  # noqa: ANN001
-            return self.local_backend.start(cancelled=lambda: token.cancelled)
+            return self.local_backend.start(cancelled=lambda: token.cancelled, lab=lab)
 
         self._local_start_handle = self.runner.submit(
             "local-start",
@@ -779,7 +804,7 @@ class MainWindow(QMainWindow):
         self._connection_changed()
 
     def _connection_mode_changed(self) -> None:
-        local = self.bar.mode.currentData() == "local"
+        local = self.bar.mode.currentData() != "remote"
         editable = self.session.state in {
             ConnectionState.DISCONNECTED,
             ConnectionState.UNAUTHORIZED,
@@ -791,7 +816,10 @@ class MainWindow(QMainWindow):
         for widget in self.bar.local_actions:
             widget.setVisible(local)
         self.bar.timeout.setEnabled(editable)
-        self.settings.setValue("connection/kind", "local" if local else "remote")
+        if editable:
+            key = "connection.start" if local else "connection.connect"
+            bind_text(self.bar.connect_button, key)
+        self.settings.setValue("connection/kind", self.bar.mode.currentData())
 
     def open_backend_log(self) -> None:
         path = self.local_backend.log_path
@@ -938,10 +966,12 @@ class MainWindow(QMainWindow):
         session.backend_version = str(health.get("version"))
         capabilities = health.get("capabilities") or {}
         session.capabilities = capabilities if isinstance(capabilities, dict) else {}
-        if session.local_backend and session.capabilities.get("fidelity") != "l0_only":
+        lab = session.connection_kind == "lab"
+        expected = "linux_lab" if lab else "l0_only"
+        if session.local_backend and session.capabilities.get("fidelity") != expected:
             self._poll_failed(
                 LocalBackendError(
-                    "owned backend did not advertise its L0-only boundary", "not_l0_only"
+                    "Backend mode mismatch", "not_linux_lab" if lab else "not_l0_only"
                 ),
                 initial,
             )
@@ -953,7 +983,10 @@ class MainWindow(QMainWindow):
                 session.log(Msg("log.reachable_again"), "info")
             else:
                 session.log(Msg("log.connected", url=session.url, version=session.backend_version))
-                self._remember_url(session.url)
+                if not session.local_backend:
+                    self._remember_url(session.url)
+                elif lab:
+                    self._check_lab()
                 if session.backend_version != __version__:
                     session.log(
                         Msg(
@@ -990,6 +1023,23 @@ class MainWindow(QMainWindow):
             self.poll_timer.start()
         self._update_status()
 
+    def _check_lab(self) -> None:
+        command = self.local_backend.command
+        if not command:
+            return
+        client = self.session.client(timeout=35)
+        process = self.local_backend.process
+
+        def display(result):
+            if self.session.connected and self.local_backend.process is process:
+                self.session.lab_checks = result
+                self.dashboard.refresh()
+
+        self.runner.submit(
+            "lab-readiness", lambda *_: check_lab_host(command, client),
+            on_success=display, on_failure=lambda _: display({}),
+        )
+
     def _set_poll_interval(self, milliseconds: int) -> None:
         if self.session.state is not ConnectionState.LOST:
             self.poll_timer.setInterval(milliseconds)
@@ -1018,6 +1068,8 @@ class MainWindow(QMainWindow):
         if initial or not transport:
             self.poll_timer.stop()
             session.set_state(ConnectionState.DISCONNECTED, problem)
+            if session.local_backend and self.local_backend.running:
+                self._stop_local_backend()
             banner.show_problem(problem)
             session.log(Msg("log.connect_failed", problem=problem), "error")
             return
@@ -1076,6 +1128,7 @@ class MainWindow(QMainWindow):
         self.bar.connect_button.style().polish(self.bar.connect_button)
         lifecycle_busy = self._local_start_handle is not None or self._local_stop_handle is not None
         self.bar.mode.setEnabled(editable and not lifecycle_busy)
+        self.dashboard.start.setEnabled(editable and not lifecycle_busy)
         self.bar.connect_button.setEnabled(not lifecycle_busy)
         self._connection_mode_changed()
         self._update_status()
@@ -1085,11 +1138,10 @@ class MainWindow(QMainWindow):
         session = self.session
         state = session.state
         if state is ConnectionState.CONNECTED:
-            prefix = (
-                tr("connection.local_label")
-                if session.local_backend
-                else tr("connection.state.connected")
-            )
+            prefix = tr("connection.state.connected")
+            if session.local_backend:
+                prefix = tr("connection.lab_label" if session.connection_kind == "lab"
+                            else "connection.local_label")
             text = tr(
                 "statusbar.connected",
                 prefix=prefix,
@@ -1250,9 +1302,9 @@ class MainWindow(QMainWindow):
 
     def _restore(self) -> None:
         settings = self.settings
-        default_kind = "local" if sys.platform == "win32" else "remote"
+        default_kind = "lab" if sys.platform == "linux" else "local"
         kind = str(settings.value("connection/kind", default_kind))
-        restored_kind = kind if kind in {"local", "remote"} else default_kind
+        restored_kind = kind if self.bar.mode.findData(kind) >= 0 else default_kind
         self.bar.mode.setCurrentIndex(self.bar.mode.findData(restored_kind))
         self._fill_recent(
             self.recent_urls(), current=str(settings.value("connection/url", DEFAULT_URL))
@@ -1270,7 +1322,7 @@ class MainWindow(QMainWindow):
         if isinstance(geometry, QByteArray):
             self.restoreGeometry(geometry)
         else:
-            self.resize(1440, 900)
+            self.resize(QSize(1440, 900).boundedTo(self.screen().availableSize()))
         state = settings.value("window/state")
         if isinstance(state, QByteArray):
             self.restoreState(state)
@@ -1286,6 +1338,7 @@ class MainWindow(QMainWindow):
         self.settings.setValue("window/geometry", self.saveGeometry())
         self.settings.setValue("window/state", self.saveState())
         self.settings.sync()
+        self.pages["vm"].library.shutdown()
         self.runner.close()
         self.local_backend.stop(timeout=max(2.0, wait_ms / 1000))
         return self.runner.wait(wait_ms)

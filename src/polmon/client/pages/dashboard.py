@@ -3,9 +3,12 @@ the latest experiments — every number that matters visible at once."""
 
 from __future__ import annotations
 
+import sys
 import time
 
-from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QWidget
+from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
 
 from polmon.client import theme
 from polmon.client.formatting import (
@@ -16,7 +19,7 @@ from polmon.client.formatting import (
     format_millicores,
     format_percent,
 )
-from polmon.client.i18n import Msg, tr
+from polmon.client.i18n import Msg, bind_text, tr
 from polmon.client.pages import Context, Page
 from polmon.client.state import ConnectionState
 from polmon.client.widgets import (
@@ -201,11 +204,109 @@ class ResourceTiles(QWidget):
         )
 
 
+class LabDiagram(QWidget):
+    """Схема классов эмуляции на стартовом экране, без данных стенда."""
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.translate(self.width() / 2, self.height() / 2)
+        scale = min(self.width() / 340, self.height() / 165)
+        painter.scale(scale, scale)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor("#324557"))
+        for x in range(-160, 161, 16):
+            for y in range(-64, 65, 16):
+                painter.drawEllipse(QPointF(x, y), 1.1, 1.1)
+        painter.setPen(QPen(QColor("#6596ac"), 2))
+        painter.drawLine(-112, 0, 112, 0)
+        for x, y in ((-112, -38), (0, 38), (112, -38)):
+            painter.drawLine(x, 0, x, y)
+        font = painter.font()
+        font.setPixelSize(16)
+        font.setBold(True)
+        painter.setFont(font)
+        for x, y, text in ((-112, -38, "L0"), (0, 38, "L1"), (112, -38, "L2")):
+            painter.setBrush(QColor("#113f50"))
+            painter.setPen(QPen(QColor("#65d6dc"), 1.6))
+            box = QRectF(x - 31, y - 19, 62, 38)
+            painter.drawRoundedRect(box, 9, 9)
+            painter.setPen(QColor("#ffffff"))
+            painter.drawText(box, Qt.AlignmentFlag.AlignCenter, text)
+            painter.setBrush(QColor("#65d6dc"))
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.drawEllipse(QPointF(x, 0), 4, 4)
+        painter.end()
+
+
 class DashboardPage(Page):
     key = "dashboard"
+    local_requested = Signal()
+    remote_requested = Signal()
 
     def __init__(self, context: Context, parent: QWidget | None = None) -> None:
         super().__init__(context, parent)
+        self.start = QWidget()
+        start = QVBoxLayout(self.start)
+        start.setContentsMargins(0, 0, 0, 0)
+        start.setSpacing(theme.SPACE["lg"])
+        welcome = QFrame()
+        welcome.setObjectName("labWelcome")
+        hero = QHBoxLayout(welcome)
+        hero.setContentsMargins(26, 22, 26, 22)
+        intro = QVBoxLayout()
+        intro.setSpacing(theme.SPACE["md"])
+        intro.addWidget(label("dashboard.start.title", name="welcomeTitle", wrap=True))
+        linux = sys.platform == "linux"
+        detail = "dashboard.start.detail"
+        if linux:
+            detail = ("dashboard.start.bundled" if getattr(sys, "frozen", False)
+                      else "dashboard.start.linux")
+        intro.addWidget(label(detail, name="welcomeDetail", wrap=True))
+        actions = QHBoxLayout()
+        self.launch = button("dashboard.start.lab" if linux else "dashboard.start.local",
+                             "primary", name="launchLocal")
+        self.remote = button("dashboard.start.remote", name="configureRemote")
+        self.launch.clicked.connect(self.local_requested.emit)
+        self.remote.clicked.connect(self.remote_requested.emit)
+        actions.addWidget(self.launch)
+        actions.addWidget(self.remote)
+        actions.addStretch()
+        intro.addLayout(actions)
+        hero.addLayout(intro, 3)
+        diagram = LabDiagram()
+        diagram.setMinimumSize(204, 132)
+        hero.addWidget(diagram, 2)
+        start.addWidget(welcome)
+        start.addWidget(label("dashboard.start.tools", name="cardTitle"))
+        links = QHBoxLayout()
+        links.setSpacing(theme.SPACE["md"])
+        for key, description, action in (
+            ("topologies", "dashboard.start.topologies", "dashboard.start.open_topologies"),
+            ("scenarios", "dashboard.start.scenarios", "dashboard.start.open_scenarios"),
+            ("optimizer", "dashboard.start.optimizer", "dashboard.start.open_optimizer"),
+        ):
+            card = Card(f"page.{key}.title")
+            card.layout().setContentsMargins(18, 16, 18, 16)
+            card.add(label(description, wrap=True, name="muted"), 1)
+            link = button(action, name=f"open_{key}")
+            link.clicked.connect(lambda checked=False, target=key: context.navigate(
+                target, "canvas" if target == "topologies" else None
+            ))
+            card.add(link)
+            links.addWidget(card, 1)
+        start.addLayout(links)
+        start.addStretch()
+        self.root.addWidget(self.start, 1)
+        self.references = button("references.title", name="openReferences")
+        self.references.clicked.connect(lambda: context.navigate("scenarios", "references"))
+        self.header_actions.addWidget(self.references)
+        self.open_vm = button("dashboard.open_vm", name="openVm")
+        self.open_vm.clicked.connect(lambda: context.navigate("vm"))
+        self.header_actions.addWidget(self.open_vm)
+        self.workspace = button("studio.open", "primary", name="openWorkspace")
+        self.workspace.clicked.connect(lambda: context.navigate("topologies", "canvas"))
+        self.header_actions.addWidget(self.workspace)
         top = QHBoxLayout()
         top.setSpacing(theme.SPACE["md"])
         identity = Card("dashboard.backend", name="backend")
@@ -247,11 +348,12 @@ class DashboardPage(Page):
         self.recent_state = StateView(self.recent)
         recent.add(self.recent_state, 1)
         self.root.addWidget(recent, 1)
+        self.panels = (identity, limits, counters, recent)
 
         # Three stacked sections must leave room for the banner and log dock with
         # taller system fonts too. Keep all content and sparklines; trim chrome,
         # rather than shrinking text or relaxing the supported window size.
-        for card in (identity, limits, counters, recent):
+        for card in self.panels:
             card.layout().setContentsMargins(
                 theme.SPACE["md"], theme.SPACE["sm"], theme.SPACE["md"], theme.SPACE["sm"]
             )
@@ -273,6 +375,15 @@ class DashboardPage(Page):
         session = self.session
         self.badge.set_status(session.state.value)
         connected = session.state is not ConnectionState.DISCONNECTED
+        self.start.setVisible(not connected)
+        self.references.setVisible(session.connected)
+        self.workspace.setVisible(session.connected)
+        self.open_vm.setVisible(
+            session.connected and not session.l0_only and bool(session.capabilities.get("vm"))
+        )
+        for panel in self.panels:
+            panel.setVisible(connected)
+        bind_text(self.subtitle, "page.dashboard.subtitle" if connected else "dashboard.start.hint")
         grid = self.identity
         grid.set("dashboard.identity.url", session.url if connected else "—", mono=True)
         grid.set("dashboard.identity.backend", session.backend_version or "—")
@@ -291,6 +402,8 @@ class DashboardPage(Page):
         )
         for key, capability in (("l1", "l1"), ("hybrid", "hybrid_tap")):
             value = capabilities.get(capability)
+            if session.connection_kind == "lab":
+                value = session.lab_checks.get(key)
             if value is None:
                 grid.set(f"dashboard.identity.{key}", "—")
             else:
@@ -303,6 +416,14 @@ class DashboardPage(Page):
             self.hint.setText(tr("dashboard.disconnected_hint", version=__version__))
         elif session.problem is not None:
             self.hint.setText(f"{session.problem.title}: {session.problem.detail}")
+        elif session.connected and session.connection_kind == "lab":
+            def availability(key):
+                if key not in session.lab_checks:
+                    return "—"
+                return tr("common.available" if session.lab_checks[key] else "common.unavailable")
+
+            self.hint.setText(tr("dashboard.lab.status", l2=availability("l2"),
+                                 console=availability("console"), vnc=availability("vnc")))
         else:
             self.hint.setText("")
         self.hint.setVisible(bool(self.hint.text()))

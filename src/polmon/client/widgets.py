@@ -905,8 +905,10 @@ class OperationProgress(QWidget):
     def _render(self) -> None:
         if self.handle is None:
             return
-        self.title.setText(str(self._title))
         update = self.update_
+        self.title.setText(str(update.phase if update and update.phase else self._title))
+        if update and update.phase:
+            self.spinner.stop()
         elapsed = self.handle.elapsed
         if update is None or not update.total:
             self.bar.setRange(0, 0)

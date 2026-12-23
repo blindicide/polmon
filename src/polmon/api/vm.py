@@ -164,7 +164,7 @@ def _launch(
         list(command),
         stdout=stdout,  # type: ignore[arg-type]
         stderr=subprocess.PIPE,
-        stdin=subprocess.DEVNULL,
+        stdin=subprocess.PIPE if "--live" in command else subprocess.DEVNULL,
         env=environment,
         start_new_session=True,  # своя группа процессов: отмена достаёт и дочерние процессы
     )
@@ -201,10 +201,18 @@ class VMJob:
         self.cancel_requested = False
         self.expired = False
         self.archived = False
+        self.live: dict = {}
+        self.pending_poweroff: set[str] = set()
 
     def view(self) -> dict[str, object]:
         end = self.finished if self.finished is not None else time.monotonic()
+        active = {}
+        if self.state == "running" and self.request.action == "run":
+            active = {"live": self.live, "hold_seconds": self.request.hold_seconds,
+                      "checkpoint": self.request.checkpoint,
+                      "stopping": sorted(self.pending_poweroff)}
         return {
+            **active,
             "job_id": self.job_id,
             "action": self.request.action,
             "mode": self.request.mode,
@@ -469,6 +477,8 @@ class VMJobs:
             )
         assert job.directory is not None
         options += ["--hold-seconds", str(job.request.hold_seconds)]
+        if job.request.hold_seconds:
+            options.append("--live")
         parent_start = process_start_ticks(os.getpid())
         if parent_start is not None:
             options += ["--parent-pid", str(os.getpid()), "--parent-start", str(parent_start)]
@@ -545,15 +555,21 @@ class VMJobs:
                 line = raw.decode("utf-8", errors="replace").rstrip()
                 if not line:
                     continue
-                with self._lock:
-                    job.stderr_tail = [*job.stderr_tail[-49:], line]
                 document = _last_document(line)
+                with self._lock:
+                    if document and isinstance(document.get("vm_live"), dict):
+                        job.live = document["vm_live"]
+                        job.pending_poweroff.difference_update(job.live.get("stopped", []))
+                        continue
+                    job.stderr_tail = [*job.stderr_tail[-49:], line]
                 if document and isinstance(document.get("error_code"), str):
                     error_code = str(document["error_code"])
             exit_code = process.wait()
             stdout.seek(0)
             document = _last_document(stdout.read().decode("utf-8", errors="replace"))
         finally:
+            if process.stdin is not None:
+                process.stdin.close()
             stdout.close()
             if job.timer is not None:
                 job.timer.cancel()
@@ -661,6 +677,29 @@ class VMJobs:
             )
         return job
 
+    def power_off(self, job_id: str, node_id: str) -> dict[str, object]:
+        """Передаёт имя работающего гостя только процессу данного прогона."""
+        with self._lock:
+            job = self._known(job_id)
+            nodes = job.live.get("sample", {}).get("nodes", {})
+            process = job.process
+            if (job.state != "running" or job.cancel_requested or job.request.checkpoint
+                    or not process or not process.stdin or node_id not in nodes
+                    or node_id in job.live.get("stopped", []) or not job.live.get("remaining")):
+                raise ConfigurationError("Guest unavailable", message_code="vm.job_not_running",
+                                         params={"job_id": job_id})
+            if node_id not in job.pending_poweroff:
+                try:
+                    process.stdin.write((node_id + "\n").encode("ascii"))
+                    process.stdin.flush()
+                except (OSError, ValueError) as error:
+                    raise ConfigurationError(
+                        "Guest unavailable", message_code="vm.job_not_running",
+                        params={"job_id": job_id},
+                    ) from error
+                job.pending_poweroff.add(node_id)
+            return job.view()
+
     def cancel(self, job_id: str) -> dict[str, object]:
         with self._lock:
             job = self._known(job_id)
@@ -670,8 +709,9 @@ class VMJobs:
                     message_code="vm.job_not_running",
                     params={"job_id": job_id},
                 )
-            job.cancel_requested = True
-            _terminate_group(job.process)
+            if not job.cancel_requested:
+                job.cancel_requested = True
+                _terminate_group(job.process)
             return job.view()
 
     # -- восстановление и завершение ----------------------------------------------------------

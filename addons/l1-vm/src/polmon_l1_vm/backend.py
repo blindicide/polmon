@@ -353,6 +353,7 @@ class VMBackend(ExecutionBackend):
                     create_seed(
                         self.directory, node, self._seed_topology(topology), self.runner,
                         peer_report=self.peer_report, checkpoint=self.limits.checkpoint,
+                        console=self.limits.display,
                     )
                 )
                 self._journal()
@@ -424,7 +425,13 @@ class VMBackend(ExecutionBackend):
             "on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny",
         ]
         if self.limits.display:
-            argv += ["-device", "VGA,vgamem_mb=8"]
+            # ttyS0 остаётся журналом загрузки. ttyS1 доступен только владельцу стенда.
+            argv += [
+                "-device", "VGA,vgamem_mb=8",
+                "-chardev", f"socket,id=console,path={self.socket_dir / (node.id + '.tty')},"
+                "server=on,wait=off",
+                "-serial", "chardev:console",
+            ]
         for index, interface in enumerate(node.interfaces):
             tap = self.lab.names.taps[(node.id, interface.id)]
             argv += [
@@ -492,15 +499,23 @@ class VMBackend(ExecutionBackend):
     def qemu_pids(self) -> list[int]:
         return [pid for pid, start in self.identities.values() if alive((pid, start))]
 
+    def power_off(self, node_id: str) -> None:
+        """Выключает только выбранный процесс гостя, сохраняя общую сеть."""
+        identity = self.identities[node_id]
+        if alive(identity) and self.socket_dir is not None:
+            with contextlib.suppress(VMError):
+                qmp.command(str(self.socket_dir / f"{node_id}.qmp"), "quit", timeout=2)
+        if not terminate(identity, grace=3) and alive(identity):
+            raise VMError("vm.cleanup_failed")
+
     def stop(self) -> None:
         # Каждый гость получает свою попытку остановки: отказ одного не оставляет остальных.
         failed = False
         self.ready = False
-        for node_id, identity in list(self.identities.items()):
-            if alive(identity) and self.socket_dir is not None:
-                with contextlib.suppress(VMError):
-                    qmp.command(str(self.socket_dir / f"{node_id}.qmp"), "quit", timeout=2)
-            if not terminate(identity, grace=3) and alive(identity):
+        for node_id in list(self.identities):
+            try:
+                self.power_off(node_id)
+            except VMError:
                 failed = True
         for identity in self.auxiliary_processes.values():
             if not terminate(identity, grace=3) and alive(identity):

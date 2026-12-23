@@ -3,14 +3,15 @@
 MESSAGES: dict[str, str | dict[str, str]] = {
     # -- application, navigation, pages -------------------------------------------------------
     "app.tagline": "Isolated network laboratory",
-    "nav.section": "WORKSPACE",
     "sidebar.connected": "Connected\n{url}",
     "sidebar.disconnected": "Not connected",
     "page.dashboard.title": "Dashboard",
     "action.page_help": "&Page help",
     "shortcut.page_help": "Show help for the current page",
     "help.dashboard": (
-        "Choose local mode for L0 or connect to a Linux backend. Check the backend name and "
+        "On Linux, click Start server to run on this computer. The Linux package includes "
+        "the backend, L0/L1/L2 modules and Alpine image. Open Virtual machines for L2. "
+        "Windows runs L0 locally. Check the backend name and "
         "available memory before deploying. The response time here measures the management "
         "connection, not the lab endpoints."
     ),
@@ -31,11 +32,12 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     ),
     "help.console": (
         "Connect to a Linux backend and select a deployed L1 node with a configured console. "
-        "Check the name and UUID on the tab. For an independent guest, use the screen viewer "
-        "under Virtual machines."
+        "During a VM run, open L2 console for display and serial output. "
+        "Select a guest in the list or on the topology."
     ),
     "help.packets": (
-        "This page requires a supported isolated L1 pair. Check that the selected interface "
+        "L2 packets shows counter changes on active VM interfaces. The frame editor needs "
+        "an isolated L1 pair. Check that the selected interface "
         "belongs to the lab. An operation ID records an action, not delivery to the destination."
     ),
     "help.telemetry": (
@@ -56,7 +58,8 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     ),
     "help.vm": (
         "Experimental Linux/KVM workflow. Verify the image and plan before starting a job. "
-        "Set a positive viewing duration to inspect a guest. Checkpoints cover L2 only. "
+        "Select a guest on the map to power it off or stop the whole lab. "
+        "L2 rollback requires all guests, so individual power off is disabled in this mode. "
         "Recreating a saved job builds a new lab from the original settings."
     ),
     "help.analytics": (
@@ -153,15 +156,18 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "common.offline": "Not connected",
     "common.offline_hint": "Connect to a backend in the toolbar to see this data.",
     # -- connection bar ------------------------------------------------------------------------
-    "connection.mode.local": "Local (L0 only)",
+    "connection.mode.local": "L0 only",
+    "connection.mode.lab": "Bundled Linux",
+    "connection.start": "Start server",
+    "connection.lab_label": "Bundled Linux server",
     "connection.mode.remote": "Remote Linux",
-    "connection.mode.tip": "The local backend is self-contained and L0-only; a remote Linux "
-    "backend can provide L1 and the hybrid TAP boundary",
+    "connection.mode.tip": "Linux includes the server. L0 only needs no virtualization tools. "
+    "Enter an address to connect to a different server.",
     "connection.url": "URL",
     "connection.url.tip": "Backend base URL, e.g. http://192.168.231.10:8080 (Ctrl+L); the list "
     "holds recently connected backends",
     "connection.token": "Token",
-    "connection.token.placeholder": "API token (if required)",
+    "connection.token.placeholder": "API token",
     "connection.token.tip": "Kept in memory only: never saved, logged or displayed",
     "connection.timeout": "Timeout",
     "connection.timeout.tip": "Timeout for ordinary requests (deploy and reset allow at least "
@@ -191,9 +197,9 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "fidelity.badge.l0_only": "L0 only",
     "fidelity.badge.l0_only.tip": "This backend runs synthetic L0 endpoints only; L1/L2 needs a "
     "polmon backend on a Linux host with network namespace privileges",
-    "fidelity.badge.linux_lab": "L0 + L1",
-    "fidelity.badge.linux_lab.tip": "A Linux backend: L0, and L1/hybrid when its host passes the "
-    "laboratory checks",
+    "fidelity.badge.linux_lab": "Linux",
+    "fidelity.badge.linux_lab.tip": "L1 and L2 depend on host support. "
+    "Open Virtual machines to check L2 and start guests.",
     "fidelity.l0_only": "L0 only (synthetic)",
     "fidelity.linux_lab": "Linux: L0, L1, hybrid",
     "statusbar.client_version": "client {version}",
@@ -294,6 +300,7 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "features may be unavailable",
     "log.local.busy": "A local backend start or stop is still in progress",
     "log.local.starting": "Starting the local backend (L0 only)…",
+    "log.lab.starting": "Starting the bundled Linux server…",
     "log.local.started": "Local backend started on {url}; log: {log}",
     "log.local.stopping": "Stopping the local backend (log: {log})…",
     "log.local.stopped": "Local backend stopped (exit code {code})",
@@ -530,6 +537,29 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "column.version": "polmon",
     # -- dashboard ------------------------------------------------------------------------------
     "dashboard.backend": "Backend",
+    "dashboard.start.hint": "Choose a connection mode or prepare an experiment.",
+    "dashboard.start.title": "Network laboratory",
+    "dashboard.start.bundled": "The Linux server, L0, L1 and L2 modules and Alpine image are "
+    "included. No terminal needed. L1 requires Linux networking tools; L2 needs QEMU/KVM.",
+    "dashboard.start.linux": "Start the server on this computer. L1 requires Linux networking "
+    "tools; L2 requires the VM add-on, a guest image and QEMU/KVM.",
+    "dashboard.start.lab": "Start server",
+    "dashboard.open_vm": "L2 virtual machines",
+    "dashboard.lab.status": "L2 VMs: {l2} · L1 console: {console} · VNC: {vnc}",
+    "dashboard.start.detail": "Start a local L0 model without server setup. "
+                              "For L1 namespaces and L2 virtual machines, "
+                              "connect to a configured Linux server.",
+    "dashboard.start.local": "Start locally",
+    "dashboard.start.remote": "Set Linux server address",
+    "dashboard.start.tools": "Prepare an experiment",
+    "dashboard.start.topologies": "Design a network or open a YAML file. "
+                                  "Assign addresses and emulation classes to nodes.",
+    "dashboard.start.scenarios": "Write a scenario or connect to run the 12 reference experiments.",
+    "dashboard.start.optimizer": "Set node requirements and resource limits. "
+                                 "Connect to calculate a placement.",
+    "dashboard.start.open_topologies": "Open editor",
+    "dashboard.start.open_scenarios": "Browse scenarios",
+    "dashboard.start.open_optimizer": "Configure optimizer",
     "dashboard.identity.url": "URL",
     "dashboard.identity.backend": "Backend version",
     "dashboard.identity.client": "Client version",
@@ -1052,7 +1082,7 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "measure.baseline_rss_bytes": "Worker RSS before the run",
     # -- L1 virtual machines -------------------------------------------------------------------
     "page.vm.title": "Virtual machines",
-    "page.vm.subtitle": "Experimental KVM add-on · separate guest kernels, trial run",
+    "page.vm.subtitle": "My VMs keeps disks. For a temporary lab, select a topology below.",
     "vm.host": "Host readiness",
     "vm.host.hint": "a check that changes nothing on the system",
     "vm.refresh.tip": "Check the host and the image again",
@@ -1075,7 +1105,50 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "vm.disk": "Virtual disk (MiB)",
     "vm.disk_base": "Image size",
     "vm.checkpoint": "Save and restore L2",
-    "vm.hold": "View time (s)",
+    "vm.hold": "Run after boot (s)",
+    "vm.stop": "Stop lab",
+    "vm.off": "Power off VM",
+    "vm.off.ask": "Cut power to “{node}”? Unsaved data will be lost. "
+    "The lab is removed when its last guest is powered off.",
+    "vm.off.checkpoint": "Rollback requires all guests. You can stop the whole lab.",
+    "vm.live": "Live topology",
+    "vm.changes": "Packet changes by interval",
+    "vm.model": "Simulation",
+    "vm.model.hint": "Shared subnet model. Select two different nodes. No packets are sent. "
+    "Routing and services are not simulated.",
+    "vm.model.one": "One packet",
+    "vm.model.reply": "Request and reply",
+    "vm.model.step": "Step",
+    "vm.model.play": "Play",
+    "vm.model.unreachable": "Choose different nodes on the same network.",
+    "vm.live.console": "L2 console",
+    "vm.live.packets": "L2 packets",
+    "vm.live.counters": "Packets since launch · directions relative to the L2 guest",
+    "vm.remaining": "Lab stops in {seconds} s",
+    "vm.active": "Lab running",
+    "vm.cleaning": "Stopping and cleaning up the lab",
+    "vm.library": "My VMs",
+    "vm.library.hint": "Alpine Linux template · shared isolated network 192.168.239.0/24. "
+    "Disks persist. Run poweroff in each VM before quitting or disconnecting. "
+    "Stop all VMs before running an experiment.",
+    "vm.library.failed": "Could not open the library. Check whether another window is using it.",
+    "vm.library.working": "Applying VM operation…",
+    "vm.library.power": "Power to VM “{node}” will be cut. Unsaved changes will be lost.",
+    "vm.create": "Create VM",
+    "vm.edit": "Settings",
+    "vm.apply": "Save",
+    "vm.start": "Start",
+    "vm.restart": "Restart",
+    "vm.delete": "Delete VM",
+    "vm.delete.ask": "Permanently delete VM “{node}” and its disk?",
+    "vm.address": "IPv4",
+    "vm.frames": "Frames TX / RX",
+    "vm.example": "Example: alpine-01",
+    "vm.name.hint": "2–32 characters: a–z, digits and internal hyphens. Start with a letter.",
+    "vm.terminal": "Local console · login root, password root · press Enter after boot",
+    "vm.terminal.closed": "Console disconnected.",
+    "backend.vm.duplicate": "A VM with this name already exists.",
+    "vm.wait": "Booting guests…",
     "vm.recreate": "Load inputs",
     "vm.recreate.tip": "Load saved lab settings for a fresh run, without starting guests",
     "vm.saved_inputs": "Saved job {job}",
@@ -1084,7 +1157,7 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "vm.inputs_loaded": "Loaded initial configuration. Check network mode (previously {mode}).",
     "backend.vm.configuration_invalid": "The stored VM configuration is missing or incompatible.",
     "vm.display": "Guest display",
-    "vm.display.tip": "Read-only VGA and serial output · set a view time before starting",
+    "vm.display.tip": "Display and boot log · interactive console in local mode",
     "vm.no_frame": "No current VGA frame",
     "vm.serial": "Serial output and QEMU diagnostics",
     "vm.witness": "State rollback verified: {verified}/{total}",
@@ -1108,7 +1181,7 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "vm.cancel.tip": "Stop the job: the lab is removed",
     "vm.recover": "Clean up leftovers",
     "vm.recover.tip": "Remove directories and release resources left behind by a crash",
-    "vm.job.idle": "No job is running. The lab is removed right after every run.",
+    "vm.job.idle": "Open Live topology after boot. With 0 s, the lab is removed immediately.",
     "vm.job.progress": "Job {job}: {state} · {action} · {elapsed}",
     "vm.job.finished": "Job {job}: {state}",
     "vm.progress.starting": "starting the job",
@@ -1192,8 +1265,8 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "problem.rejected.title": "Rejected",
     "problem.rejected.hint": "Correct the listed problems and validate again.",
     "problem.l0_only.title": "Local backend — L0 only",
-    "problem.l0_only.hint": "For L1 namespaces and hybrid topologies choose “Remote Linux” in "
-    "the connection bar and connect to a backend on a Linux host.",
+    "problem.l0_only.hint": "Disconnect from L0 only. Start the bundled server on Linux "
+    "or select Remote Linux to connect to another computer.",
     "problem.linux_lab.title": "Linux laboratory unavailable",
     "problem.request.title": "Request failed (HTTP {status})",
     "problem.server.title": "Backend error",
@@ -1231,6 +1304,7 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "local.override_missing": "The configured backend executable does not exist: {path}.",
     "local.start_failed": "{command} could not be started: {reason}.",
     "local.not_l0_only": "The owned backend did not advertise its L0-only boundary.",
+    "local.not_linux_lab": "The server did not confirm Linux lab mode.",
     "local.exited": "The backend exited with code {exit_code} on start attempt {attempt}. Last "
     "output: {output}",
     "local.not_ready": "The backend was not ready within the allowed time ({timeout}), attempt "
@@ -1564,7 +1638,8 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "backend.vm.not_created": "The lab has not been created yet.",
     "backend.vm.not_started": "The guests have not been started yet.",
     "backend.vm.path_invalid": "Invalid path.",
-    "backend.vm.probe_address": "No free address was found in the subnet for probes.",
+    "backend.vm.probe_address": "VM checks need one spare address in each subnet. "
+    "For two nodes, replace the /30 with a non-overlapping /29 or recreate the link.",
     "backend.vm.qemu_exited": "The QEMU process exited unexpectedly.",
     "backend.vm.qemu_start_timeout": "QEMU did not start in time.",
     "backend.vm.qmp_failed": "The QEMU control channel failed.",

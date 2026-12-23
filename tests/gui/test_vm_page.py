@@ -262,6 +262,63 @@ def test_vm_history_uses_saved_samples_and_breaks_chart_on_restore(
     assert view.timer.isActive() and "job_id" not in view.data
 
 
+def test_reconnected_window_stops_existing_vm_job(window, qtbot, live_backend, tmp_path):
+    jobs = install_fake(live_backend, tmp_path, behavior="hang")
+    job = jobs.start(vm_module.VMRequest(action="run", hold_seconds=60))
+    page = open_page(qtbot, window, live_backend)
+    qtbot.waitUntil(page.cancel_button.isEnabled, timeout=10000)
+    assert not window.context.busy
+    page.cancel_button.click()
+    qtbot.waitUntil(lambda: jobs.job(job["job_id"])["state"] == "cancelled", timeout=30000)
+    qtbot.waitUntil(page.run_button.isEnabled, timeout=10000)
+    assert not page.cancel_button.isEnabled()
+
+
+def test_canvas_simulation_and_vm_review(window, qtbot, live_backend, tmp_path):
+    install_fake(live_backend, tmp_path)
+    connect(qtbot, window, live_backend)
+    wait_connected(qtbot, window)
+    window.dashboard.workspace.click()
+    dialog = window.pages["topologies"].canvas_dialog
+    model = dialog.studio.model
+    a, b = model.add_node("l2"), model.add_node("l2")
+    model.connect_devices(("node", a), ("node", b), "eth0", "eth0")
+    dialog.simulate.click()
+    view = dialog.model_view
+    view.scenario.setCurrentIndex(1)
+    for _ in range(5):
+        view.next.click()
+    assert view.trace.text().split(" → ") == [a, "link-1", b, "link-1", a]
+    assert view.ports.rowCount() == 0
+    dialog.preview.close()
+    dialog.launch.click()
+    page = window.pages["vm"]
+    qtbot.waitUntil(page.run_button.isEnabled, timeout=10000)
+    assert page.lab_topology.currentData() == "@draft"
+    assert [n["id"] for n in page.draft["nodes"]] == [a, b]
+
+
+def test_packet_changes_use_guest_direction_and_skip_resets(qtbot):
+    from polmon.client.pages.live_lab import LiveLab
+
+    lab = LiveLab()
+    qtbot.addWidget(lab)
+    topology = load_topology(Path("examples/topologies/l2-guests.yml"))
+
+    def show(rx, tx):
+        node = {"interfaces": {"eth0": {"rx_packets": rx, "tx_packets": tx}}}
+        lab.update_sample({
+            "topology": topology.model_dump(mode="json", by_alias=True),
+            "sample": {"sampled_at": 1000, "nodes": {"alpha": node}},
+        })
+
+    show(10, 4)
+    show(14, 5)
+    show(0, 0)
+    assert len(lab.events) == 1
+    assert lab.events[0][2:] == (1, 4)
+
+
 def test_running_job_can_be_cancelled(window, qtbot, live_backend, tmp_path) -> None:
     install_fake(live_backend, tmp_path, behavior="hang")
     page = open_page(qtbot, window, live_backend)

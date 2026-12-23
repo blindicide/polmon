@@ -92,6 +92,22 @@ def test_template_group_copy_address_and_diagram_limits(qtbot):
     assert parse_topology(model.source()).diagram_only
 
 
+def test_direct_vm_links_leave_room_for_lab_checks(qtbot) -> None:
+    model = TopologyStudioModel()
+    qtbot.addWidget(model)
+    guests = [model.add_node("l2") for _ in range(3)]
+    for i in range(2):
+        model.connect_devices(("node", guests[i]), ("node", guests[i + 1]), f"eth{i}", "eth0")
+    topology = parse_topology(model.source())
+    assert len(topology.networks) == 2
+    for network in topology.networks:
+        used = {port.ipv4 for node in topology.nodes for port in node.interfaces
+                if port.network == network.id}
+        assert len(used) == 2
+        assert any(host not in used for host in network.ipv4_subnet.hosts())
+    assert not topology.networks[0].ipv4_subnet.overlaps(topology.networks[1].ipv4_subnet)
+
+
 def test_studio_rejects_duplicate_names_and_links(qtbot) -> None:
     model = TopologyStudioModel()
     qtbot.addWidget(model)
