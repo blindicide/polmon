@@ -1,3 +1,3 @@
 """Single source of truth for the application version."""
 
-__version__ = "1.0.0-rc1.4"
+__version__ = "1.0.0-rc1.5"

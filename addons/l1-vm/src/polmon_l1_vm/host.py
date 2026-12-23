@@ -72,15 +72,20 @@ def _cgroups():
 
 
 def cpu_capacity() -> int:
+    return cpu_capacity_millicores() // 1000
+
+
+def cpu_capacity_millicores() -> int:
     count = os.cpu_count() or 1
     if hasattr(os, "sched_getaffinity"):
         count = min(count, len(os.sched_getaffinity(0)))
+    capacity = count * 1000
     for folder in _cgroups():
         with contextlib.suppress(OSError, ValueError, ZeroDivisionError):
             quota, period = (folder / "cpu.max").read_text().split()
             if quota != "max":
-                count = min(count, int(quota) // int(period))
-    return count
+                capacity = min(capacity, int(quota) * 1000 // int(period))
+    return capacity
 
 
 def memory_available_mb() -> int | None:

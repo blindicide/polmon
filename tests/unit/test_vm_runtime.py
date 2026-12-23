@@ -83,11 +83,35 @@ def test_guest_admission_counts_ancestor_cgroup_limits(tmp_path, monkeypatch):
     (child / "cpu.max").write_text("max 100000")
     (tmp_path / "cpu.max").write_text("250000 100000")
     assert host.cpu_capacity() == 2
+    assert host.cpu_capacity_millicores() == 2500
+    (child / "cpu.max").write_text("25000 100000")
+    assert host.cpu_capacity_millicores() == 250 and host.cpu_capacity() == 0
     if sys.platform == "linux":
         (child / "memory.max").write_text("max")
         (tmp_path / "memory.max").write_text(str(1024 * 2**20))
         (tmp_path / "memory.current").write_text(str(1000 * 2**20))
         assert host.memory_available_mb() == 24
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Библиотека ВМ требует Linux")
+def test_library_cpu_quota_validation(monkeypatch):
+    from polmon_l1_vm.library import Settings
+
+    legacy = dict(memory_mb=256, disk_mb=1536, vcpus=1)
+    assert Settings(**legacy).cpu_millicores == 1000
+    for invalid in (0, 249, 251, 1250, True):
+        with pytest.raises(ValueError):
+            Settings(**legacy, cpu_millicores=invalid)
+    limited = Settings(**legacy, cpu_millicores=250)
+    monkeypatch.setattr("shutil.which", lambda _: None)
+    assert not Settings(**legacy).scope_args()
+    with pytest.raises(VMError, match="vm.cpu_quota_unavailable"):
+        limited.scope_args()
+    for limit in ("max 100000", "50000 100000", "0 0", "invalid"):
+        monkeypatch.setattr(Path, "read_text",
+                            lambda p, value=limit: value if p.name == "cpu.max" else "0::/test")
+        with pytest.raises(VMError, match="vm.cpu_quota_unavailable"):
+            limited.verify_quota(1)
 
 
 # -- QMP ----------------------------------------------------------------------------------

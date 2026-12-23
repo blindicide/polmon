@@ -87,7 +87,7 @@ def test_independent_guests(tmp_path):
 @pytest.mark.skipif(os.getenv("POLMON_GUI_KVM") != "1", reason="Требуется KVM")
 def test_library_dialog(window, qtbot, tmp_path):
     from PySide6.QtCore import Qt, QTimer
-    from PySide6.QtWidgets import QApplication, QCheckBox
+    from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox
 
     dialog = window.pages["vm"].library
     dialog.open_library(tmp_path)
@@ -95,22 +95,30 @@ def test_library_dialog(window, qtbot, tmp_path):
     dialog.send("create", "workstation", memory_mb=256, vcpus=1, disk_mb=1536)
     qtbot.waitUntil(dialog.buttons["start"].isEnabled, timeout=10000)
     assert not dialog.selected()["nat"]
+    assert dialog.selected()["cpu_millicores"] == 1000
+    budget = 250 if os.getenv("POLMON_GUI_QUOTA") == "1" else 1000
 
     def enable_nat():
         editor = QApplication.activeModalWidget()
         checkbox = editor.findChild(QCheckBox, "vmNat")
         checkbox.click()
+        cpu = editor.findChild(QComboBox, "vmCpuBudget")
+        assert cpu.currentData() == 1000 and cpu.itemData(0) == 250
+        cpu.setCurrentIndex(cpu.findData(budget))
         editor.accept()
 
     QTimer.singleShot(0, enable_nat)
     dialog.buttons["edit"].click()
     qtbot.waitUntil(lambda: dialog.selected().get("nat") is True)
+    assert dialog.selected()["cpu_millicores"] == budget
     dialog.buttons["start"].click()
-    qtbot.waitUntil(lambda: "workstation" in dialog.consoles, timeout=10000)
+    qtbot.waitUntil(lambda: "workstation" in dialog.consoles or bool(dialog.message.text())
+                    and not dialog.pending, timeout=10000)
+    assert "workstation" in dialog.consoles, dialog.message.text()
     console = dialog.consoles["workstation"]
     terminal = console.terminal
     assert console.isVisible() and terminal.sock is not None
-    qtbot.waitUntil(lambda: "login:" in terminal.toPlainText(), timeout=90000)
+    qtbot.waitUntil(lambda: "login:" in terminal.toPlainText(), timeout=180000)
     for text, expected in (("root", "Password:"), ("root", "workstation:~#")):
         qtbot.keyClicks(terminal, text)
         qtbot.keyClick(terminal, Qt.Key.Key_Return)
@@ -126,6 +134,7 @@ def test_library_dialog(window, qtbot, tmp_path):
     qtbot.waitUntil(dialog.buttons["edit"].isEnabled, timeout=10000)
     assert dialog.selected()["name"] == "workstation" and not dialog.active
     assert dialog.selected()["nat_ip"] == "10.180.128.11"
+    assert dialog.selected()["cpu_millicores"] == budget
     dialog.send("delete", "workstation")
     qtbot.waitUntil(lambda: not dialog.rows)
     assert not (tmp_path / "workstation").exists()

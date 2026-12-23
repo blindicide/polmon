@@ -5,6 +5,7 @@ import json
 from PySide6.QtCore import QProcess, QProcessEnvironment, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QDialog,
     QFormLayout,
     QHBoxLayout,
@@ -55,7 +56,7 @@ class LibraryDialog(QDialog):
             self.buttons[action] = control
             bar.addWidget(control)
         self.table = make_table(("column.node", "column.status", "vm.address", "vm.nat.address",
-                                 "vm.memory", "vm.cores", "vm.disk", "vm.frames"), mono=(0, 2, 3))
+                                 "vm.memory", "vm.budget", "vm.disk", "vm.frames"), mono=(0, 2, 3))
         self.table.itemSelectionChanged.connect(self.render)
         self.table.cellDoubleClicked.connect(
             lambda *_: self.action("console" if self.selected().get("tty") else "edit")
@@ -173,7 +174,7 @@ class LibraryDialog(QDialog):
             self.table.blockSignals(True)
             fill_table(self.table, [
                 (r["name"], tr("status.running" if r["tty"] else "status.stopped"),
-                 r["ip"], r["nat_ip"] or "—", r["memory_mb"], r["vcpus"], r["disk_mb"],
+                 r["ip"], r["nat_ip"] or "—", r["memory_mb"], r["cpu_millicores"], r["disk_mb"],
                  f"{r['tx']} / {r['rx']}")
                 for r in rows
             ])
@@ -222,7 +223,6 @@ class LibraryDialog(QDialog):
         fields = {}
         for field, key, minimum, maximum, step in (
             ("memory_mb", "vm.memory", 256, 2048, 128),
-            ("vcpus", "vm.cores", 1, 4, 1),
             ("disk_mb", "vm.disk", 1536, 4096, 256),
         ):
             box = QSpinBox()
@@ -232,6 +232,13 @@ class LibraryDialog(QDialog):
             box.setEnabled(not row or field != "disk_mb")
             form.addRow(label(key), box)
             fields[field] = box
+        budget = QComboBox()
+        budget.setObjectName("vmCpuBudget")
+        for value in range(250, 4001, 250):
+            budget.addItem(str(value), value)
+        budget.setCurrentIndex(budget.findData(row.get("cpu_millicores", 1000)))
+        form.addRow(label("vm.budget"), budget)
+        form.addRow(label("vm.budget.hint", name="muted", wrap=True))
         nat = QCheckBox()
         nat.setObjectName("vmNat")
         bind_text(nat, "vm.nat")
@@ -242,6 +249,8 @@ class LibraryDialog(QDialog):
         save.clicked.connect(dialog.accept)
         form.addRow(save)
         if dialog.exec():
+            cpu = budget.currentData()
             self.send("edit" if row else "create", name.text().strip(), nat=nat.isChecked(),
+                      vcpus=(cpu + 999) // 1000, cpu_millicores=cpu,
                       **{k: box.value() for k, box in fields.items()})
         dialog.deleteLater()

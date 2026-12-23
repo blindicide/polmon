@@ -1106,6 +1106,12 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "vm.mode": "Mode",
     "vm.memory": "RAM per guest (MiB)",
     "vm.cores": "CPUs per guest",
+    "vm.budget": "CPU, mCPU",
+    "vm.budget.hint": "250 is a quarter core, 1000 is one core. For fractional values, "
+    "Linux limits CPU time for the whole VM. The guest sees a whole number of CPUs.",
+    "backend.vm.cpu_quota_unavailable": "Could not start the VM with a fractional CPU quota. "
+    "Check boot.log, the systemd user session and cgroup v2, or select a whole number "
+    "of cores (1000, 2000, 3000 or 4000).",
     "vm.disk": "Virtual disk (MiB)",
     "vm.disk_base": "Image size",
     "vm.checkpoint": "Save and restore L2",

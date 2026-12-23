@@ -13,12 +13,12 @@ import tempfile
 from pathlib import Path
 from uuid import UUID, uuid4
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from polmon.api.vm import MANIFEST, bundled_image
 from polmon.backends.namespace.runner import CommandRunner
 from polmon.topology.models import StrictModel, Topology
-from polmon_l1_vm.host import PER_VM_OVERHEAD_MB, admit, cpu_capacity
+from polmon_l1_vm.host import PER_VM_OVERHEAD_MB, admit, cpu_capacity_millicores
 from polmon_l1_vm.images import ImageManifest, OverlayStore, VMError, verify_image
 from polmon_l1_vm.seed import create_seed
 
@@ -27,7 +27,38 @@ class Settings(StrictModel):
     nat: bool = Field(default=False, strict=True)
     memory_mb: int = Field(strict=True, ge=256, le=2048)
     vcpus: int = Field(strict=True, ge=1, le=4)
+    cpu_millicores: int | None = Field(default=None, strict=True, ge=250, le=4000,
+                                       multiple_of=250)
     disk_mb: int = Field(strict=True, ge=1536, le=4096)
+
+    @model_validator(mode="after")
+    def check_cpu(self):
+        if self.cpu_millicores is None:
+            self.cpu_millicores = self.vcpus * 1000
+        if (self.cpu_millicores + 999) // 1000 != self.vcpus:
+            raise ValueError("Число виртуальных процессоров не соответствует бюджету")
+        return self
+
+    def scope_args(self):
+        if self.cpu_millicores == self.vcpus * 1000:
+            return []
+        if not shutil.which("systemd-run"):
+            raise VMError("vm.cpu_quota_unavailable")
+        return ["systemd-run", "--user", "--scope", "--quiet",
+                "--property", f"CPUQuota={self.cpu_millicores // 10}%", "--"]
+
+    def verify_quota(self, pid):
+        # Проверяем реальную квоту процесса, а не только успешный запуск systemd-run.
+        try:
+            group = next(line[4:] for line in Path(f"/proc/{pid}/cgroup").read_text().splitlines()
+                         if line.startswith("0::/"))
+            limit = Path("/sys/fs/cgroup") / group / "cpu.max"
+            quota, period = map(int, limit.read_text().split())
+            if period > 0 and quota * 1000 == self.cpu_millicores * period:
+                return
+        except (OSError, ValueError, StopIteration):
+            pass
+        raise VMError("vm.cpu_quota_unavailable")
 
 
 class Machine(Settings):
@@ -155,8 +186,9 @@ class Library:
 
     async def start(self, vm: Machine):
         active = [self.machines[key] for key in self.running]
-        if vm.vcpus + sum(m.vcpus for m in active) > cpu_capacity():
+        if vm.cpu_millicores + sum(m.cpu_millicores for m in active) > cpu_capacity_millicores():
             raise VMError("vm.host_cpu_limit")
+        scope = vm.scope_args()
         admit(count=1, memory_mb=vm.memory_mb,
               memory_reserve_mb=256 + sum(m.memory_mb + PER_VM_OVERHEAD_MB for m in active),
               directory=self.directory, disk_reserve_mb=512, max_total_disk_mb=24576,
@@ -170,6 +202,7 @@ class Library:
         with guest, (folder / "boot.log").open("wb") as log:
             try:
                 process = subprocess.Popen([
+                    *scope,
                     "qemu-system-x86_64", "-machine", "pc,accel=kvm", "-cpu", "host",
                     "-name", name, "-uuid", str(vm.uuid), "-m", str(vm.memory_mb),
                     "-smp", str(vm.vcpus), "-nodefaults", "-no-user-config", "-display", "none",
@@ -199,7 +232,11 @@ class Library:
                 if process.poll() is not None:
                     break
                 if tty.is_socket():
+                    if scope:
+                        vm.verify_quota(process.pid)
                     return
+            if scope and not tty.is_socket():
+                raise VMError("vm.cpu_quota_unavailable")
             raise VMError("vm.start_failed")
         except BaseException:
             await self.stop(name)
