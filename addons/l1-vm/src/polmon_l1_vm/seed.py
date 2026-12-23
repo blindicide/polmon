@@ -69,6 +69,7 @@ while True:
 def seed_documents(
     node: Node, topology: Topology, *, peer_report: bool = False, checkpoint: bool = False,
     console: bool = False,
+    nat_mac: str | None = None,
 ) -> dict[str, str]:
     networks = {network.id: network.ipv4_subnet for network in topology.networks}
     config = []
@@ -86,10 +87,19 @@ def seed_documents(
                 ],
             }
         )
+    if nat_mac:
+        config.append({
+            "type": "physical", "name": "eth1", "mac_address": nat_mac,
+            "subnets": [{"type": "dhcp4"}],
+        })
     # В BusyBox образа Alpine нет апплета httpd, а пакеты в гость не скачиваются:
     # используется python3 из базового образа (он нужен самому cloud-init).
     # Пароль предназначен для локальной консоли, не для входа по сети.
-    commands = [["sh", "-ec", "echo 'root:root' | chpasswd"]]
+    password = "echo 'root:root' | chpasswd"
+    if nat_mac is not None:
+        # У уже настроенной машины при смене сети сохраняем пароль оператора.
+        password = "grep -q '^ttyS1:' /etc/inittab || " + password
+    commands = [["sh", "-ec", password]]
     if console:
         commands.append(["sh", "-ec",
          "grep -qx ttyS1 /etc/securetty || echo ttyS1 >> /etc/securetty; "
@@ -171,8 +181,11 @@ def seed_documents(
         "write_files": files,
         "runcmd": commands,
     }
+    # NoCloud кэширует сетевые настройки по идентификатору источника.
+    # UUID в QEMU и адрес лабораторного интерфейса при этом не меняются.
+    instance = str(node.uuid) + ("-nat" if nat_mac else "")
     return {
-        "meta-data": yaml.safe_dump({"instance-id": str(node.uuid), "local-hostname": node.id}),
+        "meta-data": yaml.safe_dump({"instance-id": instance, "local-hostname": node.id}),
         "network-config": yaml.safe_dump({"version": 1, "config": config}),
         "user-data": "#cloud-config\n" + yaml.safe_dump(user),
     }
@@ -187,6 +200,7 @@ def create_seed(
     peer_report: bool = False,
     checkpoint: bool = False,
     console: bool = False,
+    nat_mac: str | None = None,
 ) -> Path:
     """Собирает ISO-образ NoCloud для одного узла; существующий файл не перезаписывается."""
     if not re.fullmatch(r"[a-z][a-z0-9-]{0,31}", node.id):
@@ -197,7 +211,8 @@ def create_seed(
     staging = Path(tempfile.mkdtemp(prefix=".seed-", dir=directory))
     try:
         documents = seed_documents(
-            node, topology, peer_report=peer_report, checkpoint=checkpoint, console=console
+            node, topology, peer_report=peer_report, checkpoint=checkpoint, console=console,
+            nat_mac=nat_mac,
         )
         for name, content in documents.items():
             (staging / name).write_text(content, encoding="utf-8")

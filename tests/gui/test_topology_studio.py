@@ -189,6 +189,35 @@ def test_canvas_two_click_links_and_visible_removable_hub(qtbot) -> None:
     assert {network["id"] for network in studio.model.document["networks"]} == {"hub-1"}
 
 
+def test_new_topology_without_typing(window, qtbot, tmp_path, monkeypatch):
+    window.navigate("topologies")
+    page = window.pages["topologies"]
+    original = tmp_path / "old.yml"
+    original.write_text("id: old\nnetworks: []\nnodes: []\n")
+    page.open_path(original)
+    page.new_button.click()
+    dialog = page.canvas_dialog
+    qtbot.waitUntil(dialog.isVisible)
+    assert dialog.studio.pair.isVisible() and page.path is None
+    dialog.studio.pair.click()
+    topology = parse_topology(page.source())
+    assert len(topology.nodes) == 2 and len(topology.networks) == 1
+    assert topology.networks[0].ipv4_subnet.prefixlen == 29
+    assert not dialog.studio.pair.isVisible()
+    dialog.studio.model.undo_stack.undo()
+    assert not dialog.studio.items and dialog.studio.pair.isVisible()
+    dialog.studio.model.undo_stack.redo()
+    new = tmp_path / "new.yml"
+    monkeypatch.setattr(page.context, "ask_save", lambda *_: new)
+    dialog.save.click()
+    assert parse_topology(new.read_text()) == topology
+    assert original.read_text().startswith("id: old\n")
+    dialog.new.click()
+    assert not dialog.studio.items and not dialog.studio.model.undo_stack.canUndo()
+    assert dialog.studio.model.document["id"] != topology.id
+    dialog.close()
+
+
 def test_canvas_opens_centered_does_not_rewrite_yaml_and_clear_is_undoable(window, qtbot) -> None:
     available = window.screen().availableGeometry()
     window.resize(min(1050, available.width() - 32), min(700, available.height() - 72))

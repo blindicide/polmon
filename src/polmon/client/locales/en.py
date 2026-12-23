@@ -16,7 +16,7 @@ MESSAGES: dict[str, str | dict[str, str]] = {
         "connection, not the lab endpoints."
     ),
     "help.topologies": (
-        "Open YAML or create nodes in the editor. Attach interfaces to segments, check addresses "
+        "Choose New topology (Ctrl+N) and add a connected pair on the canvas. Check addresses "
         "and validate (Ctrl+Shift+V). Double-click an error to jump to its line. Saving a file "
         "and loading it on the backend are separate actions."
     ),
@@ -694,6 +694,10 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "topologies.inspection": "Inspection",
     "topologies.tab.summary": "Summary",
     "studio.open": "Open canvas",
+    "studio.new": "New topology",
+    "studio.replace": "Open a blank canvas? Unsaved changes will be lost.",
+    "studio.start": "Choose Add device, then Add link. Names and addresses are automatic.",
+    "studio.pair": "Add two connected VMs",
     "studio.window": "Topology editor",
     "studio.add": "Add device",
     "studio.edit": "Edit",
@@ -773,8 +777,8 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "topologies.tab.nodes": "Nodes",
     "topologies.tab.networks": "Networks",
     "topologies.no_document": "No topology open",
-    "topologies.no_document_hint": "Open a document from the library or paste YAML into the "
-    "editor.",
+    "topologies.no_document_hint": "Choose New topology to start on the canvas "
+    "or open a document from the library.",
     "topologies.not_validated": "Not validated yet",
     "topologies.not_validated_hint": "Validation runs automatically when connected (or press "
     "Validate).",
@@ -1128,9 +1132,20 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "vm.active": "Lab running",
     "vm.cleaning": "Stopping and cleaning up the lab",
     "vm.library": "My VMs",
-    "vm.library.hint": "Alpine Linux template · shared isolated network 192.168.239.0/24. "
-    "Disks persist. Run poweroff in each VM before quitting or disconnecting. "
-    "Stop all VMs before running an experiment.",
+    "vm.library.hint": "Alpine Linux · shared network 192.168.239.0/24 · persistent disks. "
+    "Shut guests down from the console before quitting or running an experiment.",
+    "vm.library.console": "Double-click a running VM for its console or a stopped VM for settings.",
+    "vm.nat": "Internet access via NAT",
+    "vm.nat.address": "NAT address",
+    "vm.nat.hint": "Extra adapter on 10.180.128.0/17 for installing packages. "
+    "Allows outbound connections via the host. No port forwarding.",
+    "vm.terminal.wait": "Wait for boot. Press Enter if you don’t see a prompt.",
+    "vm.terminal.keys": "Copy: Ctrl+Shift+C · Paste one line: Ctrl+Shift+V · "
+    "Interrupt: Ctrl+C · Closing this window leaves the VM running.",
+    "vm.enter": "Send Enter",
+    "vm.copy": "Copy",
+    "vm.paste": "Paste",
+    "vm.paste.hint": "Paste a single line without control characters (up to 4096 bytes).",
     "vm.library.failed": "Could not open the library. Check whether another window is using it.",
     "vm.library.working": "Applying VM operation…",
     "vm.library.power": "Power to VM “{node}” will be cut. Unsaved changes will be lost.",

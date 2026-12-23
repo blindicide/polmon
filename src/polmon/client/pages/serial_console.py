@@ -9,9 +9,17 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QFontDatabase, QTextCursor
-from PySide6.QtWidgets import QPlainTextEdit
+from PySide6.QtWidgets import (
+    QApplication,
+    QDialog,
+    QHBoxLayout,
+    QPlainTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
 
 from polmon.client.i18n import tr
+from polmon.client.widgets import button, label
 
 
 def job_socket(directory: Path, job: str, node: str) -> Path | None:
@@ -34,6 +42,13 @@ class SerialConsole(QPlainTextEdit):
     def __init__(self):
         super().__init__()
         self.setReadOnly(True)
+        self.setObjectName("serialTerminal")
+        self.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextSelectableByKeyboard
+            | Qt.TextInteractionFlag.TextSelectableByMouse
+        )
+        self.setPlaceholderText(tr("vm.terminal.wait"))
+        self.setUndoRedoEnabled(False)
         self.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
         self.setMaximumBlockCount(2000)
         self.setAccessibleName(tr("vm.terminal"))
@@ -54,6 +69,8 @@ class SerialConsole(QPlainTextEdit):
         if not path:
             return
         self.decoder = codecs.getincrementaldecoder("utf-8")("replace")
+        self.escape = ""
+        self.transient = False
         self.sock = socket.socket(socket.AF_UNIX)
         self.sock.setblocking(False)
         self.path = path
@@ -79,27 +96,121 @@ class SerialConsole(QPlainTextEdit):
         if not data:
             self.disconnected()
             return
-        text = re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]", "", self.decoder.decode(data)).replace("\r", "")
+        text = self.escape + self.decoder.decode(data)
+        partial = re.search(r"\x1b(?:\[[0-9;?]*)?\Z", text)
+        self.escape = partial.group() if partial else ""
+        if partial:
+            text = text[:partial.start()]
+        # apk перерисовывает индикатор между сохранением и возвратом курсора.
+        # Не копируем каждое обновление прогресса в историю команд.
+        chunks = []
+        for segment in re.split(r"(\x1b[78])", text):
+            if segment in ("\x1b7", "\x1b8"):
+                self.transient = segment == "\x1b7"
+            elif not self.transient:
+                chunks.append(segment)
+            elif "\n" in segment:
+                self.transient = False
+                chunks.append(segment)
+        text = re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]", "", "".join(chunks)).replace("\r", "")
+        follow = self.verticalScrollBar().value() == self.verticalScrollBar().maximum()
         cursor = self.textCursor()
         cursor.movePosition(QTextCursor.MoveOperation.End)
         for i, part in enumerate(text.split("\b")):
             if i and cursor.positionInBlock():
                 cursor.deletePreviousChar()
             cursor.insertText(part)
-        self.setTextCursor(cursor)
-        self.ensureCursorVisible()
+        if follow and not self.textCursor().hasSelection():
+            self.setTextCursor(cursor)
+            self.ensureCursorVisible()
+
+    def send(self, text):
+        if self.sock and text:
+            try:
+                self.sock.sendall(text.encode())
+            except OSError:
+                self.disconnected()
+        self.setFocus()
+
+    def paste_line(self):
+        text = QApplication.clipboard().text().rstrip("\r\n")
+        if text and text.isprintable() and len(text.encode()) <= 4096:
+            self.send(text)
+        else:
+            from PySide6.QtWidgets import QToolTip
+
+            QToolTip.showText(self.mapToGlobal(self.rect().center()), tr("vm.paste.hint"), self)
+
+    def focusNextPrevChild(self, next_):  # noqa: N802
+        if self.sock and next_:
+            return False
+        return super().focusNextPrevChild(next_)
 
     def keyPressEvent(self, event):  # noqa: N802
+        if (self.sock and event.modifiers() == Qt.KeyboardModifier.ControlModifier
+                and Qt.Key.Key_A <= event.key() <= Qt.Key.Key_Z):
+            self.send(chr(event.key() - Qt.Key.Key_A + 1))
+            return
+        if event.modifiers() == (Qt.KeyboardModifier.ControlModifier
+                                 | Qt.KeyboardModifier.ShiftModifier):
+            if event.key() == Qt.Key.Key_C:
+                self.copy()
+                return
+            if event.key() == Qt.Key.Key_V:
+                self.paste_line()
+                return
         keys = {
             Qt.Key.Key_Return: "\r", Qt.Key.Key_Enter: "\r", Qt.Key.Key_Backspace: "\x7f",
             Qt.Key.Key_Up: "\x1b[A", Qt.Key.Key_Down: "\x1b[B", Qt.Key.Key_Right: "\x1b[C",
             Qt.Key.Key_Left: "\x1b[D", Qt.Key.Key_Tab: "\t",
+            Qt.Key.Key_Home: "\x01", Qt.Key.Key_End: "\x05", Qt.Key.Key_Delete: "\x1b[3~",
         }
         text = keys.get(event.key(), event.text())
         if not self.sock or not text:
             super().keyPressEvent(event)
             return
-        try:
-            self.sock.sendall(text.encode())
-        except OSError:
-            self.disconnected()
+        self.send(text)
+
+
+class ConsolePanel(QWidget):
+    def __init__(self):
+        super().__init__()
+        layout = QVBoxLayout(self)
+        bar = QHBoxLayout()
+        self.terminal = SerialConsole()
+        bar.addWidget(label("vm.terminal", wrap=True), 1)
+        for key, handler in (
+            ("vm.enter", lambda: self.terminal.send("\r")),
+            ("vm.copy", self.terminal.copy),
+            ("vm.paste", self.terminal.paste_line),
+            ("console.clear", self.terminal.clear),
+        ):
+            control = button(key, "quiet")
+            control.setAutoDefault(False)
+            control.clicked.connect(handler)
+            bar.addWidget(control)
+            if key == "vm.copy":
+                control.setEnabled(False)
+                self.terminal.copyAvailable.connect(control.setEnabled)
+        layout.addLayout(bar)
+        layout.addWidget(self.terminal, 1)
+        layout.addWidget(label("vm.terminal.keys", name="muted", wrap=True))
+
+
+class ConsoleWindow(QDialog):
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint)
+        self.resize(960, 600)
+        panel = ConsolePanel()
+        self.terminal = panel.terminal
+        QVBoxLayout(self).addWidget(panel)
+        self.finished.connect(lambda: self.terminal.attach(None))
+
+    def connect_guest(self, row):
+        self.setWindowTitle(f"{row['name']} · {row['ip']} · {tr('page.console.title')}")
+        self.show()
+        self.raise_()
+        self.activateWindow()
+        self.terminal.attach(Path(row["tty"]))
+        self.terminal.setFocus()

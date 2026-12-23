@@ -682,6 +682,17 @@ class TopologyStudio(QWidget):
         self.hint.setObjectName("topologyHint")
         self.hint.setWordWrap(True)
         root.addWidget(self.hint)
+        self.starter = QWidget()
+        starter = QHBoxLayout(self.starter)
+        intro = QLabel()
+        intro.setWordWrap(True)
+        starter.addWidget(intro, 1)
+        self.pair = QPushButton()
+        self.pair.setObjectName("addConnectedVMs")
+        self.pair.clicked.connect(self._add_pair)
+        starter.addWidget(self.pair)
+        self.translated.extend([(intro, "studio.start"), (self.pair, "studio.pair")])
+        root.addWidget(self.starter)
         root.addWidget(self.view, 1)
 
         self.inspector = QWidget()
@@ -728,6 +739,7 @@ class TopologyStudio(QWidget):
 
     def set_source(self, source: str) -> None:
         self.cancel_link()
+        self._set_hint("")
         self._loading = True
         try:
             if source.strip():
@@ -786,6 +798,17 @@ class TopologyStudio(QWidget):
         if kind == "png" and not device.save(output, "PNG"):
             return False
         return output.commit()
+
+    def _add_pair(self) -> None:
+        self.cancel_link()
+        self.model.undo_stack.beginMacro(tr("studio.pair"))
+        try:
+            first = self.model.add_node("l2", x=-160)
+            second = self.model.add_node("l2", x=160)
+            self.model.connect_devices(("node", first), ("node", second), "eth0", "eth0")
+        finally:
+            self.model.undo_stack.endMacro()
+        self.fit()
 
     def _add(self, kind: str) -> None:
         self.cancel_link()
@@ -869,6 +892,7 @@ class TopologyStudio(QWidget):
         self.view.setSceneRect(bounds.adjusted(-500, -350, 500, 350))
         self.scene.blockSignals(False)
         self.clear_button.setEnabled(bool(self.items))
+        self.starter.setVisible(not self.items)
         self._selection()
         self._highlight()
         if not self._loading:

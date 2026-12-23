@@ -54,11 +54,29 @@ def test_independent_guests(tmp_path):
                 stopped = request("stop", "alpha")
                 assert stopped[1]["tty"] == rows[1]["tty"] and stopped[1]["rx"]
                 exchange(second, b"hostname", b"bravo")
-                request("edit", "alpha", memory_mb=384, vcpus=1, disk_mb=1536)
+                request("edit", "alpha", memory_mb=384, vcpus=1, disk_mb=1536, nat=True)
                 updated = request("start", "alpha")[0]
                 assert updated["uuid"] == rows[0]["uuid"] and updated["memory_mb"] == 384
                 with login(updated) as again:
-                    exchange(again, b"cat /root/marker", b"persistent")
+                    assert b"persistent" in exchange(again, b"cat /root/marker", b":~#")
+                    routes = exchange(again, b"ip -4 route", b":~#")
+                    assert b"default via 10.180.128.2 dev eth1" in routes
+                    assert b"10.180.128.0/17" in routes and b"192.168.239.0/24" in routes
+                    assert updated["nat_ip"].encode() in routes
+                    ping = exchange(again, b"ping -c 1 192.168.239.12", b":~#")
+                    assert b"1 packets received" in ping
+                    if os.getenv("POLMON_GUI_APK") == "1":
+                        output = exchange(again, b"apk add --no-cache tree; sync", b":~#")
+                        assert b"Installing tree" in output and b"OK:" in output
+                request("stop", "alpha")
+                request("edit", "alpha", memory_mb=384, vcpus=1, disk_mb=1536, nat=False)
+                offline = request("start", "alpha")[0]
+                with login(offline) as isolated:
+                    routes = exchange(isolated, b"ip -4 route", b":~#")
+                    assert b"default" not in routes and b"eth1" not in routes
+                    assert b"192.168.239.0/24" in routes and not offline["nat_ip"]
+                    if os.getenv("POLMON_GUI_APK") == "1":
+                        exchange(isolated, b"tree --version", b"tree v")
         finally:
             proc.stdin.close()
             proc.wait(timeout=10)
@@ -68,26 +86,46 @@ def test_independent_guests(tmp_path):
 
 @pytest.mark.skipif(os.getenv("POLMON_GUI_KVM") != "1", reason="Требуется KVM")
 def test_library_dialog(window, qtbot, tmp_path):
-    from PySide6.QtCore import Qt
+    from PySide6.QtCore import Qt, QTimer
+    from PySide6.QtWidgets import QApplication, QCheckBox
 
     dialog = window.pages["vm"].library
     dialog.open_library(tmp_path)
     qtbot.waitUntil(lambda: not dialog.pending)
     dialog.send("create", "workstation", memory_mb=256, vcpus=1, disk_mb=1536)
     qtbot.waitUntil(dialog.buttons["start"].isEnabled, timeout=10000)
+    assert not dialog.selected()["nat"]
+
+    def enable_nat():
+        editor = QApplication.activeModalWidget()
+        checkbox = editor.findChild(QCheckBox, "vmNat")
+        checkbox.click()
+        editor.accept()
+
+    QTimer.singleShot(0, enable_nat)
+    dialog.buttons["edit"].click()
+    qtbot.waitUntil(lambda: dialog.selected().get("nat") is True)
     dialog.buttons["start"].click()
-    qtbot.waitUntil(lambda: dialog.terminal.sock is not None, timeout=10000)
-    qtbot.waitUntil(lambda: "login:" in dialog.terminal.toPlainText(), timeout=90000)
+    qtbot.waitUntil(lambda: "workstation" in dialog.consoles, timeout=10000)
+    console = dialog.consoles["workstation"]
+    terminal = console.terminal
+    assert console.isVisible() and terminal.sock is not None
+    qtbot.waitUntil(lambda: "login:" in terminal.toPlainText(), timeout=90000)
     for text, expected in (("root", "Password:"), ("root", "workstation:~#")):
-        qtbot.keyClicks(dialog.terminal, text)
-        qtbot.keyClick(dialog.terminal, Qt.Key.Key_Return)
-        qtbot.waitUntil(lambda e=expected: e in dialog.terminal.toPlainText(), timeout=10000)
+        qtbot.keyClicks(terminal, text)
+        qtbot.keyClick(terminal, Qt.Key.Key_Return)
+        qtbot.waitUntil(lambda e=expected: e in terminal.toPlainText(), timeout=10000)
+    console.close()
+    assert not dialog.consoles and dialog.active
+    dialog.buttons["console"].click()
+    assert dialog.consoles["workstation"].terminal.sock is not None
     dialog.close()
-    assert dialog.active and dialog.terminal.sock is None
+    assert dialog.active and not dialog.consoles
     dialog.shutdown()
     dialog.open_library(tmp_path)
     qtbot.waitUntil(dialog.buttons["edit"].isEnabled, timeout=10000)
     assert dialog.selected()["name"] == "workstation" and not dialog.active
+    assert dialog.selected()["nat_ip"] == "10.180.128.11"
     dialog.send("delete", "workstation")
     qtbot.waitUntil(lambda: not dialog.rows)
     assert not (tmp_path / "workstation").exists()

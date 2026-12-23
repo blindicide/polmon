@@ -368,6 +368,11 @@ QPlainTextEdit, QTextEdit, QTextBrowser {{ background: {v["surface"]};
     selection-background-color: {v["accent_soft"]}; selection-color: {v["text"]}; }}
 QPlainTextEdit#yaml {{ border-color: {v["border_strong"]}; }}
 QPlainTextEdit#activityLog {{ border: none; border-radius: 0; }}
+QPlainTextEdit#serialTerminal {{
+    background: #101923; color: #e2edf7; selection-background-color: #305b80;
+    font-family: "{mono}"; font-size: 15px; padding: 12px; border: 1px solid #35485d;
+}}
+QPlainTextEdit#serialTerminal:focus {{ border: 1px solid #49b3d2; }}
 
 /* -- tables, lists, trees -------------------------------------------------------------- */
 QTableView, QTreeView, QListView, QTableWidget, QTreeWidget, QListWidget {{

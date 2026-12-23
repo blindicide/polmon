@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from uuid import uuid4
 
 import yaml
 from PySide6.QtCore import Qt, QTimer
@@ -28,7 +29,7 @@ from polmon.client.formatting import format_mebibytes, format_millicores
 from polmon.client.i18n import Msg, bind_fn, bind_tip, tr
 from polmon.client.pages import Context, Page, default_folder, write_document
 from polmon.client.pages.live_lab import LiveLab
-from polmon.client.studio import TopologyStudio
+from polmon.client.studio import TopologyStudio, TopologyStudioModel
 from polmon.client.widgets import (
     RAW_ROLE,
     Card,
@@ -64,10 +65,14 @@ class TopologyEditorDialog(QDialog):
         self.launch = primary_button("topologies.deploy", name="launchCanvas")
         self.simulate = button("vm.model")
         self.scenarios = button("page.scenarios.title")
+        self.save = button("editor.save_as", name="saveCanvas")
+        self.new = button("studio.new", name="newCanvas")
+        bar.addWidget(self.new)
+        bar.addWidget(self.save)
+        bar.addStretch()
         bar.addWidget(self.launch)
         bar.addWidget(self.simulate)
         bar.addWidget(self.scenarios)
-        bar.addStretch()
         layout.addLayout(bar)
         layout.addWidget(self.studio)
         self.preview = QDialog(self)
@@ -222,6 +227,10 @@ class TopologiesPage(Page):
         self._auto.setSingleShot(True)
         self._auto.setInterval(700)
         self._auto.timeout.connect(lambda: self.validate(quiet=True))
+        self.new_button = primary_button("studio.new", name="newTopology")
+        self.new_button.clicked.connect(self.new_topology)
+        self.header_actions.addWidget(self.new_button)
+        QShortcut(QKeySequence.StandardKey.New, self, self.new_topology)
 
         splitter = QSplitter()
         splitter.setChildrenCollapsible(False)
@@ -419,14 +428,38 @@ class TopologiesPage(Page):
         self._update_label()
         self.validate(quiet=True)
 
+    def new_topology(self) -> None:
+        parent = self._dialog_parent()
+        if (self.source().strip() and self.source() != self.saved_source
+                and not confirm(parent, "studio.new", Msg("studio.replace"), "studio.new")):
+            return
+        self.path = None
+        identifier = f"lab-{uuid4().hex[:8]}"
+        draft = TopologyStudioModel.empty_document(identifier)
+        self.saved_source = yaml.safe_dump(draft, sort_keys=False)
+        self._show_result(None, None)
+        self.set_source(self.saved_source, identifier)
+        self.open_canvas()
+
+    def _dialog_parent(self) -> QWidget:
+        if self.canvas_dialog and self.canvas_dialog.isVisible():
+            return self.canvas_dialog
+        return self
+
     def open_canvas(self) -> None:
+        if not self.source().strip() and self.path is None:
+            self.new_topology()
+            return
         if self.canvas_dialog is None:
             self.canvas_dialog = TopologyEditorDialog(self.window())
+            self.canvas_dialog.new.clicked.connect(self.new_topology)
+            self.canvas_dialog.save.clicked.connect(self.save_as)
+            QShortcut(QKeySequence.StandardKey.Save, self.canvas_dialog, self.save)
+            QShortcut(QKeySequence.StandardKey.New, self.canvas_dialog, self.new_topology)
             self.canvas_dialog.studio.source_changed.connect(self._studio_edited)
             self.canvas_dialog.launch.clicked.connect(self._launch_canvas)
             self.canvas_dialog.scenarios.clicked.connect(self.canvas_dialog.accept)
             self.canvas_dialog.scenarios.clicked.connect(lambda: self.context.navigate("scenarios"))
-        self.canvas_dialog.launch.setEnabled(self.session.connected and not self.context.busy)
         current = self.source()
         if current != self._canvas_source:
             try:
@@ -437,7 +470,20 @@ class TopologiesPage(Page):
                 )
                 return
             self._canvas_source = current
-        self.canvas_dialog.open_centered()
+        self._canvas_actions()
+        if not self.canvas_dialog.isVisible():
+            self.canvas_dialog.open_centered()
+        else:
+            self.canvas_dialog.studio.fit()
+
+    def _canvas_actions(self) -> None:
+        if self.canvas_dialog is None:
+            return
+        has_nodes = bool(self.canvas_dialog.studio.model.document["nodes"])
+        self.canvas_dialog.launch.setEnabled(
+            has_nodes and self.session.connected and not self.context.busy
+        )
+        self.canvas_dialog.simulate.setEnabled(has_nodes)
 
     def _launch_canvas(self) -> None:
         self.canvas_dialog.accept()
@@ -516,7 +562,8 @@ class TopologiesPage(Page):
         suggested = (
             self.path.name if self.path else f"{document_id(self.source()) or 'topology'}.yml"
         )
-        path = self.context.ask_save(self, "topologies.save.dialog", suggested, "yaml")
+        path = self.context.ask_save(self._dialog_parent(), "topologies.save.dialog",
+                                     suggested, "yaml")
         if path is not None and write_document(self, path, self.source(), "topology"):
             self.path = path
             self.document_name = path.name
@@ -525,15 +572,14 @@ class TopologiesPage(Page):
 
     def _update_label(self) -> None:
         name = self.path.name if self.path else self.document_name
-        dirty = self.path is not None and self.source() != self.saved_source
+        dirty = self.source() != self.saved_source
         text = name or tr("topologies.untitled")
         self.document_label.setText(f"{text} •" if dirty else text)
         self.document_label.setToolTip(tr("editor.unsaved") if dirty else str(self.path or text))
 
     def _edited(self) -> None:
         self.editor.set_error_line(None)
-        if self.path is not None:
-            self._update_label()
+        self._update_label()
         if self.validated_source is not None and self.source() != self.validated_source:
             self.badge.set_status("modified")
         if self.session.connected and self.source().strip():
@@ -839,6 +885,7 @@ class TopologiesPage(Page):
         self._refresh_summary()
 
     def refresh_actions(self) -> None:
+        self._canvas_actions()
         connected = self.session.connected
         has_text = bool(self.source().strip())
         self.validate_button.setEnabled(connected and has_text)

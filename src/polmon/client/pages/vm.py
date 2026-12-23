@@ -38,7 +38,7 @@ from polmon.client.formatting import (
 from polmon.client.i18n import Joined, Msg, bind_fn, bind_text, status_msg, tr
 from polmon.client.pages import Context, Page, write_document
 from polmon.client.pages.live_lab import LiveLab
-from polmon.client.pages.serial_console import SerialConsole, job_socket
+from polmon.client.pages.serial_console import ConsolePanel, job_socket
 from polmon.client.pages.vm_library import LibraryDialog
 from polmon.client.tasks import Cancelled, CancelToken, ProgressUpdate
 from polmon.client.widgets import (
@@ -168,7 +168,8 @@ class GuestViewer(QDialog):
         self.screen.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.console = QPlainTextEdit()
         self.console.setReadOnly(True)
-        self.terminal = SerialConsole()
+        terminal_panel = ConsolePanel()
+        self.terminal = terminal_panel.terminal
         self.directory = None
         layout = QVBoxLayout(self)
         toolbar = QHBoxLayout()
@@ -186,13 +187,12 @@ class GuestViewer(QDialog):
         self.lab.selected.connect(self.nodes.setCurrentText)
         output = QWidget()
         panel = QVBoxLayout(output)
-        self.terminal_label = label("vm.terminal", wrap=True)
-        panel.addWidget(self.terminal_label)
-        panel.addWidget(self.terminal, 4)
         panel.addWidget(self.screen, 3)
         panel.addWidget(self.console, 1)
         self.tabs.addTab(self.lab, tr("vm.live"))
-        self.tabs.addTab(output, tr("page.console.title"))
+        self.tabs.addTab(terminal_panel, tr("page.console.title"))
+        self.tabs.addTab(output, tr("vm.display"))
+        self.tabs.setTabVisible(1, False)
         layout.addWidget(self.tabs)
         self.job = {}
         self.tabs.currentChanged.connect(self.render)
@@ -241,8 +241,7 @@ class GuestViewer(QDialog):
         live = self.job.get("live", {})
         node = self.nodes.currentText()
         local = self.directory is not None
-        self.terminal_label.setVisible(local)
-        self.terminal.setVisible(local)
+        self.tabs.setTabVisible(1, local)
         path = None
         if (local and self.tabs.currentIndex() == 1 and live.get("remaining")
                 and node not in live.get("stopped", [])):
@@ -429,7 +428,7 @@ class VMPage(Page):
 
         results = Card("vm.results", hint="vm.results.hint", name="vmResults")
         self.display_button = button("vm.display", "quiet", tip="vm.display.tip")
-        self.display_button.clicked.connect(self._open_display)
+        self.display_button.clicked.connect(lambda: self._open_display(screen=True))
         results.add_action(self.display_button)
         self.history_button = button("page.analytics.title", "quiet")
         self.history_button.clicked.connect(self._open_history)
@@ -572,6 +571,7 @@ class VMPage(Page):
         self.viewer.lab.retranslate()
         self.viewer.tabs.setTabText(0, tr("vm.live"))
         self.viewer.tabs.setTabText(1, tr("page.console.title"))
+        self.viewer.tabs.setTabText(2, tr("vm.display"))
         self.lab_topology.setAccessibleName(tr("column.topology"))
         if not self.lab_topology.count():
             self._topologies()
@@ -826,8 +826,9 @@ class VMPage(Page):
             on_success=lambda _: None, banner=self.banner,
         )
 
-    def _open_display(self, *, console: bool = True, panel: int = 0) -> None:
-        self.viewer.tabs.setCurrentIndex(int(console))
+    def _open_display(self, *, console: bool = True, panel: int = 0, screen: bool = False) -> None:
+        tab = 2 if screen or not self.viewer.directory else 1
+        self.viewer.tabs.setCurrentIndex(tab if console else 0)
         self.viewer.lab.tabs.setCurrentIndex(panel)
         self.viewer.update_job(self.current_job)
         self.viewer.update_views({"guests": self.viewer.views})
@@ -840,7 +841,7 @@ class VMPage(Page):
     def _display(self) -> None:
         job_id = self.job_id
         if (not job_id or self.display_pending or not self.viewer.isVisible()
-                or self.viewer.tabs.currentIndex() != 1):
+                or self.viewer.tabs.currentIndex() != 2):
             return
         client = self.session.client()
         self.display_pending = True

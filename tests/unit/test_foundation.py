@@ -61,8 +61,8 @@ def test_lock_file_names_the_current_version() -> None:
     locked = {package["name"]: package for package in lock["package"]}
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     # uv.lock sat at 0.2.3 through v0.3.1: refresh it with `uv lock --offline` on every bump.
-    assert locked["polmon"]["version"] == project["version"] == "1.0.0rc1.post3"
-    assert __version__ == "1.0.0-rc1.3"
+    assert locked["polmon"]["version"] == project["version"] == "1.0.0rc1.post4"
+    assert __version__ == "1.0.0-rc1.4"
 
 
 def test_release_metadata_checks_scoped_notes_versions_and_addon_pin(tmp_path):
@@ -73,15 +73,15 @@ def test_release_metadata_checks_scoped_notes_versions_and_addon_pin(tmp_path):
 
     root = Path(__file__).parents[2]
     release = runpy.run_path(str(root / "scripts/release_metadata.py"))
-    version = "1.0.0-rc1.3"
-    tag = "v1.0.0-rc.1.3"
+    version = "1.0.0-rc1.4"
+    tag = "v1.0.0-rc.1.4"
     result = release["metadata"](root, tag)
     notes = result["notes"]
     assert result["version"] == __version__ == version
     assert result["prerelease"] is True
-    assert result["addon_version"] == "0.1.4"
-    assert result["pep440_version"] == "1.0.0rc1.post3"
-    assert result["native_version"] == "1.0.0~rc1.3"
+    assert result["addon_version"] == "0.1.5"
+    assert result["pep440_version"] == "1.0.0rc1.post4"
+    assert result["native_version"] == "1.0.0~rc1.4"
     changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
     section = re.search(
         rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## |\Z)",
@@ -91,10 +91,10 @@ def test_release_metadata_checks_scoped_notes_versions_and_addon_pin(tmp_path):
     assert section is not None
     assert notes == section[1].strip() + "\n"
     assert f"## [{version}]" not in notes
-    assert "§19 remains\n**not accepted**" in notes
+    assert "§19 остаётся\n**не принят**" in notes
 
     assert release["tag_version"](tag) == (version, True)
-    assert release["native_version"](version) == "1.0.0~rc1.3"
+    assert release["native_version"](version) == "1.0.0~rc1.4"
     with pytest.raises(ValueError, match="disagree"):
         release["metadata"](root, "v1.0.0")
     assert release["tag_version"]("v0.6.0") == ("0.6.0", False)

@@ -4,10 +4,10 @@ build-backend = "hatchling.build"
 
 [project]
 name = "polmon-l1-vm"
-version = "0.1.4"
+version = "0.1.5"
 description = "Experimental optional QEMU/KVM L1 runtime for POLMON"
 requires-python = ">=3.12,<3.13"
-dependencies = ["polmon==1.0.0rc1.post3"]
+dependencies = ["polmon==1.0.0rc1.post4"]
 
 [project.scripts]
 polmon-l1-vm = "polmon_l1_vm.cli:main"

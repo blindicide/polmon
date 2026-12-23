@@ -1,10 +1,10 @@
 """Постоянные локальные ВМ; время жизни не связано с таймером эксперимента."""
 
 import json
-from pathlib import Path
 
-from PySide6.QtCore import QProcess, QProcessEnvironment, QTimer, Signal
+from PySide6.QtCore import QProcess, QProcessEnvironment, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
+    QCheckBox,
     QDialog,
     QFormLayout,
     QHBoxLayout,
@@ -16,8 +16,8 @@ from PySide6.QtWidgets import (
 
 from polmon.api.vm import addon_command, addon_environment
 from polmon.client.errors import backend_message
-from polmon.client.i18n import Msg, tr
-from polmon.client.pages.serial_console import SerialConsole
+from polmon.client.i18n import Msg, bind_text, tr
+from polmon.client.pages.serial_console import ConsoleWindow
 from polmon.client.widgets import button, confirm, fill_table, label, make_table
 
 
@@ -26,9 +26,12 @@ class LibraryDialog(QDialog):
 
     def __init__(self, parent):
         super().__init__(parent)
-        self.resize(1020, 690)
+        self.resize(1100, 510)
+        self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint)
+        self.consoles = {}
         self.rows = {}
         self.pending = ""
+        self.queued = None
         self.target = ""
         self.process = QProcess(self)
         self.process.readyReadStandardOutput.connect(self.read)
@@ -44,28 +47,32 @@ class LibraryDialog(QDialog):
         self.buttons = {}
         for action, key in (
             ("create", "vm.create"), ("edit", "vm.edit"), ("start", "vm.start"),
+            ("console", "page.console.title"),
             ("restart", "vm.restart"), ("stop", "vm.off"), ("delete", "vm.delete"),
         ):
             control = button(key)
             control.clicked.connect(lambda _, a=action: self.action(a))
             self.buttons[action] = control
             bar.addWidget(control)
-        self.table = make_table(("column.node", "column.status", "vm.address", "vm.memory",
-                                 "vm.cores", "vm.disk", "vm.frames"), stretch=None)
+        self.table = make_table(("column.node", "column.status", "vm.address", "vm.nat.address",
+                                 "vm.memory", "vm.cores", "vm.disk", "vm.frames"), mono=(0, 2, 3))
         self.table.itemSelectionChanged.connect(self.render)
+        self.table.cellDoubleClicked.connect(
+            lambda *_: self.action("console" if self.selected().get("tty") else "edit")
+        )
         layout.addWidget(self.table, 2)
         self.message = QLabel()
         self.message.setWordWrap(True)
         layout.addWidget(self.message)
-        layout.addWidget(label("vm.terminal", wrap=True))
-        self.terminal = SerialConsole()
-        layout.addWidget(self.terminal, 3)
+        layout.addWidget(label("vm.library.console", name="muted", wrap=True))
         self.finished.connect(self.hide_console)
         self.render()
 
     @property
     def active(self):
-        return self.pending in ("start", "restart") or any(r["tty"] for r in self.rows.values())
+        return (self.pending in ("start", "restart")
+                or bool(self.queued and self.queued[0] == "start")
+                or any(r["tty"] for r in self.rows.values()))
 
     def open_library(self, directory):
         self.setWindowTitle(tr("vm.library"))
@@ -82,7 +89,8 @@ class LibraryDialog(QDialog):
         self.timer.start()
 
     def hide_console(self):
-        self.terminal.attach(None)
+        for console in list(self.consoles.values()):
+            console.close()
         if not self.active:
             self.timer.stop()
 
@@ -96,6 +104,7 @@ class LibraryDialog(QDialog):
     def failed(self):
         self.timer.stop()
         self.pending = ""
+        self.queued = None
         self.rows = {}
         self.table.setRowCount(0)
         self.message.setText(tr("vm.library.failed"))
@@ -111,15 +120,31 @@ class LibraryDialog(QDialog):
         running = bool(row.get("tty"))
         for action, control in self.buttons.items():
             available = action == "create" or bool(row) and (
-                running == (action in ("restart", "stop"))
+                running == (action in ("restart", "stop", "console"))
             )
-            control.setEnabled(available and self.pending in ("", "list")
+            control.setEnabled(available and not self.queued and self.pending in ("", "list")
                                and self.process.state() != QProcess.ProcessState.NotRunning)
-        attach = running and self.isVisible() and self.pending not in ("stop", "restart")
-        self.terminal.attach(Path(row["tty"]) if attach else None)
+        for name, console in list(self.consoles.items()):
+            if not self.rows.get(name, {}).get("tty"):
+                console.close()
+
+    def open_console(self, row):
+        if not row.get("tty"):
+            return
+        name = row["name"]
+        if name not in self.consoles:
+            window = ConsoleWindow(self)
+            window.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            window.finished.connect(lambda: self.consoles.pop(name, None))
+            self.consoles[name] = window
+        self.consoles[name].connect_guest(row)
 
     def send(self, action, name="", **settings):
         if self.pending:
+            if self.pending == "list" and action != "list" and not self.queued:
+                self.queued = (action, name, settings)
+                self.render()
+                self.changed.emit()
             return
         self.pending = action
         self.target = name
@@ -148,7 +173,8 @@ class LibraryDialog(QDialog):
             self.table.blockSignals(True)
             fill_table(self.table, [
                 (r["name"], tr("status.running" if r["tty"] else "status.stopped"),
-                 r["ip"], r["memory_mb"], r["vcpus"], r["disk_mb"], f"{r['tx']} / {r['rx']}")
+                 r["ip"], r["nat_ip"] or "—", r["memory_mb"], r["vcpus"], r["disk_mb"],
+                 f"{r['tx']} / {r['rx']}")
                 for r in rows
             ])
             for i in range(len(rows)):
@@ -156,13 +182,22 @@ class LibraryDialog(QDialog):
                     self.table.selectRow(i)
             self.table.blockSignals(False)
             self.render()
+            if self.isVisible() and action in ("start", "restart") and not result["error"]:
+                self.open_console(self.rows[current])
             self.changed.emit()
+            if self.queued:
+                key, name, settings = self.queued
+                self.queued = None
+                self.send(key, name, **settings)
             if not self.isVisible() and not self.active:
                 self.timer.stop()
 
     def action(self, action):
         row = self.selected()
         name = row.get("name", "")
+        if action == "console":
+            self.open_console(row)
+            return
         if action in ("create", "edit"):
             self.configure(row if action == "edit" else {})
             return
@@ -171,7 +206,8 @@ class LibraryDialog(QDialog):
             question = "vm.delete.ask" if action == "delete" else "vm.library.power"
             if not confirm(self, key, Msg(question, node=Msg.raw(name)), key):
                 return
-            self.terminal.attach(None)
+            if name in self.consoles:
+                self.consoles[name].close()
         self.send(action, name)
 
     def configure(self, row):
@@ -196,10 +232,16 @@ class LibraryDialog(QDialog):
             box.setEnabled(not row or field != "disk_mb")
             form.addRow(label(key), box)
             fields[field] = box
+        nat = QCheckBox()
+        nat.setObjectName("vmNat")
+        bind_text(nat, "vm.nat")
+        nat.setChecked(row.get("nat", False))
+        form.addRow(nat)
+        form.addRow(label("vm.nat.hint", name="muted", wrap=True))
         save = button("vm.apply" if row else "vm.create")
         save.clicked.connect(dialog.accept)
         form.addRow(save)
         if dialog.exec():
-            self.send("edit" if row else "create", name.text().strip(),
+            self.send("edit" if row else "create", name.text().strip(), nat=nat.isChecked(),
                       **{k: box.value() for k, box in fields.items()})
         dialog.deleteLater()

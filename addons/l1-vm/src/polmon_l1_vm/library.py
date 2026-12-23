@@ -24,6 +24,7 @@ from polmon_l1_vm.seed import create_seed
 
 
 class Settings(StrictModel):
+    nat: bool = Field(default=False, strict=True)
     memory_mb: int = Field(strict=True, ge=256, le=2048)
     vcpus: int = Field(strict=True, ge=1, le=4)
     disk_mb: int = Field(strict=True, ge=1536, le=4096)
@@ -41,6 +42,27 @@ class Machine(Settings):
     @property
     def mac(self) -> str:
         return f"02:50:4f:07:00:{self.slot:02x}"
+
+    @property
+    def nat_mac(self) -> str:
+        return f"02:50:4f:08:00:{self.slot:02x}" if self.nat else ""
+
+    @property
+    def seed_name(self) -> str:
+        return f"{self.name}-nat.iso" if self.nat else f"{self.name}-seed.iso"
+
+    @property
+    def nat_ip(self) -> str:
+        return f"10.180.128.{self.slot}" if self.nat else ""
+
+    def nat_args(self) -> list[str]:
+        if not self.nat:
+            return []
+        return [
+            "-netdev", "user,id=nat,ipv6=off,net=10.180.128.0/17,host=10.180.128.2,"
+            f"dns=10.180.128.3,dhcpstart={self.nat_ip}",
+            "-device", f"virtio-net-pci,netdev=nat,mac={self.nat_mac}",
+        ]
 
     def topology(self) -> Topology:
         return Topology.model_validate({
@@ -86,6 +108,14 @@ class Library:
         else:
             verify_image(self.base, manifest, self.runner)
 
+    def prepare_seed(self, folder: Path, vm: Machine) -> None:
+        # Для каждого режима свой ISO. До атомарной записи machine.json активен старый режим.
+        topology = vm.topology()
+        with tempfile.TemporaryDirectory(dir=folder) as tmp:
+            seed = create_seed(Path(tmp), topology.nodes[0], topology, self.runner,
+                               console=True, nat_mac=vm.nat_mac)
+            seed.replace(folder / vm.seed_name)
+
     def create(self, name: str, settings: dict) -> None:
         used = {vm.slot for vm in self.machines.values()}
         slot = next((i for i in range(11, 255) if i not in used), None)
@@ -93,12 +123,11 @@ class Library:
         if (self.directory / name).exists():
             raise VMError("vm.duplicate")
         self.template()
-        topology = vm.topology()
         with tempfile.TemporaryDirectory(dir=self.directory) as tmp:
             folder = Path(tmp)
             disk = OverlayStore(folder, self.base, self.runner).create(name)
             self.runner.run(["qemu-img", "resize", "-f", "qcow2", str(disk), f"{vm.disk_mb}M"])
-            create_seed(folder, topology.nodes[0], topology, self.runner, console=True)
+            self.prepare_seed(folder, vm)
             self.save(folder, vm)
             folder.rename(self.directory / name)
         self.machines[name] = vm
@@ -146,9 +175,10 @@ class Library:
                     "-smp", str(vm.vcpus), "-nodefaults", "-no-user-config", "-display", "none",
                     "-serial", "stdio", "-serial", f"unix:{tty},server=on,wait=off",
                     "-drive", f"file={name}.qcow2,if=virtio,format=qcow2",
-                    "-drive", f"file={name}-seed.iso,if=virtio,format=raw,readonly=on",
+                    "-drive", f"file={vm.seed_name},if=virtio,format=raw,readonly=on",
                     "-netdev", f"socket,id=lab,fd={guest.fileno()}",
                     "-device", f"virtio-net-pci,netdev=lab,mac={vm.mac}",
+                    *vm.nat_args(),
                     "-sandbox",
                     "on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny",
                 ], cwd=folder, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
@@ -206,10 +236,12 @@ class Library:
         if action in ("start", "restart"):
             await self.start(vm)
         elif action == "edit":
-            model = Settings(**settings)
+            model = Settings(**{"nat": vm.nat, **settings})
             if model.disk_mb != vm.disk_mb:
                 raise VMError("vm.configuration_invalid")
             updated = vm.model_copy(update=model.model_dump())
+            if updated.nat != vm.nat:
+                self.prepare_seed(self.directory / name, updated)
             self.save(self.directory / name, updated)
             self.machines[name] = updated
         elif action == "delete":
@@ -219,7 +251,7 @@ class Library:
 
     def rows(self):
         return [
-            dict(vm.model_dump(mode="json"), ip=vm.ip,
+            dict(vm.model_dump(mode="json"), ip=vm.ip, nat_ip=vm.nat_ip,
                  tty=str(self.sockets / f"{name}.tty") if name in self.running else "",
                  **self.counters.get(name, {"tx": 0, "rx": 0}))
             for name, vm in sorted(self.machines.items())
