@@ -11,11 +11,11 @@
 ## Windows x64
 
 В PowerShell выполните `Get-FileHash имя-файла -Algorithm SHA256`.
-Для однофайловой поставки запустите `polmon-1.0.0-rc1.5-windows-x64.exe`.
+Для однофайловой поставки запустите `polmon-1.0.0-rc1.6-windows-x64.exe`.
 Для переносимой распакуйте ZIP целиком в новый каталог, откройте
 `polmon-client.exe` рядом с `_internal`. Не переносите этот EXE отдельно.
 Для самопроверки запустите выбранный файл с `--version`, затем
-с `--local-backend-self-test`. Ожидаются версия `1.0.0-rc1.5` и строка
+с `--local-backend-self-test`. Ожидаются версия `1.0.0-rc1.6` и строка
 `local-backend self-test: PASS`. Локально доступны синтетические узлы.
 Для L1 и L2 нужен сервер Linux.
 
@@ -29,15 +29,15 @@ X11 и Qt xcb. Для архива проверьте список `dependencies
 Сверьте нужный файл командой `sha256sum имя-файла`. Для архива:
 
 ```bash
-tar -xzf polmon-1.0.0-rc1.5-linux-x64.tar.gz
-cd polmon-1.0.0-rc1.5-linux-x64
+tar -xzf polmon-1.0.0-rc1.6-linux-x64.tar.gz
+cd polmon-1.0.0-rc1.6-linux-x64
 ./polmon-client --version
 ./polmon-client --local-backend-self-test
 ./polmon-client
 ```
 
-Для Debian/Ubuntu: `sudo apt install ./polmon-client_1.0.0-rc1.5_amd64.deb`.
-Для Fedora: `sudo dnf install ./polmon-client-1.0.0-rc1.5-1.x86_64.rpm`.
+Для Debian/Ubuntu: `sudo apt install ./polmon-client_1.0.0-rc1.6_amd64.deb`.
+Для Fedora: `sudo dnf install ./polmon-client-1.0.0-rc1.6-1.x86_64.rpm`.
 После установки пакета используйте `polmon-client` и `polmon-backend`
 без префикса `./`. Системная служба автоматически не запускается.
 
@@ -48,6 +48,7 @@ cd polmon-1.0.0-rc1.5-linux-x64
    и подключается. Ввод адреса и токена не требуется. На других страницах
    выберите **Встроенный Linux** на панели сверху и нажмите **Запустить сервер**.
 2. В поставку Linux входят сервер, модули L0, L1 и L2 и диск Alpine.
+   Для локальной сборки Alpine Tools см. [состав и три практикума](alpine-tools.md).
    На обзоре проверьте готовность пространств имён L1, гибридного режима
    и ВМ L2. Прочерк означает отсутствие результата проверки. Системные
    инструменты и разрешения хоста проверяются отдельно. Отсутствие

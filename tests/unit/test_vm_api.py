@@ -96,6 +96,17 @@ def test_pinned_data_matches_the_shipped_examples(tmp_path):
     assert vm_module.IMAGE_NAME.endswith(".qcow2") and "/" not in vm_module.IMAGE_NAME
 
 
+def test_tools_image_is_bound_to_original(tmp_path):
+    path = tmp_path / "tools.json"
+    record = {"source_sha256": MANIFEST["sha256"], "sha256": "a" * 64}
+    path.write_text(json.dumps(record))
+    assert vm_module.tools_manifest(path)["sha256"] == "a" * 64
+    for bad in ({"source_sha256": "b" * 64}, {"sha256": "z" * 64}, {"sha256": ""}):
+        path.write_text(json.dumps({**record, **bad}))
+        with pytest.raises(ValueError):
+            vm_module.tools_manifest(path)
+
+
 def test_status_reports_the_missing_image_and_what_will_be_downloaded(fake):
     status = fake().status()
     assert status["available"] and status["running"] is None

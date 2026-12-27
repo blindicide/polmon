@@ -1,5 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 # Linux one-folder build of the Qt client: dist/polmon-<version>-linux-x64/polmon-client
+import os
 import sys
 from pathlib import Path
 
@@ -12,11 +13,18 @@ from backend_bundle import HIDDEN_IMPORTS as BACKEND_HIDDEN_IMPORTS  # noqa: E40
 from qt_bundle import EXCLUDED_MODULES, prune  # noqa: E402
 
 sys.path.insert(0, str(project_root / "addons/l1-vm/src"))
-from polmon.api.vm import IMAGE_NAME, MANIFEST
+from polmon.api.vm import IMAGE_NAME, MANIFEST, TOOLS_IMAGE, tools_manifest
 from polmon_l1_vm.images import ImageManifest, VMError, digest
 
 vm_image = project_root / "packaging/vm-image" / IMAGE_NAME
 manifest = ImageManifest.model_validate(MANIFEST)
+metadata = project_root / "examples/vm/alpine-3.24.1-manifest.json"
+if tools_dir := os.environ.get("POLMON_ALPINE_TOOLS"):
+    vm_image = Path(tools_dir).resolve() / TOOLS_IMAGE
+    metadata = vm_image.parent / "tools.json"
+    manifest = ImageManifest.model_validate(tools_manifest(metadata))
+    if manifest.sha256 != os.environ.get("POLMON_ALPINE_SHA256"):
+        raise SystemExit("Не указан подтверждённый SHA-256 диска Alpine Tools")
 if vm_image.is_symlink() or not vm_image.is_file():
     raise SystemExit("missing pinned image: run scripts/fetch-vm-image.py")
 if (
@@ -31,7 +39,7 @@ analysis = Analysis(
     binaries=[],
     datas=[
         (str(vm_image), "vm"),
-        (str(project_root / "examples/vm/alpine-3.24.1-manifest.json"), "vm"),
+        (str(metadata), "vm"),
     ],
     hiddenimports=[
         "polmon.client.selftest",
@@ -77,4 +85,4 @@ bundle = COLLECT(
 )
 
 # PyInstaller copies DATA with default permissions; the trusted backing image stays read-only.
-(Path(bundle.name) / "_internal/vm" / IMAGE_NAME).chmod(0o444)
+(Path(bundle.name) / "_internal/vm" / vm_image.name).chmod(0o444)

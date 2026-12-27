@@ -65,6 +65,29 @@ nodes:
       - {id: web, protocol: tcp, port: 8080, implementation: static_http}
 """
 IMAGE_NAME = MANIFEST["source_url"].rsplit("/", 1)[1]
+TOOLS_IMAGE = "alpine-tools.qcow2"
+
+
+def tools_manifest(path: Path) -> dict[str, str]:
+    """Манифест производного диска поставляется внутри пакета вместе с программой."""
+    if path.is_symlink() or path.stat().st_size > 16384:
+        raise ValueError("Недопустимый манифест Alpine")
+    record = json.loads(path.read_bytes())
+    digest = record["sha256"]
+    if (record["source_sha256"] != MANIFEST["sha256"] or len(digest) != 64
+            or any(c not in "0123456789abcdef" for c in digest)):
+        raise ValueError("Неверная контрольная сумма Alpine")
+    return {**MANIFEST, "sha256": digest,
+            "license_notice": MANIFEST["license_notice"] + " (POLMON Alpine Tools)"}
+
+
+if getattr(sys, "frozen", False):
+    _tools = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent)) / "vm/tools.json"
+    if _tools.exists():
+        MANIFEST = tools_manifest(_tools)
+        IMAGE_NAME = TOOLS_IMAGE
+
+
 JOB_SECONDS = {"acquire": 1_000.0, "verify": 300.0, "plan": 30.0, "run": 900.0}
 TERMINATION_GRACE_SECONDS = 30.0
 MAX_RETAINED_JOBS = 20
@@ -385,6 +408,10 @@ class VMJobs:
                 message_code="vm.running_as_root",
             )
         present = self._image_present()
+        if request.action == "acquire" and IMAGE_NAME == TOOLS_IMAGE and not present:
+            raise ConfigurationError(
+                "restore the bundled Alpine Tools image", message_code="vm.image_missing"
+            )
         if request.action == "acquire" and (present or self.image_path.is_symlink()):
             raise ConfigurationError(
                 "the pinned image is already present", message_code="vm.image_exists"

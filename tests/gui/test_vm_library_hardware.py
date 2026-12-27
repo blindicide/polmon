@@ -49,6 +49,18 @@ def test_independent_guests(tmp_path):
                 request("create", name, memory_mb=256, vcpus=1, disk_mb=1536)
                 rows = request("start", name)
             with login(rows[0]) as first, login(rows[1]) as second:
+                if os.getenv("POLMON_GUI_TOOLS") == "1":
+                    assert not rows[0]["nat"]
+                    assert b"default" not in exchange(first, b"ip -4 route", b":~#")
+                    for cmd in (b"ip ss tc tracepath dig host curl wget ethtool iperf3",
+                                b"bash nano less tree jq htop ps find file unzip tar"):
+                        output = exchange(first, b"for c in " + cmd +
+                                          b"; do command -v $c || echo MISSING; done", b":~#")
+                        assert b"\nMISSING" not in output
+                        for item in cmd.split():
+                            assert b"/" + item + b"\r" in output, output
+                    assert b"tree v" in exchange(first, b"tree --version", b":~#")
+                    assert b"curl " in exchange(first, b"curl --version", b":~#")
                 exchange(first, b"echo persistent >/root/marker; sync", b":~#")
                 exchange(second, b"ping -c 1 192.168.239.11", b"1 packets received")
                 stopped = request("stop", "alpha")
@@ -66,8 +78,8 @@ def test_independent_guests(tmp_path):
                     ping = exchange(again, b"ping -c 1 192.168.239.12", b":~#")
                     assert b"1 packets received" in ping
                     if os.getenv("POLMON_GUI_APK") == "1":
-                        output = exchange(again, b"apk add --no-cache tree; sync", b":~#")
-                        assert b"Installing tree" in output and b"OK:" in output
+                        output = exchange(again, b"apk add --no-cache figlet; sync", b":~#")
+                        assert b"Installing figlet" in output and b"OK:" in output
                 request("stop", "alpha")
                 request("edit", "alpha", memory_mb=384, vcpus=1, disk_mb=1536, nat=False)
                 offline = request("start", "alpha")[0]
@@ -76,7 +88,7 @@ def test_independent_guests(tmp_path):
                     assert b"default" not in routes and b"eth1" not in routes
                     assert b"192.168.239.0/24" in routes and not offline["nat_ip"]
                     if os.getenv("POLMON_GUI_APK") == "1":
-                        exchange(isolated, b"tree --version", b"tree v")
+                        assert b"/figlet" in exchange(isolated, b"command -v figlet", b":~#")
         finally:
             proc.stdin.close()
             proc.wait(timeout=10)
