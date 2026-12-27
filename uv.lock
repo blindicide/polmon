@@ -205,7 +205,7 @@ wheels = [
 
 [[package]]
 name = "polmon"
-version = "1.0.0rc1.post8"
+version = "1.0.0rc1.post9"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
