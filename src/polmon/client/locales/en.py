@@ -1155,6 +1155,8 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "player.inspect": "{second} s · {phase} · {result}",
     "player.export": "Save simulation as JSON",
     "player.load": "Open JSON",
+    "player.unsavable": "Simulation not saved. Check the topology and size limits: "
+    "up to 1024 nodes, 1024 networks and 4 MB per file.",
     "player.snapshot": "Viewing the saved topology. Back to canvas returns to your draft.",
     "player.invalid": "Cannot open the simulation. Check the JSON format, model version, "
     "topology and whether the events match the settings. Maximum file size: 4 MB.",

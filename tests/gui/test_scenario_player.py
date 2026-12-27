@@ -166,3 +166,23 @@ def test_import_from_blank_canvas_preserves_draft(window, tmp_path, monkeypatch)
     dialog.studio.model.undo_stack.redo()
     assert len(dialog.studio.model.document["nodes"]) == 2
     dialog.close()
+
+
+def test_invalid_simulation_is_rejected_before_save(window, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+
+    window.navigate("topologies")
+    page = window.pages["topologies"]
+    page.new_topology()
+    dialog = page.canvas_dialog
+    dialog.studio.pair.click()
+    dialog.scenarios.click()
+    player = dialog.player
+    original = player.report()
+    monkeypatch.setattr(player, "report", lambda: original.replace("shared-segment-v1", "other"))
+    errors = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args: errors.append(args[-1]))
+    monkeypatch.setattr(page.context, "ask_save", lambda *_: errors.append("unexpected"))
+    player.export.click()
+    assert errors == [tr("player.unsavable")]
+    dialog.accept()

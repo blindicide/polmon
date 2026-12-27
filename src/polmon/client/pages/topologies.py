@@ -49,7 +49,7 @@ from polmon.client.widgets import (
     tint,
 )
 from polmon.client.yamlmap import document_id, locate, reason_line
-from polmon.scenarios.replay import read_replay
+from polmon.scenarios.replay import parse_replay, read_replay
 
 MAX_DOCUMENT_BYTES = 2_000_000
 
@@ -531,7 +531,12 @@ class TopologiesPage(Page):
 
     def _save_timeline(self):
         player = self.canvas_dialog.player
-        text = player.report()
+        try:
+            text = player.report()
+            parse_replay((text + "\n").encode("utf-8"))
+        except (ValueError, TypeError, RecursionError):
+            QMessageBox.warning(self.canvas_dialog, tr("player.export"), tr("player.unsavable"))
+            return
         path = self.context.ask_save(self.canvas_dialog, "player.export", "simulation.json", "json")
         if path:
             write_document(self, path, text, "report")

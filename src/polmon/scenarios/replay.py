@@ -58,6 +58,11 @@ def read_replay(path: Path) -> Replay:
         raise ValueError("Ожидается файл модели")
     with path.open("rb") as stream:
         content = stream.read(MAX_BYTES + 1)
+    return parse_replay(content)
+
+
+def parse_replay(content: bytes) -> Replay:
+    """Единая проверка файла при чтении и перед записью."""
     if len(content) > MAX_BYTES:
         raise ValueError("Слишком большой файл модели")
     data = json.loads(content.decode("utf-8"), object_pairs_hook=_unique)
