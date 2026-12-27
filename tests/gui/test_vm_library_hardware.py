@@ -4,6 +4,8 @@ import json
 import os
 import socket
 import subprocess
+import time
+from contextlib import contextmanager
 
 import pytest
 
@@ -30,8 +32,8 @@ def login(row):
     return sock
 
 
-@pytest.mark.skipif(os.getenv("POLMON_GUI_KVM") != "1", reason="Требуется KVM")
-def test_independent_guests(tmp_path):
+@contextmanager
+def library_session(tmp_path):
     command = addon_command("library", "--directory", str(tmp_path))
     if client := os.getenv("POLMON_LIBRARY_CLIENT"):
         command = [client, "--run-vm", "library", "--directory", str(tmp_path)]
@@ -45,55 +47,100 @@ def test_independent_guests(tmp_path):
             return result["machines"]
 
         try:
-            for name in ("alpha", "bravo"):
-                request("create", name, memory_mb=256, vcpus=1, disk_mb=1536)
-                rows = request("start", name)
-            with login(rows[0]) as first, login(rows[1]) as second:
-                if os.getenv("POLMON_GUI_TOOLS") == "1":
-                    assert not rows[0]["nat"]
-                    assert b"default" not in exchange(first, b"ip -4 route", b":~#")
-                    for cmd in (b"ip ss tc tracepath dig host curl wget ethtool iperf3",
-                                b"bash nano less tree jq htop ps find file unzip tar"):
-                        output = exchange(first, b"for c in " + cmd +
-                                          b"; do command -v $c || echo MISSING; done", b":~#")
-                        assert b"\nMISSING" not in output
-                        for item in cmd.split():
-                            assert b"/" + item + b"\r" in output, output
-                    assert b"tree v" in exchange(first, b"tree --version", b":~#")
-                    assert b"curl " in exchange(first, b"curl --version", b":~#")
-                exchange(first, b"echo persistent >/root/marker; sync", b":~#")
-                exchange(second, b"ping -c 1 192.168.239.11", b"1 packets received")
-                stopped = request("stop", "alpha")
-                assert stopped[1]["tty"] == rows[1]["tty"] and stopped[1]["rx"]
-                exchange(second, b"hostname", b"bravo")
-                request("edit", "alpha", memory_mb=384, vcpus=1, disk_mb=1536, nat=True)
-                updated = request("start", "alpha")[0]
-                assert updated["uuid"] == rows[0]["uuid"] and updated["memory_mb"] == 384
-                with login(updated) as again:
-                    assert b"persistent" in exchange(again, b"cat /root/marker", b":~#")
-                    routes = exchange(again, b"ip -4 route", b":~#")
-                    assert b"default via 10.180.128.2 dev eth1" in routes
-                    assert b"10.180.128.0/17" in routes and b"192.168.239.0/24" in routes
-                    assert updated["nat_ip"].encode() in routes
-                    ping = exchange(again, b"ping -c 1 192.168.239.12", b":~#")
-                    assert b"1 packets received" in ping
-                    if os.getenv("POLMON_GUI_APK") == "1":
-                        output = exchange(again, b"apk add --no-cache figlet; sync", b":~#")
-                        assert b"Installing figlet" in output and b"OK:" in output
-                request("stop", "alpha")
-                request("edit", "alpha", memory_mb=384, vcpus=1, disk_mb=1536, nat=False)
-                offline = request("start", "alpha")[0]
-                with login(offline) as isolated:
-                    routes = exchange(isolated, b"ip -4 route", b":~#")
-                    assert b"default" not in routes and b"eth1" not in routes
-                    assert b"192.168.239.0/24" in routes and not offline["nat_ip"]
-                    if os.getenv("POLMON_GUI_APK") == "1":
-                        assert b"/figlet" in exchange(isolated, b"command -v figlet", b":~#")
+            yield request
         finally:
             proc.stdin.close()
             proc.wait(timeout=10)
         assert proc.returncode == 0
-        assert all(not os.path.exists(row["tty"]) for row in rows)
+
+
+@pytest.mark.skipif(os.getenv("POLMON_GUI_KVM") != "1", reason="Требуется KVM")
+@pytest.mark.parametrize("shutdown", ["poweroff", "stop"])
+def test_console_after_power_cycle(tmp_path, shutdown):
+    log = tmp_path / "alpha" / "boot.log"
+    with library_session(tmp_path) as request:
+        for name in ("alpha", "bravo"):
+            request("create", name, memory_mb=256, vcpus=1, disk_mb=1536)
+            rows = request("start", name)
+        with login(rows[0]) as first, login(rows[1]) as second:
+            exchange(first, b"echo saved >/root/marker; sync", b":~#")
+            ping = b"ping -c 1 -W 1 192.168.239.11"
+            assert b"1 packets received" in exchange(second, ping, b":~#")
+            if shutdown == "poweroff":
+                first.sendall(b"poweroff\r")
+                deadline = time.monotonic() + 60
+                while request("list")[0]["tty"]:
+                    assert time.monotonic() < deadline, "Не завершилось выключение гостя"
+                    time.sleep(.5)
+            else:
+                request("stop", "alpha")
+            (tmp_path / "first-boot.log").write_bytes(log.read_bytes())
+            assert b"100% packet loss" in exchange(second, ping, b":~#")
+            start = time.monotonic()
+            restarted, peer = request("start", "alpha")
+            assert peer["tty"] == rows[1]["tty"] and restarted["uuid"] == rows[0]["uuid"]
+            print(shutdown, "ttyS1", time.monotonic() - start)
+            try:
+                with login(restarted) as again:
+                    print(shutdown, "login", time.monotonic() - start)
+                    assert b"saved" in exchange(again, b"cat /root/marker", b":~#")
+            except (TimeoutError, ConnectionError):
+                print("ICMP:", exchange(second, ping, b":~#"))
+                print(log.read_text(errors="replace")[-1500:])
+                raise
+            assert b"1 packets received" in exchange(second, ping, b":~#")
+            print(shutdown, "ICMP", time.monotonic() - start)
+    assert all(not os.path.exists(row["tty"]) for row in rows)
+
+
+@pytest.mark.skipif(os.getenv("POLMON_GUI_KVM") != "1", reason="Требуется KVM")
+def test_independent_guests(tmp_path):
+    with library_session(tmp_path) as request:
+        for name in ("alpha", "bravo"):
+            request("create", name, memory_mb=256, vcpus=1, disk_mb=1536)
+            rows = request("start", name)
+        with login(rows[0]) as first, login(rows[1]) as second:
+            if os.getenv("POLMON_GUI_TOOLS") == "1":
+                assert not rows[0]["nat"]
+                assert b"default" not in exchange(first, b"ip -4 route", b":~#")
+                for cmd in (b"ip ss tc tracepath dig host curl wget ethtool iperf3",
+                            b"bash nano less tree jq htop ps find file unzip tar"):
+                    output = exchange(first, b"for c in " + cmd +
+                                      b"; do command -v $c || echo MISSING; done", b":~#")
+                    assert b"\nMISSING" not in output
+                    for item in cmd.split():
+                        assert b"/" + item + b"\r" in output, output
+                assert b"tree v" in exchange(first, b"tree --version", b":~#")
+                assert b"curl " in exchange(first, b"curl --version", b":~#")
+            exchange(first, b"echo persistent >/root/marker; sync", b":~#")
+            exchange(second, b"ping -c 1 192.168.239.11", b"1 packets received")
+            stopped = request("stop", "alpha")
+            assert stopped[1]["tty"] == rows[1]["tty"] and stopped[1]["rx"]
+            exchange(second, b"hostname", b"bravo")
+            request("edit", "alpha", memory_mb=384, vcpus=1, disk_mb=1536, nat=True)
+            updated = request("start", "alpha")[0]
+            assert updated["uuid"] == rows[0]["uuid"] and updated["memory_mb"] == 384
+            with login(updated) as again:
+                assert b"persistent" in exchange(again, b"cat /root/marker", b":~#")
+                routes = exchange(again, b"ip -4 route", b":~#")
+                assert b"default via 10.180.128.2 dev eth1" in routes
+                assert b"10.180.128.0/17" in routes and b"192.168.239.0/24" in routes
+                assert updated["nat_ip"].encode() in routes
+                ping = exchange(again, b"ping -c 1 192.168.239.12", b":~#")
+                assert b"1 packets received" in ping
+                if os.getenv("POLMON_GUI_APK") == "1":
+                    output = exchange(again, b"apk add --no-cache figlet; sync", b":~#")
+                    assert b"Installing figlet" in output and b"OK:" in output
+            request("stop", "alpha")
+            request("edit", "alpha", memory_mb=384, vcpus=1, disk_mb=1536, nat=False)
+            offline = request("start", "alpha")[0]
+            with login(offline) as isolated:
+                routes = exchange(isolated, b"ip -4 route", b":~#")
+                assert b"default" not in routes and b"eth1" not in routes
+                assert b"192.168.239.0/24" in routes and not offline["nat_ip"]
+                if os.getenv("POLMON_GUI_APK") == "1":
+                    assert b"/figlet" in exchange(isolated, b"command -v figlet", b":~#")
+    assert all(not os.path.exists(row["tty"]) for row in rows)
 
 
 @pytest.mark.skipif(os.getenv("POLMON_GUI_KVM") != "1", reason="Требуется KVM")
