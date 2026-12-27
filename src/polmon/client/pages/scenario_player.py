@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 from polmon.client.i18n import tr
 from polmon.client.pages.live_lab import LiveLab
 from polmon.client.widgets import accessible, button, fill_table, label, make_table, primary_button
+from polmon.scenarios.replay import MODEL, Replay
 from polmon.scenarios.timeline import Experiment, simulate
 
 KINDS = {
@@ -51,6 +52,9 @@ class ScenarioPlayer(QWidget):
         self.network = None
         layout = QVBoxLayout(self)
         layout.addWidget(label("player.hint", wrap=True))
+        self.origin = label("player.snapshot", wrap=True)
+        self.origin.hide()
+        layout.addWidget(self.origin)
         setup = QHBoxLayout()
         layout.addLayout(setup)
         self.kind = QComboBox()
@@ -79,6 +83,8 @@ class ScenarioPlayer(QWidget):
             params.addWidget(field)
             field.valueChanged.connect(self.reset)
         params.addStretch()
+        self.load = button("player.load", name="loadSimulation")
+        params.addWidget(self.load)
         self.export = button("player.export")
         params.addWidget(self.export)
         self.lab = LiveLab()
@@ -127,6 +133,7 @@ class ScenarioPlayer(QWidget):
 
     def build(self, document):
         self.stop()
+        self.origin.hide()
         self.motion.stop()
         self.dot = None
         self.lab.build(document)
@@ -145,6 +152,21 @@ class ScenarioPlayer(QWidget):
                     box.setCurrentText(pair[i])
         self._segments()
         QTimer.singleShot(0, self.lab, self.lab.fit)
+
+    def restore(self, replay: Replay):
+        self.build(replay.topology.model_dump(mode="json", by_alias=True, exclude_none=True))
+        self.origin.show()
+        with (QSignalBlocker(self.source), QSignalBlocker(self.target),
+              QSignalBlocker(self.kind), QSignalBlocker(self.start),
+              QSignalBlocker(self.duration), QSignalBlocker(self.limit)):
+            self.source.setCurrentText(replay.source)
+            self.target.setCurrentText(replay.target)
+            self.kind.setCurrentIndex(self.kind.findData(replay.scenario.value))
+            self.start.setValue(replay.start_s)
+            self.duration.setValue(replay.duration_s)
+            self.limit.setValue(replay.limit_mbps or 2)
+        self._segments()
+        self.segment.setCurrentText(replay.network)
 
     def _segments(self):
         a, b = self.source.currentText(), self.target.currentText()
@@ -318,7 +340,7 @@ class ScenarioPlayer(QWidget):
     def report(self):
         self.stop()
         return json.dumps({
-            "model": "shared-segment-v1", "simulated": True,
+            "model": MODEL, "simulated": True,
             "topology": self.lab.topology, "scenario": self.kind.currentData(),
             "source": self.source.currentText(), "target": self.target.currentText(),
             "network": self.network, "start_s": self.start.value(),

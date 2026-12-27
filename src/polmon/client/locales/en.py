@@ -1154,6 +1154,10 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "player.ready": "Press Play or select an event in the table.",
     "player.inspect": "{second} s · {phase} · {result}",
     "player.export": "Save simulation as JSON",
+    "player.load": "Open JSON",
+    "player.snapshot": "Viewing the saved topology. Back to canvas returns to your draft.",
+    "player.invalid": "Cannot open the simulation. Check the JSON format, model version, "
+    "topology and whether the events match the settings. Maximum file size: 4 MB.",
     "player.reset": "Rewind",
     "player.pause": "Pause",
     "vm.model.hint": "Shared subnet model. Select two different nodes. No packets are sent. "

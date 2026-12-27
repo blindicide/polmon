@@ -121,3 +121,48 @@ def test_segment_switch_and_end_of_playback(qtbot):
     assert player.dot.isVisible()
     player.rewind.click()
     assert not player.dot.isVisible() and player.index == -1
+
+
+def test_import_from_blank_canvas_preserves_draft(window, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+
+    window.navigate("topologies")
+    page = window.pages["topologies"]
+    page.new_topology()
+    dialog = page.canvas_dialog
+    dialog.studio.pair.click()
+    dialog.scenarios.click()
+    player = dialog.player
+    player.kind.setCurrentIndex(2)
+    player.start.setValue(7)
+    player.limit.setValue(6)
+    player.source.setCurrentIndex(1)
+    player.target.setCurrentIndex(0)
+    path = tmp_path / "saved.json"
+    path.write_text(player.report())
+    saved = json.loads(path.read_text())
+    dialog.back.click()
+    dialog.studio.model.undo_stack.undo()
+    draft = page.source()
+    dialog.scenarios.click()
+    assert not player.events
+    monkeypatch.setattr(page.context, "ask_open", lambda *_: path)
+    player.kind.setCurrentIndex(0)
+    player.load.click()
+    assert player.origin.isVisible() and not player.timer.isActive()
+    assert player.index == -1 and player.start.value() == 7 and player.limit.value() == 6
+    restored = json.loads(player.report())
+    for key in ("source", "target", "network", "scenario", "events"):
+        assert restored[key] == saved[key]
+    player.step.click()
+    path.write_text("{")
+    errors = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args: errors.append(args[-1]))
+    player.load.click()
+    assert errors == [tr("player.invalid")]
+    assert player.index == 0 and json.loads(player.report()) == restored
+    dialog.back.click()
+    assert page.source() == draft and dialog.studio.model.undo_stack.canRedo()
+    dialog.studio.model.undo_stack.redo()
+    assert len(dialog.studio.model.document["nodes"]) == 2
+    dialog.close()

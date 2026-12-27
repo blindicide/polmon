@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QListWidget,
     QListWidgetItem,
+    QMessageBox,
     QSplitter,
     QTabWidget,
     QTreeWidget,
@@ -48,6 +49,7 @@ from polmon.client.widgets import (
     tint,
 )
 from polmon.client.yamlmap import document_id, locate, reason_line
+from polmon.scenarios.replay import read_replay
 
 MAX_DOCUMENT_BYTES = 2_000_000
 
@@ -99,6 +101,7 @@ class TopologyEditorDialog(QDialog):
     def _playback(self):
         self.studio.cancel_link()
         self.studio.hide()
+        self.save.hide()
         self.player.show()
         self.back.show()
         self.scenarios.hide()
@@ -111,6 +114,7 @@ class TopologyEditorDialog(QDialog):
         self.player.hide()
         self.back.hide()
         self.studio.show()
+        self.save.show()
         self.scenarios.show()
         self.launch.show()
         self.simulate.show()
@@ -494,6 +498,7 @@ class TopologiesPage(Page):
             self.canvas_dialog.catalog.clicked.connect(self.canvas_dialog.accept)
             self.canvas_dialog.catalog.clicked.connect(lambda: self.context.navigate("scenarios"))
             self.canvas_dialog.player.export.clicked.connect(self._save_timeline)
+            self.canvas_dialog.player.load.clicked.connect(self._open_timeline)
         self.canvas_dialog.edit()
         current = self.source()
         if current != self._canvas_source:
@@ -511,6 +516,19 @@ class TopologiesPage(Page):
         else:
             self.canvas_dialog.studio.fit()
 
+    def _open_timeline(self):
+        player = self.canvas_dialog.player
+        player.stop()
+        path = self.context.ask_open(self.canvas_dialog, "player.load", "simulations", "json")
+        if not path:
+            return
+        try:
+            replay = read_replay(path)
+        except (ValueError, OSError, RecursionError):
+            QMessageBox.warning(self.canvas_dialog, tr("player.load"), tr("player.invalid"))
+            return
+        player.restore(replay)
+
     def _save_timeline(self):
         player = self.canvas_dialog.player
         text = player.report()
@@ -526,7 +544,6 @@ class TopologiesPage(Page):
             has_nodes and self.session.connected and not self.context.busy
         )
         self.canvas_dialog.simulate.setEnabled(has_nodes)
-        self.canvas_dialog.scenarios.setEnabled(has_nodes)
 
     def _launch_canvas(self) -> None:
         self.canvas_dialog.accept()

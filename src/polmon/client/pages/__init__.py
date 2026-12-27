@@ -153,9 +153,9 @@ class Context(QObject):
 
     # -- files --------------------------------------------------------------------------------
 
-    def ask_open(self, parent: QWidget, title: str, key: str) -> Path | None:
+    def ask_open(self, parent: QWidget, title: str, key: str, kind: str = "yaml") -> Path | None:
         start = str(self.settings.value(f"folders/{key}", "") or default_folder(key))
-        name, _ = QFileDialog.getOpenFileName(parent, tr(title), start, file_filters("yaml", "all"))
+        name, _ = QFileDialog.getOpenFileName(parent, tr(title), start, file_filters(kind, "all"))
         if not name:
             return None
         path = Path(name)
