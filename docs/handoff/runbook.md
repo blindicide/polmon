@@ -6,7 +6,8 @@
 
 ## На другом компьютере
 
-Если передан архив `polmon-handoff-rc1.7.zip`, распакуйте его и перейдите
+Для RC1.8 требуется ветка с `d9cfe83`. Следующий пример восстанавливает
+только предыдущую RC1.7. Если передан архив `polmon-handoff-rc1.7.zip`, распакуйте его и перейдите
 в каталог, где лежат `SHA256SUMS` и `polmon.bundle`. Сначала сверьте
 полученную от владельца контрольную сумму ZIP. Затем:
 
@@ -43,7 +44,7 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q \
 POLMON_BACKEND_EXECUTABLE="$PWD/.venv/bin/polmon-backend" .venv/bin/polmon-client
 ```
 
-На исходной машине при передаче прошли 12 тестов быстрой проверки.
+На RC1.8 ожидается 14 тестов быстрой проверки, на RC1.7 их было 12.
 Явный путь исключает случайный запуск `/usr/bin/polmon-backend` от старого DEB.
 Для автоматических проверок без экрана последнюю команду пропустите.
 
@@ -55,13 +56,14 @@ git diff --check
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q \
   tests/gui/test_scenario_player.py tests/gui/test_topology_studio.py \
   tests/gui/test_vm_page.py tests/gui/test_language.py tests/gui/test_vm_console.py \
-  tests/unit/test_i18n_gates.py tests/unit/test_foundation.py --tb=short
+  tests/unit/test_i18n_gates.py tests/unit/test_foundation.py \
+  tests/unit/test_scenario_replay.py --tb=short
 QT_QPA_PLATFORM=xcb xvfb-run -a .venv/bin/python -m pytest -q tests/gui/test_scenario_player.py
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -m 'not privileged and not performance' -q -ra --tb=short
 .venv/bin/python scripts/check-research.py
 ```
 
-Первые две выборки Qt на RC1.7: 82 и 4 успешных теста соответственно.
+Первые две выборки Qt на RC1.8: 100 и 6 успешных тестов соответственно.
 Вторая выборка пересекается с первой. Полную регрессию и пересчёт исследований
 на новой машине фиксируйте отдельно. Пересчёт архивов не создаёт новые замеры.
 
@@ -71,6 +73,7 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -m 'not privileged and not 
 
 | Файл | SHA-256 |
 |---|---|
+| `polmon-client_1.0.0-rc1.8_amd64.deb` | `4eb2540ab3a05594f887bd9d7e33c13ed7cd3bd1f3a5f9e565d4f841b3ddcf5d` |
 | `polmon-client_1.0.0-rc1.7_amd64.deb` | `c2f813089429d467eacf0f9f24aaab102dbc50d24b8710e4aebf0e454b969c8c` |
 | `polmon-alpine-tools/alpine-tools.qcow2` | `e78fbd23f9036483b8cd7b08a90e646f3ec02701e8c619d506bf9f5c39456cad` |
 
@@ -94,16 +97,16 @@ export POLMON_ALPINE_SHA256=e78fbd23f9036483b8cd7b08a90e646f3ec02701e8c619d506bf
 Проверка имеющегося пакета без установки:
 
 ```bash
-(cd "$HOME/Downloads" && sha256sum -c polmon-client_1.0.0-rc1.7_amd64.deb.sha256)
+(cd "$HOME/Downloads" && sha256sum -c polmon-client_1.0.0-rc1.8_amd64.deb.sha256)
 work=$(mktemp -d)
-dpkg-deb -x "$HOME/Downloads/polmon-client_1.0.0-rc1.7_amd64.deb" "$work"
+dpkg-deb -x "$HOME/Downloads/polmon-client_1.0.0-rc1.8_amd64.deb" "$work"
 client="$work/opt/polmon/polmon-client"
 QT_QPA_PLATFORM=offscreen "$client" --self-test
 QT_QPA_PLATFORM=offscreen "$client" --local-backend-self-test
 "$client" --run-vm bundle-check
 ```
 
-В RC1.7 прошли самопроверка Qt и 12 эталонов. `bundle-check` сверяет образ;
+В RC1.8 прошли самопроверка Qt и 12 эталонов. `bundle-check` сверяет образ;
 `integration_verified: false` означает, что загрузка гостя этим вызовом не проверялась.
 Обновление на исходном компьютере проверяли через симуляцию APT.
 
