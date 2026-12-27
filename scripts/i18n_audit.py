@@ -55,6 +55,7 @@ TEXT_APIS = {
 KEPT_TERMS = {
     "polmon", "polmon-backend", "polmon-client", "L0", "L1", "L2", "TAP", "YAML", "JSON",
     "PCAP", "CSV", "Markdown", "HTTP", "HTTPS", "API", "URL", "IPv4", "IP", "MAC", "ICMP",
+    "DNS", "DHCP",
     "TCP", "ARP", "NAT", "TTL", "EtherType", "Ethernet", "RSS", "CPU", "mCPU", "MiB", "GiB", "KiB",
     "MB", "ms", "s", "min", "m", "h", "B", "Ctrl", "Shift", "Esc", "Return", "Enter", "F1", "F5",
     "Qt",

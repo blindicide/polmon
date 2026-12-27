@@ -25,12 +25,17 @@ KINDS = {
     Experiment.AVAILABILITY: "player.availability",
     Experiment.HTTP: "player.http",
     Experiment.THROUGHPUT: "player.throughput",
+    Experiment.LOSS: "player.loss",
+    Experiment.SLOW_HTTP: "player.slow_http",
+    Experiment.DNS: "player.dns",
 }
 PHASES = {"normal": "player.normal", "impact": "player.impact", "recovery": "player.recovery"}
 OUTCOMES = {
     "reply": "player.reply", "timeout": "player.timeout",
     "ok": "player.ok", "refused": "player.refused",
     "limited": "player.limited", "full": "player.full",
+    "lost": "player.lost", "slow": "player.slow", "fast": "player.fast",
+    "match": "player.match", "mismatch": "player.mismatch",
 }
 COLORS = {"normal": "#54baff", "impact": "#ff9559", "recovery": "#41dbad"}
 
@@ -72,14 +77,24 @@ class ScenarioPlayer(QWidget):
         params = QHBoxLayout()
         layout.addLayout(params)
         self.start, self.duration, self.limit = QSpinBox(), QSpinBox(), QSpinBox()
-        self.limit_label = label("player.limit")
-        for field, key, value in ((self.start, "player.start", 3),
-                                  (self.duration, "player.duration", 4),
-                                  (self.limit, "player.limit", 2)):
-            field.setRange(1, 9 if field is self.limit else 30)
+        self.options = {}
+        for field, key, value, low, high, kind, param in (
+            (self.start, "player.start", 3, 1, 30, None, None),
+            (self.duration, "player.duration", 4, 1, 30, None, None),
+            (self.limit, "player.limit", 2, 1, 9, Experiment.THROUGHPUT, "limit_mbps"),
+            (QSpinBox(), "player.period", 2, 2, 10, Experiment.LOSS, "loss_every"),
+            (QSpinBox(), "player.delay", 250, 11, 999, Experiment.SLOW_HTTP, "response_ms"),
+            (QSpinBox(), "player.octet", 99, 2, 254, Experiment.DNS, "dns_octet"),
+        ):
+            field.setRange(low, high)
             field.setValue(value)
             accessible(field, key)
-            params.addWidget(self.limit_label if field is self.limit else label(key))
+            caption = label(key)
+            if kind:
+                self.options[kind] = (param, field, caption)
+                field.hide()
+                caption.hide()
+            params.addWidget(caption)
             params.addWidget(field)
             field.valueChanged.connect(self.reset)
         params.addStretch()
@@ -164,7 +179,10 @@ class ScenarioPlayer(QWidget):
             self.kind.setCurrentIndex(self.kind.findData(replay.scenario.value))
             self.start.setValue(replay.start_s)
             self.duration.setValue(replay.duration_s)
-            self.limit.setValue(replay.limit_mbps or 2)
+            if replay.scenario in self.options:
+                param, field, _ = self.options[replay.scenario]
+                with QSignalBlocker(field):
+                    field.setValue(getattr(replay, param))
         self._segments()
         self.segment.setCurrentText(replay.network)
 
@@ -188,7 +206,13 @@ class ScenarioPlayer(QWidget):
             self.lab.devices[name].caption.setText(f"{node['class'].upper()} · {address}")
 
     def _result(self, event):
-        return tr(OUTCOMES[event.outcome], rate=event.delivered_mbps)
+        return tr(OUTCOMES[event.outcome], rate=event.delivered_mbps,
+                  delay=getattr(event, "response_ms", None),
+                  address=getattr(event, "answer_ipv4", None))
+
+    def _parameters(self):
+        return {param: field.value() for kind, (param, field, _) in self.options.items()
+                if self.kind.currentData() == kind and kind != Experiment.THROUGHPUT}
 
     def reset(self):
         self.timer.stop()
@@ -197,10 +221,11 @@ class ScenarioPlayer(QWidget):
         self.network = self.segment.currentText()
         self._interfaces()
         kind = Experiment(self.kind.currentData())
-        self.limit.setVisible(kind == Experiment.THROUGHPUT)
-        self.limit_label.setVisible(kind == Experiment.THROUGHPUT)
+        for mode, (_, field, caption) in self.options.items():
+            field.setVisible(kind == mode)
+            caption.setVisible(kind == mode)
         self.events = simulate(kind, self.start.value(), self.duration.value(),
-                               self.limit.value()) if self.network else []
+                               self.limit.value(), **self._parameters()) if self.network else []
         with QSignalBlocker(self.table):
             self.table.clearSelection()
             self.table.setCurrentCell(-1, -1)
@@ -255,7 +280,7 @@ class ScenarioPlayer(QWidget):
         first = self.lab.devices[self.source.currentText()].pos()
         hub = self.lab.hubs[self.network].pos()
         last = self.lab.devices[self.target.currentText()].pos()
-        if not self.events[self.index].reachable:
+        if not self.events[self.index].reachable or self.events[self.index].outcome == "lost":
             last = hub
         elif self.kind.currentData() != Experiment.THROUGHPUT:
             fraction = 1 - abs(2 * fraction - 1)
@@ -303,7 +328,7 @@ class ScenarioPlayer(QWidget):
         for (name, _), edge in self.lab.links.items():
             active = edge.key[0] == self.network and name in (a, b)
             pen = QPen(QColor(color if active else "#8ba0ad"), 4 if active else 2)
-            if active and name == b and event and not event.reachable:
+            if active and name == b and event and (not event.reachable or event.outcome == "lost"):
                 pen.setStyle(Qt.PenStyle.DashLine)
             edge.setPen(pen)
         if not self.events:
@@ -324,6 +349,17 @@ class ScenarioPlayer(QWidget):
         elif self.kind.currentData() == Experiment.THROUGHPUT:
             total = sum(e.delivered_mbps for e in seen)
             self.summary.setText(tr("player.volume", total=total, offered=10 * len(seen)))
+        elif self.kind.currentData() == Experiment.SLOW_HTTP:
+            self.summary.setText(tr("player.timing", peak=max(e.response_ms for e in seen),
+                                    count=sum(e.outcome == "slow" for e in seen)))
+        elif self.kind.currentData() == Experiment.DNS:
+            self.summary.setText(tr("player.answers", domain=event.domain,
+                                    expected=event.expected_ipv4, actual=event.answer_ipv4,
+                                    count=sum(e.outcome == "mismatch" for e in seen)))
+        elif self.kind.currentData() == Experiment.LOSS:
+            lost = sum(e.outcome == "lost" for e in seen)
+            self.summary.setText(tr("player.loss_total", lost=lost, count=len(seen),
+                                    percent=round(100 * lost / len(seen), 1)))
         else:
             success = sum(e.outcome in ("reply", "ok") for e in seen)
             self.summary.setText(tr("player.success", success=success, count=len(seen),
@@ -346,5 +382,6 @@ class ScenarioPlayer(QWidget):
             "network": self.network, "start_s": self.start.value(),
             "duration_s": self.duration.value(),
             "limit_mbps": self.limit.value() if self.kind.currentData() == "throughput" else None,
+            **self._parameters(),
             "events": [asdict(event) for event in self.events],
         }, ensure_ascii=False, indent=2)

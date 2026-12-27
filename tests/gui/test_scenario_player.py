@@ -1,9 +1,41 @@
 import json
 
+import pytest
 from PySide6.QtCore import Qt
 
 from polmon.client.i18n import tr
 from polmon.scenarios.timeline import Experiment, simulate
+
+
+@pytest.mark.parametrize(("kind", "value", "outcome"), [
+    (Experiment.LOSS, 3, "lost"),
+    (Experiment.SLOW_HTTP, 415, "slow"),
+    (Experiment.DNS, 52, "mismatch"),
+])
+def test_extra_models(window, kind, value, outcome):
+    from polmon.scenarios.replay import parse_replay
+
+    window.navigate("topologies")
+    page = window.pages["topologies"]
+    page.new_topology()
+    dialog = page.canvas_dialog
+    dialog.studio.pair.click()
+    dialog.scenarios.click()
+    player = dialog.player
+    player.kind.setCurrentIndex(player.kind.findData(kind.value))
+    param, field, _ = player.options[kind]
+    assert field.isVisible()
+    field.setValue(value)
+    player.slider.setValue(4)
+    assert player.events[player.index].outcome == outcome
+    assert player.summary.text()
+    saved = parse_replay(player.report().encode())
+    assert getattr(saved, param) == value
+    field.setValue(value + 1)
+    player.restore(saved)
+    assert field.value() == value
+    assert player.events[-1].phase == "recovery"
+    dialog.accept()
 
 
 def test_synthetic_timeline_boundaries():
