@@ -5,6 +5,7 @@ import os
 import socket
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 
 import pytest
@@ -54,9 +55,29 @@ def library_session(tmp_path):
         assert proc.returncode == 0
 
 
+def _wait_for_network(peer, ping, start):
+    while time.monotonic() - start < 90:
+        if b"1 packets received" in exchange(peer, ping, b":~#"):
+            return time.monotonic() - start
+        time.sleep(.5)
+    raise TimeoutError("Не получен ответ ICMP после повторного запуска")
+
+
+def _short_transfer(first, second):
+    exchange(first, b"iperf3 -s -1 -B 192.168.239.11", b"Server listening")
+    output = exchange(second, b"iperf3 -c 192.168.239.11 -t 5 -b 1M", b":~#")
+    assert b"receiver" in output and b"error" not in output, output
+    assert b"receiver" in exchange(first, b"", b":~#")
+
+
 @pytest.mark.skipif(os.getenv("POLMON_GUI_KVM") != "1", reason="Требуется KVM")
 @pytest.mark.parametrize("shutdown", ["poweroff", "stop"])
-def test_console_after_power_cycle(tmp_path, shutdown):
+@pytest.mark.parametrize("transfer", [
+    False, pytest.param(True, marks=pytest.mark.skipif(
+        os.getenv("POLMON_GUI_TOOLS") != "1", reason="Требуется образ Alpine Tools"
+    )),
+], ids=["idle", "iperf3"])
+def test_console_after_power_cycle(tmp_path, shutdown, transfer):
     log = tmp_path / "alpha" / "boot.log"
     with library_session(tmp_path) as request:
         for name in ("alpha", "bravo"):
@@ -66,6 +87,8 @@ def test_console_after_power_cycle(tmp_path, shutdown):
             exchange(first, b"echo saved >/root/marker; sync", b":~#")
             ping = b"ping -c 1 -W 1 192.168.239.11"
             assert b"1 packets received" in exchange(second, ping, b":~#")
+            if transfer:
+                _short_transfer(first, second)
             if shutdown == "poweroff":
                 first.sendall(b"poweroff\r")
                 deadline = time.monotonic() + 60
@@ -80,16 +103,19 @@ def test_console_after_power_cycle(tmp_path, shutdown):
             restarted, peer = request("start", "alpha")
             assert peer["tty"] == rows[1]["tty"] and restarted["uuid"] == rows[0]["uuid"]
             print(shutdown, "ttyS1", time.monotonic() - start)
-            try:
-                with login(restarted) as again:
-                    print(shutdown, "login", time.monotonic() - start)
-                    assert b"saved" in exchange(again, b"cat /root/marker", b":~#")
-            except (TimeoutError, ConnectionError):
-                print("ICMP:", exchange(second, ping, b":~#"))
-                print(log.read_text(errors="replace")[-1500:])
-                raise
-            assert b"1 packets received" in exchange(second, ping, b":~#")
-            print(shutdown, "ICMP", time.monotonic() - start)
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                network = pool.submit(_wait_for_network, second, ping, start)
+                try:
+                    with login(restarted) as again:
+                        print(shutdown, "login", time.monotonic() - start)
+                        assert b"saved" in exchange(again, b"cat /root/marker", b":~#")
+                except (TimeoutError, ConnectionError, AssertionError):
+                    print(log.read_text(errors="replace")[-1500:])
+                    if network.done() and network.exception() is None:
+                        print(shutdown, "ICMP", network.result())
+                    raise
+                else:
+                    print(shutdown, "ICMP", network.result())
     assert all(not os.path.exists(row["tty"]) for row in rows)
 
 
