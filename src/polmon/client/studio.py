@@ -499,6 +499,7 @@ class DeviceItem(QGraphicsRectItem):
         label.setBrush(QColor("white"))
         label.setPos(-70, -20)
         kind_label = QGraphicsSimpleTextItem(kind, self)
+        self.caption = kind_label
         kind_label.setBrush(QColor("#b7d4e6"))
         kind_label.setPos(-70, 2)
 

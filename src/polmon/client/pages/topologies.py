@@ -29,6 +29,7 @@ from polmon.client.formatting import format_mebibytes, format_millicores
 from polmon.client.i18n import Msg, bind_fn, bind_tip, tr
 from polmon.client.pages import Context, Page, default_folder, write_document
 from polmon.client.pages.live_lab import LiveLab
+from polmon.client.pages.scenario_player import ScenarioPlayer
 from polmon.client.studio import TopologyStudio, TopologyStudioModel
 from polmon.client.widgets import (
     RAW_ROLE,
@@ -63,18 +64,28 @@ class TopologyEditorDialog(QDialog):
         bar = QHBoxLayout()
         bar.setContentsMargins(10, 6, 10, 0)
         self.launch = primary_button("topologies.deploy", name="launchCanvas")
-        self.simulate = button("vm.model")
-        self.scenarios = button("page.scenarios.title")
+        self.simulate = button("player.path")
+        self.scenarios = button("player.open", name="canvasScenarios")
+        self.back = button("player.back")
+        self.catalog = button("player.catalog")
         self.save = button("editor.save_as", name="saveCanvas")
         self.new = button("studio.new", name="newCanvas")
         bar.addWidget(self.new)
         bar.addWidget(self.save)
+        bar.addWidget(self.back)
         bar.addStretch()
         bar.addWidget(self.launch)
         bar.addWidget(self.simulate)
         bar.addWidget(self.scenarios)
+        bar.addWidget(self.catalog)
         layout.addLayout(bar)
         layout.addWidget(self.studio)
+        self.player = ScenarioPlayer()
+        layout.addWidget(self.player)
+        self.scenarios.clicked.connect(self._playback)
+        self.back.clicked.connect(self.edit)
+        self.finished.connect(self.edit)
+        self.edit()
         self.preview = QDialog(self)
         self.preview.resize(940, 650)
         self.model_view = LiveLab()
@@ -85,6 +96,25 @@ class TopologyEditorDialog(QDialog):
         self.simulate.clicked.connect(self._simulate)
         self.retranslate()
 
+    def _playback(self):
+        self.studio.cancel_link()
+        self.studio.hide()
+        self.player.show()
+        self.back.show()
+        self.scenarios.hide()
+        self.launch.hide()
+        self.simulate.hide()
+        self.player.build(self.studio.model.document)
+
+    def edit(self):
+        self.player.stop()
+        self.player.hide()
+        self.back.hide()
+        self.studio.show()
+        self.scenarios.show()
+        self.launch.show()
+        self.simulate.show()
+
     def _simulate(self) -> None:
         self.model_view.build(self.studio.model.document)
         self.preview.open()
@@ -93,6 +123,7 @@ class TopologyEditorDialog(QDialog):
         self.setWindowTitle(tr("studio.window"))
         self.preview.setWindowTitle(tr("vm.model"))
         self.model_view.retranslate()
+        self.player.retranslate()
         self.studio.retranslate()
 
     def open_centered(self) -> None:
@@ -113,7 +144,9 @@ class TopologyEditorDialog(QDialog):
         QTimer.singleShot(0, self.studio, self.studio.fit)
 
     def reject(self) -> None:
-        if not self.studio.cancel_link():
+        if self.player.isVisible():
+            self.edit()
+        elif not self.studio.cancel_link():
             super().reject()
 
 
@@ -458,8 +491,10 @@ class TopologiesPage(Page):
             QShortcut(QKeySequence.StandardKey.New, self.canvas_dialog, self.new_topology)
             self.canvas_dialog.studio.source_changed.connect(self._studio_edited)
             self.canvas_dialog.launch.clicked.connect(self._launch_canvas)
-            self.canvas_dialog.scenarios.clicked.connect(self.canvas_dialog.accept)
-            self.canvas_dialog.scenarios.clicked.connect(lambda: self.context.navigate("scenarios"))
+            self.canvas_dialog.catalog.clicked.connect(self.canvas_dialog.accept)
+            self.canvas_dialog.catalog.clicked.connect(lambda: self.context.navigate("scenarios"))
+            self.canvas_dialog.player.export.clicked.connect(self._save_timeline)
+        self.canvas_dialog.edit()
         current = self.source()
         if current != self._canvas_source:
             try:
@@ -476,6 +511,13 @@ class TopologiesPage(Page):
         else:
             self.canvas_dialog.studio.fit()
 
+    def _save_timeline(self):
+        player = self.canvas_dialog.player
+        text = player.report()
+        path = self.context.ask_save(self.canvas_dialog, "player.export", "simulation.json", "json")
+        if path:
+            write_document(self, path, text, "report")
+
     def _canvas_actions(self) -> None:
         if self.canvas_dialog is None:
             return
@@ -484,6 +526,7 @@ class TopologiesPage(Page):
             has_nodes and self.session.connected and not self.context.busy
         )
         self.canvas_dialog.simulate.setEnabled(has_nodes)
+        self.canvas_dialog.scenarios.setEnabled(has_nodes)
 
     def _launch_canvas(self) -> None:
         self.canvas_dialog.accept()

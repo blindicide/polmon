@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from polmon.client.i18n import tr
+from polmon.client.i18n import bind, tr
 from polmon.client.widgets import button, label
 
 
@@ -47,11 +47,11 @@ class SerialConsole(QPlainTextEdit):
             Qt.TextInteractionFlag.TextSelectableByKeyboard
             | Qt.TextInteractionFlag.TextSelectableByMouse
         )
-        self.setPlaceholderText(tr("vm.terminal.wait"))
+        bind(self, "setPlaceholderText", "vm.terminal.wait")
         self.setUndoRedoEnabled(False)
         self.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
         self.setMaximumBlockCount(2000)
-        self.setAccessibleName(tr("vm.terminal"))
+        bind(self, "setAccessibleName", "vm.terminal")
         self.sock = None
         self.path = None
         self.timer = QTimer(self)
