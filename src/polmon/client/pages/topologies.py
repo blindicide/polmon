@@ -29,6 +29,7 @@ from polmon.client.errors import error_message, yaml_problem
 from polmon.client.formatting import format_mebibytes, format_millicores
 from polmon.client.i18n import Msg, bind_fn, bind_tip, tr
 from polmon.client.pages import Context, Page, default_folder, write_document
+from polmon.client.pages.incident_review import IncidentReview
 from polmon.client.pages.live_lab import LiveLab
 from polmon.client.pages.scenario_player import ScenarioPlayer
 from polmon.client.studio import TopologyStudio, TopologyStudioModel
@@ -69,12 +70,14 @@ class TopologyEditorDialog(QDialog):
         self.simulate = button("player.path")
         self.scenarios = button("player.open", name="canvasScenarios")
         self.back = button("player.back")
+        self.review_button = primary_button("review.open", name="incidentReview")
         self.catalog = button("player.catalog")
         self.save = button("editor.save_as", name="saveCanvas")
         self.new = button("studio.new", name="newCanvas")
         bar.addWidget(self.new)
         bar.addWidget(self.save)
         bar.addWidget(self.back)
+        bar.addWidget(self.review_button)
         bar.addStretch()
         bar.addWidget(self.launch)
         bar.addWidget(self.simulate)
@@ -83,6 +86,13 @@ class TopologyEditorDialog(QDialog):
         layout.addLayout(bar)
         layout.addWidget(self.studio)
         self.player = ScenarioPlayer()
+        self.review = IncidentReview(self)
+        self.review_button.clicked.connect(lambda: self.review.begin(self.player))
+        self.player.segment.currentIndexChanged.connect(
+            lambda index: self.review_button.setEnabled(index >= 0)
+        )
+        self.player.source.currentIndexChanged.connect(self._review_state)
+        self.player.target.currentIndexChanged.connect(self._review_state)
         layout.addWidget(self.player)
         self.scenarios.clicked.connect(self._playback)
         self.back.clicked.connect(self.edit)
@@ -108,11 +118,17 @@ class TopologyEditorDialog(QDialog):
         self.launch.hide()
         self.simulate.hide()
         self.player.build(self.studio.model.document)
+        self.review_button.show()
+        self._review_state()
+
+    def _review_state(self):
+        self.review_button.setEnabled(bool(self.player.network))
 
     def edit(self):
         self.player.stop()
         self.player.hide()
         self.back.hide()
+        self.review_button.hide()
         self.studio.show()
         self.save.show()
         self.scenarios.show()
@@ -128,6 +144,7 @@ class TopologyEditorDialog(QDialog):
         self.preview.setWindowTitle(tr("vm.model"))
         self.model_view.retranslate()
         self.player.retranslate()
+        self.review.retranslate()
         self.studio.retranslate()
 
     def open_centered(self) -> None:
@@ -499,6 +516,7 @@ class TopologiesPage(Page):
             self.canvas_dialog.catalog.clicked.connect(lambda: self.context.navigate("scenarios"))
             self.canvas_dialog.player.export.clicked.connect(self._save_timeline)
             self.canvas_dialog.player.load.clicked.connect(self._open_timeline)
+            self.canvas_dialog.review.export_requested.connect(self._save_review)
         self.canvas_dialog.edit()
         current = self.source()
         if current != self._canvas_source:
@@ -528,6 +546,14 @@ class TopologiesPage(Page):
             QMessageBox.warning(self.canvas_dialog, tr("player.load"), tr("player.invalid"))
             return
         player.restore(replay)
+        self.canvas_dialog._review_state()
+
+    def _save_review(self):
+        review = self.canvas_dialog.review
+        path = self.context.ask_save(review, "review.export",
+                                     f"study-{review.kind.currentData()}.json", "json")
+        if path:
+            write_document(self, path, review.report(), "report")
 
     def _save_timeline(self):
         player = self.canvas_dialog.player
