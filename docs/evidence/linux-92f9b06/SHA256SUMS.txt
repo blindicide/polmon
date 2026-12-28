@@ -1,0 +1,7 @@
+7b3e5aaa4d04268284a585ae5055f4003f30270d313cf37c46408cb248c81720  dist/polmon-1.0.0-rc1.9-linux-x64.tar.gz
+8e783e5dafa160b337dc760341130b94684b3db24240af1aff19c3ceb3cb04b6  dist/polmon-client_1.0.0-rc1.9_amd64.deb
+e74c94edada6702d1f59e4da4f592ebc009ef272c9de4df4803279aacc1f96f3  dist/polmon-client-1.0.0-rc1.9-1.x86_64.rpm
+1b36e56ad911665f3ee0fee5aca08e7d34c06f95ae4fc86cbe7201e3f4d98add  wheels/polmon-1.0.0rc1.post9-py3-none-any.whl
+a167b046b78d3375895c94552f3984d6e007dbcfaab51874b306845e8c2485b9  wheels/polmon_l1_vm-0.1.7-py3-none-any.whl
+2897167e3376abf0d82ae5ff67793d3de5f49dcb189b81af3a6a1cd283c079d5  previous/polmon-client-0.7.2-1.x86_64.rpm
+a0558c0e49682f7e1617d82137c14c9991a3ec02e196cffc68a69b1e4fe44315  previous/polmon-client_0.7.2_amd64.deb

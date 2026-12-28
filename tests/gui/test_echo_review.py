@@ -48,6 +48,25 @@ def test_observations_and_export(window, tmp_path, monkeypatch):
     dialog.accept()
 
 
+def test_isolated_exchange(window):
+    root = Path("docs/evidence/linux-92f9b06/f04")
+    page = window.pages["topologies"]
+    page.set_source((root / "l0.yml").read_text(), "l0.yml")
+    page.open_canvas()
+    dialog = page.canvas_dialog
+    dialog.simulate.click()
+    view = dialog.echo
+    for language in ("ru", "en"):
+        window.set_language(language)
+        for node in range(1, 4):
+            view.restore(root / f"node-{node:03}.json")
+            assert view.data["comparison"] == {"l0": "match", "l1": "match", "l2": "missing"}
+            assert view.data["reference_match"]
+            assert len(view.data["frames"]) == (4 if node < 3 else 0)
+    dialog.preview.close()
+    dialog.accept()
+
+
 def test_historical_three_level_comparison(window):
     root = Path("docs/evidence/paired-laptop")
     page = window.pages["topologies"]

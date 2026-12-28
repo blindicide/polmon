@@ -1,0 +1,1370 @@
+{
+  "complete": true,
+  "groups": [
+    {
+      "excluded_cleanup_repeats": [],
+      "included": 10,
+      "metrics": {
+        "cpu_utilization_percent": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.6388880252465804,
+              0.6918648614175287
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.7468838180992479,
+            "mean": 0.6636048455383596,
+            "median": 0.6560856640845514,
+            "minimum": 0.6149712167852863,
+            "n": 10,
+            "p95": 0.727207204670823,
+            "p99": 0.7429484954135629,
+            "stdev": 0.043083695086972504
+          }
+        },
+        "creation_seconds": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.00013030443573370577,
+              0.00015614814357832075
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.00017061084508895874,
+            "mean": 0.00014273161068558692,
+            "median": 0.0001444350928068161,
+            "minimum": 0.0001158369705080986,
+            "n": 10,
+            "p95": 0.0001685463823378086,
+            "p99": 0.00017019795253872872,
+            "stdev": 2.1294090895141738e-05
+          }
+        },
+        "frame_bytes_per_second": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              1494860.5726940152,
+              1622337.639346041
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 1707876.072037298,
+            "mean": 1559307.3019297514,
+            "median": 1578007.5292813072,
+            "minimum": 1373515.085566651,
+            "n": 10,
+            "p95": 1687008.7893726127,
+            "p99": 1703702.615504361,
+            "stdev": 104322.87971145184
+          }
+        },
+        "idle_cpu_seconds": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              5.27540599999992e-05,
+              6.224445750000272e-05
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 6.676999999999378e-05,
+            "mean": 5.7693799999999905e-05,
+            "median": 6.074150000000278e-05,
+            "minimum": 4.1072000000003106e-05,
+            "n": 10,
+            "p95": 6.635599999999936e-05,
+            "p99": 6.66871999999949e-05,
+            "stdev": 7.925137191942791e-06
+          }
+        },
+        "incremental_memory_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              16384.0,
+              16384.0
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 16384,
+            "mean": 16384.0,
+            "median": 16384.0,
+            "minimum": 16384,
+            "n": 10,
+            "p95": 16384.0,
+            "p99": 16384.0,
+            "stdev": 0.0
+          }
+        },
+        "latency_p50_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.061635770834982395,
+              0.07016295567154884
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.07440382614731789,
+            "mean": 0.06598350591957569,
+            "median": 0.0685802660882473,
+            "minimum": 0.05356082692742348,
+            "n": 10,
+            "p95": 0.07331250235438347,
+            "p99": 0.074185561388731,
+            "stdev": 0.007086958754499652
+          }
+        },
+        "latency_p95_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.34653358277864754,
+              0.4039703239686787
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.4535322077572346,
+            "mean": 0.3739966079592705,
+            "median": 0.3737399820238352,
+            "minimum": 0.32011838629841805,
+            "n": 10,
+            "p95": 0.43792468495666975,
+            "p99": 0.4504107031971216,
+            "stdev": 0.046251691438094295
+          }
+        },
+        "packet_loss_percent": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.0,
+              0.0
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "median": 0.0,
+            "minimum": 0.0,
+            "n": 10,
+            "p95": 0.0,
+            "p99": 0.0,
+            "stdev": 0.0
+          }
+        },
+        "peak_incremental_memory_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              20480.0,
+              21708.8
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 24576,
+            "mean": 20889.6,
+            "median": 20480.0,
+            "minimum": 20480,
+            "n": 10,
+            "p95": 22732.799999999996,
+            "p99": 24207.36,
+            "stdev": 1295.2689296049682
+          }
+        },
+        "python_heap_bytes_per_endpoint": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              3004.08,
+              3004.2
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 3004.2,
+            "mean": 3004.16,
+            "median": 3004.2,
+            "minimum": 3003.8,
+            "n": 10,
+            "p95": 3004.2,
+            "p99": 3004.2,
+            "stdev": 0.12649110640662012
+          }
+        },
+        "python_heap_deployed_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              30040.8,
+              30042.0
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 30042,
+            "mean": 30041.6,
+            "median": 30042.0,
+            "minimum": 30038,
+            "n": 10,
+            "p95": 30042.0,
+            "p99": 30042.0,
+            "stdev": 1.2649110640673518
+          }
+        },
+        "teardown_seconds": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              5.5288274306803946e-05,
+              5.991890444420278e-05
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 6.597023457288742e-05,
+            "mean": 5.7414034381508826e-05,
+            "median": 5.7042110711336136e-05,
+            "minimum": 5.2051153033971786e-05,
+            "n": 10,
+            "p95": 6.33703777566552e-05,
+            "p99": 6.545026320964098e-05,
+            "stdev": 3.816198773561856e-06
+          }
+        },
+        "traffic_cpu_microseconds_per_echo": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              85.57993708333274,
+              93.16448916666589
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 100.72344444444431,
+            "mean": 89.13209999999958,
+            "median": 87.72644444444437,
+            "minimum": 81.02833333333312,
+            "n": 10,
+            "p95": 99.58251944444393,
+            "p99": 100.49525944444423,
+            "stdev": 6.194148419976276
+          }
+        },
+        "warm_jitter_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.00504584881127812,
+              0.010554325563134626
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.01644546864554286,
+            "mean": 0.00758051173761487,
+            "median": 0.006403570296242833,
+            "minimum": 0.0019025756046175957,
+            "n": 10,
+            "p95": 0.015475446707569061,
+            "p99": 0.0162514642579481,
+            "stdev": 0.004515814247163606
+          }
+        }
+      },
+      "size": {
+        "endpoint_count": 10
+      },
+      "unrecorded": 0
+    },
+    {
+      "excluded_cleanup_repeats": [],
+      "included": 10,
+      "metrics": {
+        "cpu_utilization_percent": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              1.060815030139231,
+              1.1285812544953824
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 1.1953062006618325,
+            "mean": 1.092318887251512,
+            "median": 1.0757605099833354,
+            "minimum": 1.032814035825826,
+            "n": 10,
+            "p95": 1.1740303086102728,
+            "p99": 1.1910510222515205,
+            "stdev": 0.05408011514511555
+          }
+        },
+        "creation_seconds": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.00023404506850056348,
+              0.00026281528407707806
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.0002860170789062977,
+            "mean": 0.00024793716147542,
+            "median": 0.00024896999821066856,
+            "minimum": 0.00021506799384951591,
+            "n": 10,
+            "p95": 0.00028078844770789145,
+            "p99": 0.0002849713526666164,
+            "stdev": 2.3190105857531945e-05
+          }
+        },
+        "frame_bytes_per_second": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              1854845.965940765,
+              2005018.0920953837
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 2062877.9358232329,
+            "mean": 1932659.9521099788,
+            "median": 1979738.4663127784,
+            "minimum": 1687068.1347948415,
+            "n": 10,
+            "p95": 2049607.3287911778,
+            "p99": 2060223.8144168218,
+            "stdev": 127160.79468857178
+          }
+        },
+        "idle_cpu_seconds": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              4.964629750000261e-05,
+              7.06930025000036e-05
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 9.184800000000548e-05,
+            "mean": 5.9441200000004414e-05,
+            "median": 5.643000000001008e-05,
+            "minimum": 4.1943000000016495e-05,
+            "n": 10,
+            "p95": 8.56690499999979e-05,
+            "p99": 9.061221000000396e-05,
+            "stdev": 1.7091457260538935e-05
+          }
+        },
+        "incremental_memory_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              32768.0,
+              32768.0
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 32768,
+            "mean": 32768.0,
+            "median": 32768.0,
+            "minimum": 32768,
+            "n": 10,
+            "p95": 32768.0,
+            "p99": 32768.0,
+            "stdev": 0.0
+          }
+        },
+        "latency_p50_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.05980165675282478,
+              0.06691386341117322
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.07177982479333878,
+            "mean": 0.06352392956614494,
+            "median": 0.06412342190742493,
+            "minimum": 0.051076989620923996,
+            "n": 10,
+            "p95": 0.07069814018905163,
+            "p99": 0.07156348787248135,
+            "stdev": 0.005760638493591721
+          }
+        },
+        "latency_p95_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.10966039495542645,
+              0.14048411161638796
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.18211780115962029,
+            "mean": 0.12302938848733902,
+            "median": 0.11506048031151295,
+            "minimum": 0.10049203410744667,
+            "n": 10,
+            "p95": 0.16325621400028462,
+            "p99": 0.17834548372775316,
+            "stdev": 0.02493305020317918
+          }
+        },
+        "packet_loss_percent": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.0,
+              0.0
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "median": 0.0,
+            "minimum": 0.0,
+            "n": 10,
+            "p95": 0.0,
+            "p99": 0.0,
+            "stdev": 0.0
+          }
+        },
+        "peak_incremental_memory_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              63078.4,
+              65536.0
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 65536,
+            "mean": 64307.2,
+            "median": 65536.0,
+            "minimum": 61440,
+            "n": 10,
+            "p95": 65536.0,
+            "p99": 65536.0,
+            "stdev": 1978.555971746398
+          }
+        },
+        "python_heap_bytes_per_endpoint": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              3019.504,
+              3019.6
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 3019.6,
+            "mean": 3019.552,
+            "median": 3019.6,
+            "minimum": 3019.44,
+            "n": 10,
+            "p95": 3019.6,
+            "p99": 3019.6,
+            "stdev": 0.07728734264627338
+          }
+        },
+        "python_heap_deployed_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              75487.6,
+              75490.0
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 75490,
+            "mean": 75488.8,
+            "median": 75490.0,
+            "minimum": 75486,
+            "n": 10,
+            "p95": 75490.0,
+            "p99": 75490.0,
+            "stdev": 1.9321835661585918
+          }
+        },
+        "teardown_seconds": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              7.109121652320028e-05,
+              8.24689632281661e-05
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 9.618699550628662e-05,
+            "mean": 7.618819363415241e-05,
+            "median": 7.427390664815903e-05,
+            "minimum": 6.608106195926666e-05,
+            "n": 10,
+            "p95": 9.210815187543629e-05,
+            "p99": 9.537122678011656e-05,
+            "stdev": 9.223874137879209e-06
+          }
+        },
+        "traffic_cpu_microseconds_per_echo": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              69.00294380208317,
+              75.1543486458334
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 81.94137500000011,
+            "mean": 71.78111249999998,
+            "median": 69.70134374999995,
+            "minimum": 66.97447916666673,
+            "n": 10,
+            "p95": 79.83952812500027,
+            "p99": 81.52100562500014,
+            "stdev": 5.029985502044007
+          }
+        },
+        "warm_jitter_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.004402845591792594,
+              0.007864762320304693
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.010627342145080152,
+            "mean": 0.00605942762416342,
+            "median": 0.006144441178311472,
+            "minimum": 0.002190835126068281,
+            "n": 10,
+            "p95": 0.010115900279387182,
+            "p99": 0.010525053771941559,
+            "stdev": 0.002783892674576647
+          }
+        }
+      },
+      "size": {
+        "endpoint_count": 25
+      },
+      "unrecorded": 0
+    },
+    {
+      "excluded_cleanup_repeats": [],
+      "included": 10,
+      "metrics": {
+        "cpu_utilization_percent": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              1.911699004467415,
+              2.4066185252373087
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 2.7889992354070676,
+            "mean": 2.1491277508295084,
+            "median": 1.983636230641206,
+            "minimum": 1.7332068978959976,
+            "n": 10,
+            "p95": 2.6959970774579975,
+            "p99": 2.770398803817254,
+            "stdev": 0.39240674316914337
+          }
+        },
+        "creation_seconds": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.00040428575011901556,
+              0.0005057279043830931
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.00067889504134655,
+            "mean": 0.0004438009113073349,
+            "median": 0.0004172965418547392,
+            "minimum": 0.0003824131563305855,
+            "n": 10,
+            "p95": 0.0005809606751427052,
+            "p99": 0.0006593081681057811,
+            "stdev": 8.65933149801641e-05
+          }
+        },
+        "frame_bytes_per_second": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              1503787.6009193324,
+              1969277.2801719839
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 2131655.2722168523,
+            "mean": 1739331.8806138798,
+            "median": 1944188.6527949222,
+            "minimum": 1166563.9193993306,
+            "n": 10,
+            "p95": 2099042.358220946,
+            "p99": 2125132.689417671,
+            "stdev": 385665.2358345263
+          }
+        },
+        "idle_cpu_seconds": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              5.061856750000142e-05,
+              5.8307834999990554e-05
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 6.295500000000342e-05,
+            "mean": 5.445999999999784e-05,
+            "median": 5.6294999999997875e-05,
+            "minimum": 4.408699999999821e-05,
+            "n": 10,
+            "p95": 6.167024999999271e-05,
+            "p99": 6.269805000000128e-05,
+            "stdev": 6.420308196128154e-06
+          }
+        },
+        "incremental_memory_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              88883.2,
+              90112.0
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 90112,
+            "mean": 89702.4,
+            "median": 90112.0,
+            "minimum": 86016,
+            "n": 10,
+            "p95": 90112.0,
+            "p99": 90112.0,
+            "stdev": 1295.2689296049682
+          }
+        },
+        "latency_p50_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.06785913836210966,
+              0.09233130258508022
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.10931724682450294,
+            "mean": 0.07961438968777657,
+            "median": 0.06871437653899193,
+            "minimum": 0.05649542436003685,
+            "n": 10,
+            "p95": 0.10760440491139889,
+            "p99": 0.10897467844188213,
+            "stdev": 0.019628177306520948
+          }
+        },
+        "latency_p95_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.10687531670555472,
+              0.14622526825405655
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.17111189663410187,
+            "mean": 0.1255605835467577,
+            "median": 0.11785980314016342,
+            "minimum": 0.090728048235178,
+            "n": 10,
+            "p95": 0.1682000234723091,
+            "p99": 0.17052952200174332,
+            "stdev": 0.03151272819769272
+          }
+        },
+        "packet_loss_percent": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.0,
+              0.0
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "median": 0.0,
+            "minimum": 0.0,
+            "n": 10,
+            "p95": 0.0,
+            "p99": 0.0,
+            "stdev": 0.0
+          }
+        },
+        "peak_incremental_memory_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              163840.0,
+              163840.0
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 163840,
+            "mean": 163840.0,
+            "median": 163840.0,
+            "minimum": 163840,
+            "n": 10,
+            "p95": 163840.0,
+            "p99": 163840.0,
+            "stdev": 0.0
+          }
+        },
+        "python_heap_bytes_per_endpoint": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              2880.9440000000004,
+              2880.9919999999997
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 2881.0,
+            "mean": 2880.968,
+            "median": 2881.0,
+            "minimum": 2880.92,
+            "n": 10,
+            "p95": 2881.0,
+            "p99": 2881.0,
+            "stdev": 0.041311822359508206
+          }
+        },
+        "python_heap_deployed_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              144047.2,
+              144049.6
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 144050,
+            "mean": 144048.4,
+            "median": 144050.0,
+            "minimum": 144046,
+            "n": 10,
+            "p95": 144050.0,
+            "p99": 144050.0,
+            "stdev": 2.0655911179772892
+          }
+        },
+        "teardown_seconds": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              9.381318581290543e-05,
+              0.00012675306294113398
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.00016944808885455132,
+            "mean": 0.0001085012685507536,
+            "median": 0.0001037726178765297,
+            "minimum": 7.954100146889687e-05,
+            "n": 10,
+            "p95": 0.00014881603419780726,
+            "p99": 0.00016532167792320253,
+            "stdev": 2.6748714170192194e-05
+          }
+        },
+        "traffic_cpu_microseconds_per_echo": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              71.21168999999995,
+              97.14755380102045
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 118.3609897959186,
+            "mean": 83.46686938775511,
+            "median": 71.06880612244908,
+            "minimum": 64.78635714285703,
+            "n": 10,
+            "p95": 114.07588316326542,
+            "p99": 117.50396846938797,
+            "stdev": 20.68403918180622
+          }
+        },
+        "warm_jitter_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.0047435717230352266,
+              0.006979553412141588
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.008051652306069931,
+            "mean": 0.005878933006897569,
+            "median": 0.006527596269734204,
+            "minimum": 0.0026301713660359383,
+            "n": 10,
+            "p95": 0.007813322493651262,
+            "p99": 0.008003986343586197,
+            "stdev": 0.0018402469547870494
+          }
+        }
+      },
+      "size": {
+        "endpoint_count": 50
+      },
+      "unrecorded": 0
+    },
+    {
+      "excluded_cleanup_repeats": [],
+      "included": 10,
+      "metrics": {
+        "cpu_utilization_percent": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              3.4329583584573613,
+              3.9740708816302255
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 4.772484945418869,
+            "mean": 3.6560559237744554,
+            "median": 3.5435725396579847,
+            "minimum": 3.296036537791446,
+            "n": 10,
+            "p95": 4.391855584905248,
+            "p99": 4.696359073316145,
+            "stdev": 0.4400060949076848
+          }
+        },
+        "creation_seconds": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.0007631464407313615,
+              0.0009152461111079901
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.0010917452163994312,
+            "mean": 0.0008324213791638613,
+            "median": 0.0007688126061111689,
+            "minimum": 0.000731815118342638,
+            "n": 10,
+            "p95": 0.0010390634881332515,
+            "p99": 0.0010812088707461954,
+            "stdev": 0.00012305652818104718
+          }
+        },
+        "frame_bytes_per_second": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              1694654.0414052894,
+              1974676.4501619523
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 2052187.0339243743,
+            "mean": 1849183.9670750909,
+            "median": 1935155.0176684759,
+            "minimum": 1282298.074455349,
+            "n": 10,
+            "p95": 2044053.3233563185,
+            "p99": 2050560.291810763,
+            "stdev": 235349.21414274396
+          }
+        },
+        "idle_cpu_seconds": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              5.238412500000199e-05,
+              6.0797610000008067e-05
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 7.250899999999838e-05,
+            "mean": 5.608450000000598e-05,
+            "median": 5.4593000000005554e-05,
+            "minimum": 4.841299999999715e-05,
+            "n": 10,
+            "p95": 6.673145000000434e-05,
+            "p99": 7.135348999999958e-05,
+            "stdev": 6.893639229997975e-06
+          }
+        },
+        "incremental_memory_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              226918.4,
+              229376.0
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 229376,
+            "mean": 228147.2,
+            "median": 229376.0,
+            "minimum": 225280,
+            "n": 10,
+            "p95": 229376.0,
+            "p99": 229376.0,
+            "stdev": 1978.555971746398
+          }
+        },
+        "latency_p50_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.07131563732400537,
+              0.08431225549429655
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.10924600064754486,
+            "mean": 0.07609901949763298,
+            "median": 0.07203477434813976,
+            "minimum": 0.06941612809896469,
+            "n": 10,
+            "p95": 0.0955992145463824,
+            "p99": 0.10651664342731237,
+            "stdev": 0.01191089107262963
+          }
+        },
+        "latency_p95_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.10528289130888879,
+              0.12987524969503284
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.15237275511026382,
+            "mean": 0.11675488203763962,
+            "median": 0.1164476852864027,
+            "minimum": 0.09453296661376953,
+            "n": 10,
+            "p95": 0.14565256424248216,
+            "p99": 0.1510287169367075,
+            "stdev": 0.02010309068483974
+          }
+        },
+        "packet_loss_percent": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.0,
+              0.0
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "median": 0.0,
+            "minimum": 0.0,
+            "n": 10,
+            "p95": 0.0,
+            "p99": 0.0,
+            "stdev": 0.0
+          }
+        },
+        "peak_incremental_memory_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              377651.2,
+              380928.0
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 380928,
+            "mean": 379289.6,
+            "median": 380928.0,
+            "minimum": 372736,
+            "n": 10,
+            "p95": 380928.0,
+            "p99": 380928.0,
+            "stdev": 2863.9473614032936
+          }
+        },
+        "python_heap_bytes_per_endpoint": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              2985.072,
+              2985.1040000000003
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 2985.12,
+            "mean": 2985.0879999999997,
+            "median": 2985.08,
+            "minimum": 2985.04,
+            "n": 10,
+            "p95": 2985.12,
+            "p99": 2985.12,
+            "stdev": 0.025298221281324026
+          }
+        },
+        "python_heap_deployed_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              298507.2,
+              298510.4
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 298512,
+            "mean": 298508.8,
+            "median": 298508.0,
+            "minimum": 298504,
+            "n": 10,
+            "p95": 298512.0,
+            "p99": 298512.0,
+            "stdev": 2.5298221281347035
+          }
+        },
+        "teardown_seconds": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.0001343294349499047,
+              0.00016171543044038117
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.00018835579976439476,
+            "mean": 0.00014732242561876774,
+            "median": 0.00014633755199611187,
+            "minimum": 0.00011916086077690125,
+            "n": 10,
+            "p95": 0.0001799558755010366,
+            "p99": 0.00018667581491172314,
+            "stdev": 2.2114875040367902e-05
+          }
+        },
+        "traffic_cpu_microseconds_per_echo": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              70.01854175505046,
+              84.68859280303029
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 107.11670202020191,
+            "mean": 75.93364848484848,
+            "median": 71.25408838383838,
+            "minimum": 67.2729797979798,
+            "n": 10,
+            "p95": 94.83177702020195,
+            "p99": 104.65971702020192,
+            "stdev": 12.005572196557699
+          }
+        },
+        "warm_jitter_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.0042502172600135816,
+              0.006455522973793653
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.007928377587576302,
+            "mean": 0.005288604095730246,
+            "median": 0.004761916471227091,
+            "minimum": 0.0032414207044912844,
+            "n": 10,
+            "p95": 0.0077615841291844845,
+            "p99": 0.00789501889589794,
+            "stdev": 0.001766797001050107
+          }
+        }
+      },
+      "size": {
+        "endpoint_count": 100
+      },
+      "unrecorded": 0
+    },
+    {
+      "excluded_cleanup_repeats": [],
+      "included": 10,
+      "metrics": {
+        "cpu_utilization_percent": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              8.958927514289893,
+              9.607642070091366
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 10.125953635575373,
+            "mean": 9.27669363219081,
+            "median": 9.363328574270895,
+            "minimum": 8.462785640831871,
+            "n": 10,
+            "p95": 9.96409707886553,
+            "p99": 10.093582324233404,
+            "stdev": 0.5240336023507985
+          }
+        },
+        "creation_seconds": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.0026244594831950963,
+              0.0028345442947465926
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.0031276647932827473,
+            "mean": 0.002717597084119916,
+            "median": 0.002673978451639414,
+            "minimum": 0.0025311969220638275,
+            "n": 10,
+            "p95": 0.0029790010536089534,
+            "p99": 0.0030979320453479887,
+            "stdev": 0.0001726365326862711
+          }
+        },
+        "frame_bytes_per_second": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              1532036.6792633096,
+              1680001.052723467
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 1781829.9013976634,
+            "mean": 1603993.362438683,
+            "median": 1586636.110352729,
+            "minimum": 1418842.0195301378,
+            "n": 10,
+            "p95": 1761132.2839584365,
+            "p99": 1777690.377909818,
+            "stdev": 117554.31422935604
+          }
+        },
+        "idle_cpu_seconds": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              5.229513000000484e-05,
+              6.896064250000652e-05
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 8.984500000000506e-05,
+            "mean": 5.975440000000609e-05,
+            "median": 5.61445000000077e-05,
+            "minimum": 4.2583000000012694e-05,
+            "n": 10,
+            "p95": 8.238625000000913e-05,
+            "p99": 8.835325000000588e-05,
+            "stdev": 1.3550158959296139e-05
+          }
+        },
+        "incremental_memory_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              655360.0,
+              657408.0
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 659456,
+            "mean": 656179.2,
+            "median": 655360.0,
+            "minimum": 655360,
+            "n": 10,
+            "p95": 659456.0,
+            "p99": 659456.0,
+            "stdev": 1727.0252394732909
+          }
+        },
+        "latency_p50_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.08154422277584672,
+              0.08686960907652974
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.0890260562300682,
+            "mean": 0.0841842032968998,
+            "median": 0.08488912135362625,
+            "minimum": 0.0776480883359909,
+            "n": 10,
+            "p95": 0.0890170456841588,
+            "p99": 0.08902425412088633,
+            "stdev": 0.00434222012879367
+          }
+        },
+        "latency_p95_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.11607301770709455,
+              0.1411695999559015
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.16376888379454613,
+            "mean": 0.12809308245778084,
+            "median": 0.12610130943357944,
+            "minimum": 0.1012459397315979,
+            "n": 10,
+            "p95": 0.15675616450607774,
+            "p99": 0.16236633993685246,
+            "stdev": 0.02022027999495393
+          }
+        },
+        "packet_loss_percent": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.0,
+              0.0
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "median": 0.0,
+            "minimum": 0.0,
+            "n": 10,
+            "p95": 0.0,
+            "p99": 0.0,
+            "stdev": 0.0
+          }
+        },
+        "peak_incremental_memory_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              1031372.8,
+              1034649.6
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 1036288,
+            "mean": 1033011.2,
+            "median": 1032192.0,
+            "minimum": 1028096,
+            "n": 10,
+            "p95": 1036288.0,
+            "p99": 1036288.0,
+            "stdev": 2590.5378592099364
+          }
+        },
+        "python_heap_bytes_per_endpoint": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              2799.7904000000003,
+              2799.8192
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 2799.832,
+            "mean": 2799.8064,
+            "median": 2799.816,
+            "minimum": 2799.752,
+            "n": 10,
+            "p95": 2799.832,
+            "p99": 2799.832,
+            "stdev": 0.02408872488661767
+          }
+        },
+        "python_heap_deployed_bytes": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              699947.6,
+              699954.8
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 699958,
+            "mean": 699951.6,
+            "median": 699954.0,
+            "minimum": 699938,
+            "n": 10,
+            "p95": 699958.0,
+            "p99": 699958.0,
+            "stdev": 6.022181221672648
+          }
+        },
+        "teardown_seconds": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.00026265688589774075,
+              0.00031081159133464095
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.00034788111224770546,
+            "mean": 0.0002851632423698902,
+            "median": 0.00027443794533610344,
+            "minimum": 0.0002371617592871189,
+            "n": 10,
+            "p95": 0.00034097589086741205,
+            "p99": 0.0003465000679716468,
+            "stdev": 3.8615200580673614e-05
+          }
+        },
+        "traffic_cpu_microseconds_per_echo": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              82.45014231927713,
+              90.46932878514055
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 97.27642771084336,
+            "mean": 86.3873544176707,
+            "median": 87.01953815261044,
+            "minimum": 77.18386546184746,
+            "n": 10,
+            "p95": 95.3121903614458,
+            "p99": 96.88358024096385,
+            "stdev": 6.401000560202343
+          }
+        },
+        "warm_jitter_ms": {
+          "missing": 0,
+          "statistics": {
+            "bootstrap_mean_ci95": [
+              0.0050595965219526395,
+              0.007736257295266936
+            ],
+            "bootstrap_seed": 51001,
+            "maximum": 0.009692076879042772,
+            "mean": 0.00638174167233369,
+            "median": 0.006650986653121729,
+            "minimum": 0.003269943033134745,
+            "n": 10,
+            "p95": 0.009070752252404005,
+            "p99": 0.00956781195371502,
+            "stdev": 0.0021974635015961966
+          }
+        }
+      },
+      "size": {
+        "endpoint_count": 250
+      },
+      "unrecorded": 0
+    }
+  ],
+  "manifest": {
+    "benchmark": "l0",
+    "error": null,
+    "finished_at": "2026-12-28T03:50:25.123957+00:00",
+    "hardware": {
+      "architecture": "x86_64",
+      "available_memory_bytes_at_start": 4247666688,
+      "cpu_model": "AMD EPYC 9354 32-Core Processor",
+      "kernel": "6.8.0-151-generic",
+      "logical_cpu_count": 4,
+      "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+      "python": "3.12.3",
+      "swap_used_bytes_at_start": 2142760960,
+      "total_memory_bytes": 8328306688,
+      "total_swap_bytes": 6311628800
+    },
+    "limitations": [
+      "Synthetic L0 endpoints are lightweight protocol state in one shared process; they are not equivalent to Linux namespaces (L1) or virtual machines (L2) and are never compared as such.",
+      "Latency is in-process protocol-engine time (frame encode, validate, dispatch) and excludes kernel, driver, and physical network latency.",
+      "Each run executes in a fresh interpreter; incremental memory is RSS after deployment minus RSS before topology construction, and peak is VmHWM minus that baseline. Allocator page granularity makes very small deltas coarse.",
+      "CPU utilisation is process CPU time divided by wall time for the whole run on a shared host."
+    ],
+    "limits": {
+      "max_endpoints": 250,
+      "max_incremental_memory_mb": 512,
+      "max_namespaces": 0,
+      "max_run_seconds": 120.0,
+      "memory_reserve_mb": 256
+    },
+    "polmon_version": "1.0.0-rc1.9",
+    "schema_version": 2,
+    "source": {
+      "commit": "92f9b0622742cf252334d93cec0291cbbd3b619f",
+      "dirty": false,
+      "python_tree_sha256": "fca766a9e980643ba220bd10e4afb4c55a840d711cce71f744d9d786d0573da0"
+    },
+    "started_at": "2026-12-28T03:49:48.394150+00:00",
+    "status": "complete",
+    "workload": {
+      "endpoint_counts": [
+        10,
+        25,
+        50,
+        100,
+        250
+      ],
+      "fidelity": "L0 synthetic endpoints sharing one Python process",
+      "idle_seconds_per_run": 0.5,
+      "isolation": "one fresh Python process per run",
+      "repeats": 10,
+      "settle_seconds_between_runs": 0.0,
+      "traffic": "two rounds of one ICMP echo from the first endpoint to every other endpoint (round 1 resolves ARP, round 2 uses the ARP cache)"
+    }
+  },
+  "sha256": "90218bfb5d984a246860d8fddd6421d736714bb3fa772143934b27a38ed55b64"
+}

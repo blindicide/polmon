@@ -1,0 +1,10 @@
+Running as unit: run-u1225.service; invocation ID: a3b0fa704d6f4223a6b7974d66e686c8
+memory.max=134217728 memory.swap.max=0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+Finished with result: oom-kill
+Main processes terminated with: code=killed/status=KILL
+Service runtime: 2.466s
+CPU time consumed: 2.427s
+Memory peak: 128.0M
+Memory swap peak: 0B

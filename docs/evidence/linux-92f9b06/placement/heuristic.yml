@@ -1,0 +1,88 @@
+id: two-segments
+address_space: lab-profile
+networks:
+- id: benchmark
+  ipv4_subnet: 192.168.239.0/24
+- id: second
+  ipv4_subnet: 192.168.238.0/24
+nodes:
+- id: node-000
+  name: node-000
+  uuid: 2a9e4589-cfeb-4511-b86b-78c062135217
+  class: l1
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:00
+    ipv4: 192.168.239.1
+  services: []
+- id: node-001
+  name: node-001
+  uuid: 9c3f99f2-090a-4688-a822-eafdf71385af
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:01
+    ipv4: 192.168.239.2
+  services: []
+- id: node-002
+  name: node-002
+  uuid: cff85d4c-690b-4aea-80d2-1f34fbce30d3
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:02
+    ipv4: 192.168.239.3
+  services: []
+- id: node-003
+  name: node-003
+  uuid: d448e77a-e08b-499b-b591-a1ee552cbff1
+  class: l0
+  interfaces:
+  - id: eth0
+    network: benchmark
+    mac: 02:00:00:01:00:03
+    ipv4: 192.168.239.4
+  services: []
+- id: node-004
+  name: node-004
+  uuid: 7d52b189-914b-4fcb-9825-a72b13de1486
+  class: l1
+  interfaces:
+  - id: eth0
+    network: second
+    mac: 02:00:00:01:00:04
+    ipv4: 192.168.238.1
+  services: []
+- id: node-005
+  name: node-005
+  uuid: f25f44e2-2aa9-4289-b277-6bfb627d5ae8
+  class: l0
+  interfaces:
+  - id: eth0
+    network: second
+    mac: 02:00:00:01:00:05
+    ipv4: 192.168.238.2
+  services: []
+- id: node-006
+  name: node-006
+  uuid: 2177815b-a30d-475a-adcb-0d6559f176e9
+  class: l0
+  interfaces:
+  - id: eth0
+    network: second
+    mac: 02:00:00:01:00:06
+    ipv4: 192.168.238.3
+  services: []
+- id: node-007
+  name: node-007
+  uuid: 1e9ba956-8369-4fd9-aaba-b2a27c62cb7c
+  class: l0
+  interfaces:
+  - id: eth0
+    network: second
+    mac: 02:00:00:01:00:07
+    ipv4: 192.168.238.4
+  services: []

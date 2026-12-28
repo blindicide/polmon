@@ -1,0 +1,127 @@
+{
+  "reference": "l2",
+  "points": {
+    "l0": {
+      "blocks": 0,
+      "different": 0,
+      "seconds": null,
+      "estimated": {
+        "endpoint_count": 4,
+        "l0_endpoints": 4,
+        "l1_namespaces": 0,
+        "l2_virtual_machines": 0,
+        "memory_mb": 4,
+        "cpu_millicores": 20,
+        "disk_mb": 0
+      }
+    },
+    "l1": {
+      "blocks": 0,
+      "different": 0,
+      "seconds": null,
+      "estimated": {
+        "endpoint_count": 4,
+        "l0_endpoints": 0,
+        "l1_namespaces": 4,
+        "l2_virtual_machines": 0,
+        "memory_mb": 128,
+        "cpu_millicores": 200,
+        "disk_mb": 32
+      }
+    },
+    "l2": {
+      "blocks": 0,
+      "different": 0,
+      "seconds": null,
+      "estimated": {
+        "endpoint_count": 4,
+        "l0_endpoints": 0,
+        "l1_namespaces": 0,
+        "l2_virtual_machines": 4,
+        "memory_mb": 2048,
+        "cpu_millicores": 2000,
+        "disk_mb": 16384
+      }
+    },
+    "manual": {
+      "blocks": 0,
+      "different": 0,
+      "seconds": null,
+      "estimated": {
+        "endpoint_count": 4,
+        "l0_endpoints": 2,
+        "l1_namespaces": 2,
+        "l2_virtual_machines": 0,
+        "memory_mb": 66,
+        "cpu_millicores": 110,
+        "disk_mb": 16
+      }
+    },
+    "optimized": {
+      "blocks": 0,
+      "different": 0,
+      "seconds": null,
+      "estimated": {
+        "endpoint_count": 4,
+        "l0_endpoints": 3,
+        "l1_namespaces": 1,
+        "l2_virtual_machines": 0,
+        "memory_mb": 35,
+        "cpu_millicores": 65,
+        "disk_mb": 8
+      }
+    }
+  },
+  "profiles": {
+    "Только ICMP": {
+      "excluded": {
+        "l0": "incomplete",
+        "l1": "incomplete",
+        "l2": "incomplete",
+        "manual": "incomplete",
+        "optimized": "incomplete"
+      },
+      "pareto": []
+    },
+    "Источник": {
+      "excluded": {
+        "l0": "unsupported",
+        "l1": "incomplete",
+        "l2": "incomplete",
+        "manual": "incomplete",
+        "optimized": "incomplete"
+      },
+      "pareto": []
+    },
+    "Первые два": {
+      "excluded": {
+        "l0": "unsupported",
+        "l1": "incomplete",
+        "l2": "incomplete",
+        "manual": "incomplete",
+        "optimized": "unsupported"
+      },
+      "pareto": []
+    },
+    "Все четыре": {
+      "excluded": {
+        "l0": "unsupported",
+        "l1": "incomplete",
+        "l2": "incomplete",
+        "manual": "unsupported",
+        "optimized": "unsupported"
+      },
+      "pareto": []
+    },
+    "Свои ядра": {
+      "excluded": {
+        "l0": "unsupported",
+        "l1": "unsupported",
+        "l2": "incomplete",
+        "manual": "unsupported",
+        "optimized": "unsupported"
+      },
+      "pareto": []
+    }
+  }
+}

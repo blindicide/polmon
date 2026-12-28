@@ -1,0 +1,119 @@
+{
+  "tar": {
+    "command": [
+      "extracted/polmon-1.0.0-rc1.9-linux-x64/polmon-client"
+    ],
+    "runs": [
+      {
+        "exit_code": 0,
+        "cold_start_seconds": 1.593,
+        "idle_rss_mib": 138.1,
+        "platform": "xcb",
+        "summary": "polmon 1.0.0-rc1.9 smoke-start: PASS platform=xcb visible=True exposed=True in-process-startup=1.067s idle-rss-after-3s=138.1MiB language=ru minimum-size=1424x769"
+      },
+      {
+        "exit_code": 0,
+        "cold_start_seconds": 1.341,
+        "idle_rss_mib": 138.1,
+        "platform": "xcb",
+        "summary": "polmon 1.0.0-rc1.9 smoke-start: PASS platform=xcb visible=True exposed=True in-process-startup=0.950s idle-rss-after-3s=138.1MiB language=ru minimum-size=1424x769"
+      },
+      {
+        "exit_code": 0,
+        "cold_start_seconds": 1.381,
+        "idle_rss_mib": 138.2,
+        "platform": "xcb",
+        "summary": "polmon 1.0.0-rc1.9 smoke-start: PASS platform=xcb visible=True exposed=True in-process-startup=0.976s idle-rss-after-3s=138.2MiB language=ru minimum-size=1424x769"
+      }
+    ],
+    "cold_start_seconds": {
+      "median": 1.381,
+      "min": 1.341,
+      "max": 1.593
+    },
+    "idle_rss_mib": {
+      "median": 138.1,
+      "min": 138.1,
+      "max": 138.2
+    },
+    "binary_sha256": "ad1c285548f3e1399470ab31ecdac97dc91529861ac10f2afc0450dbe326ed4d"
+  },
+  "rpm": {
+    "command": [
+      "rpm-tree/opt/polmon/polmon-client"
+    ],
+    "runs": [
+      {
+        "exit_code": 0,
+        "cold_start_seconds": 1.399,
+        "idle_rss_mib": 138.2,
+        "platform": "xcb",
+        "summary": "polmon 1.0.0-rc1.9 smoke-start: PASS platform=xcb visible=True exposed=True in-process-startup=1.026s idle-rss-after-3s=138.2MiB language=ru minimum-size=1424x769"
+      },
+      {
+        "exit_code": 0,
+        "cold_start_seconds": 1.371,
+        "idle_rss_mib": 138.2,
+        "platform": "xcb",
+        "summary": "polmon 1.0.0-rc1.9 smoke-start: PASS platform=xcb visible=True exposed=True in-process-startup=0.977s idle-rss-after-3s=138.2MiB language=ru minimum-size=1424x769"
+      },
+      {
+        "exit_code": 0,
+        "cold_start_seconds": 1.333,
+        "idle_rss_mib": 138.2,
+        "platform": "xcb",
+        "summary": "polmon 1.0.0-rc1.9 smoke-start: PASS platform=xcb visible=True exposed=True in-process-startup=0.908s idle-rss-after-3s=138.2MiB language=ru minimum-size=1424x769"
+      }
+    ],
+    "cold_start_seconds": {
+      "median": 1.371,
+      "min": 1.333,
+      "max": 1.399
+    },
+    "idle_rss_mib": {
+      "median": 138.2,
+      "min": 138.2,
+      "max": 138.2
+    },
+    "binary_sha256": "ad1c285548f3e1399470ab31ecdac97dc91529861ac10f2afc0450dbe326ed4d"
+  },
+  "deb": {
+    "command": [
+      "deb-tree/opt/polmon/polmon-client"
+    ],
+    "runs": [
+      {
+        "exit_code": 0,
+        "cold_start_seconds": 1.447,
+        "idle_rss_mib": 138.1,
+        "platform": "xcb",
+        "summary": "polmon 1.0.0-rc1.9 smoke-start: PASS platform=xcb visible=True exposed=True in-process-startup=0.949s idle-rss-after-3s=138.1MiB language=ru minimum-size=1424x769"
+      },
+      {
+        "exit_code": 0,
+        "cold_start_seconds": 1.33,
+        "idle_rss_mib": 138.2,
+        "platform": "xcb",
+        "summary": "polmon 1.0.0-rc1.9 smoke-start: PASS platform=xcb visible=True exposed=True in-process-startup=0.928s idle-rss-after-3s=138.2MiB language=ru minimum-size=1424x769"
+      },
+      {
+        "exit_code": 0,
+        "cold_start_seconds": 1.306,
+        "idle_rss_mib": 138.1,
+        "platform": "xcb",
+        "summary": "polmon 1.0.0-rc1.9 smoke-start: PASS platform=xcb visible=True exposed=True in-process-startup=0.916s idle-rss-after-3s=138.1MiB language=ru minimum-size=1424x769"
+      }
+    ],
+    "cold_start_seconds": {
+      "median": 1.33,
+      "min": 1.306,
+      "max": 1.447
+    },
+    "idle_rss_mib": {
+      "median": 138.1,
+      "min": 138.1,
+      "max": 138.2
+    },
+    "binary_sha256": "ad1c285548f3e1399470ab31ecdac97dc91529861ac10f2afc0450dbe326ed4d"
+  }
+}

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 345" width="840" font-family="sans-serif" font-size="14" fill="#162536">
+<title>l0 · creation_seconds · complete</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="26" font-size="18">l0 · creation_seconds · complete</text>
+<text x="20" y="51">Mean across runs · bars: 95% bootstrap CI when available</text>
+<path d="M185.0 68 V280" stroke="#cbd5df"/>
+<text x="185.0" y="301" text-anchor="middle">0</text>
+<path d="M290.0 68 V280" stroke="#cbd5df"/>
+<text x="290.0" y="301" text-anchor="middle">0.0007086</text>
+<path d="M395.0 68 V280" stroke="#cbd5df"/>
+<text x="395.0" y="301" text-anchor="middle">0.001417</text>
+<path d="M500.0 68 V280" stroke="#cbd5df"/>
+<text x="500.0" y="301" text-anchor="middle">0.002126</text>
+<path d="M605.0 68 V280" stroke="#cbd5df"/>
+<text x="605.0" y="301" text-anchor="middle">0.002835</text>
+<text x="20" y="95">10 L0</text>
+<path d="M204.30746438134213 90 H208.13677737350645" stroke="#162536" stroke-width="3"/>
+<circle cx="206.14882332198863" cy="90" r="5" fill="#006d77"/>
+<text x="630" y="95">0.000142732 (n=10)</text>
+<text x="20" y="135">25 L0</text>
+<path d="M219.6789178607719 130 H223.94185725619113" stroke="#162536" stroke-width="3"/>
+<circle cx="221.73733658446355" cy="130" r="5" fill="#006d77"/>
+<text x="630" y="135">0.000247937 (n=10)</text>
+<text x="20" y="175">50 L0</text>
+<path d="M244.90381429730544 170 H259.9346976988723" stroke="#162536" stroke-width="3"/>
+<circle cx="250.7588534053035" cy="170" r="5" fill="#006d77"/>
+<text x="630" y="175">0.000443801 (n=10)</text>
+<text x="20" y="215">100 L0</text>
+<path d="M298.0769082357298 210 H320.613815376881" stroke="#162536" stroke-width="3"/>
+<circle cx="308.3415120366208" cy="210" r="5" fill="#006d77"/>
+<text x="630" y="215">0.000832421 (n=10)</text>
+<text x="20" y="255">250 L0</text>
+<path d="M573.8713205099104 250 H605.0" stroke="#162536" stroke-width="3"/>
+<circle cx="587.6717019189869" cy="250" r="5" fill="#006d77"/>
+<text x="630" y="255">0.0027176 (n=10)</text>
+<text x="20" y="333">SHA-256: 90218bfb5d984a246860d8fddd6421d736714bb3fa772143934b27a38ed55b64</text></svg>

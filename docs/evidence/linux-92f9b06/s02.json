@@ -1,0 +1,15 @@
+{
+  "source": {
+    "commit": "92f9b0622742cf252334d93cec0291cbbd3b619f",
+    "dirty": false,
+    "python_tree_sha256": "fca766a9e980643ba220bd10e4afb4c55a840d711cce71f744d9d786d0573da0"
+  },
+  "max_namespaces": 8,
+  "refusals": {
+    "10": "L1 benchmark namespace count must be between 2 and 8",
+    "25": "L1 benchmark namespace count must be between 2 and 8",
+    "50": "L1 benchmark namespace count must be between 2 and 8",
+    "100": "L1 benchmark namespace count must be between 2 and 8",
+    "250": "L1 benchmark namespace count must be between 2 and 8"
+  }
+}

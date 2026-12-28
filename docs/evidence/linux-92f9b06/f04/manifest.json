@@ -1,0 +1,190 @@
+{
+  "seed": 51022,
+  "source": {
+    "commit": "92f9b0622742cf252334d93cec0291cbbd3b619f",
+    "dirty": false,
+    "python_tree_sha256": "fca766a9e980643ba220bd10e4afb4c55a840d711cce71f744d9d786d0573da0"
+  },
+  "host": {
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "kernel": "6.8.0-151-generic",
+    "architecture": "x86_64",
+    "cpu_model": "AMD EPYC 9354 32-Core Processor",
+    "python": "3.12.3",
+    "logical_cpu_count": 4,
+    "total_memory_bytes": 8328306688,
+    "total_swap_bytes": 6311628800,
+    "available_memory_bytes_at_start": 3124789248,
+    "swap_used_bytes_at_start": 1920544768
+  },
+  "script_sha256": "8b758a795ca6fed4304ff94ab43d9a5642ffc3f38c44ccc25824ce6370c15f70",
+  "l2": "not_run",
+  "order": [
+    [
+      1,
+      "optimized"
+    ],
+    [
+      1,
+      "l1"
+    ],
+    [
+      1,
+      "l0"
+    ],
+    [
+      1,
+      "manual"
+    ],
+    [
+      2,
+      "l0"
+    ],
+    [
+      2,
+      "manual"
+    ],
+    [
+      2,
+      "l1"
+    ],
+    [
+      2,
+      "optimized"
+    ],
+    [
+      3,
+      "l0"
+    ],
+    [
+      3,
+      "l1"
+    ],
+    [
+      3,
+      "manual"
+    ],
+    [
+      3,
+      "optimized"
+    ],
+    [
+      4,
+      "l0"
+    ],
+    [
+      4,
+      "l1"
+    ],
+    [
+      4,
+      "optimized"
+    ],
+    [
+      4,
+      "manual"
+    ],
+    [
+      5,
+      "manual"
+    ],
+    [
+      5,
+      "l0"
+    ],
+    [
+      5,
+      "optimized"
+    ],
+    [
+      5,
+      "l1"
+    ],
+    [
+      6,
+      "l1"
+    ],
+    [
+      6,
+      "l0"
+    ],
+    [
+      6,
+      "manual"
+    ],
+    [
+      6,
+      "optimized"
+    ],
+    [
+      7,
+      "optimized"
+    ],
+    [
+      7,
+      "l1"
+    ],
+    [
+      7,
+      "l0"
+    ],
+    [
+      7,
+      "manual"
+    ],
+    [
+      8,
+      "l0"
+    ],
+    [
+      8,
+      "optimized"
+    ],
+    [
+      8,
+      "manual"
+    ],
+    [
+      8,
+      "l1"
+    ],
+    [
+      9,
+      "optimized"
+    ],
+    [
+      9,
+      "manual"
+    ],
+    [
+      9,
+      "l1"
+    ],
+    [
+      9,
+      "l0"
+    ],
+    [
+      10,
+      "manual"
+    ],
+    [
+      10,
+      "l1"
+    ],
+    [
+      10,
+      "optimized"
+    ],
+    [
+      10,
+      "l0"
+    ]
+  ],
+  "expected": {
+    "node-001": true,
+    "node-002": true,
+    "node-003": false
+  },
+  "initial_state": "fresh_process_and_lab"
+}

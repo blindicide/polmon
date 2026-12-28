@@ -1,0 +1,2 @@
+{'n': 10, 'mean': 42.07715590236983, 'median': 42.29296244905285, 'stdev': 6.9129675214593505, 'minimum': 33.748532952098856, 'maximum': 55.03128685139282, 'p95': 52.68701305832408, 'p99': 54.562432092779076, 'bootstrap_mean_ci95': [38.02862978091355, 46.38583342096117], 'bootstrap_seed': 51006}
+host network unchanged; no platform lab resources or processes remain

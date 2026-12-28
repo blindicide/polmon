@@ -52,8 +52,8 @@ def verify_csv(raw):
     return document
 
 
-def verify_scaling(scratch):
-    source = EVIDENCE / "l0-repeated"
+def verify_scaling(scratch, root=EVIDENCE):
+    source = root / "l0-repeated"
     raw, = source.glob("l0-*.json")
     verify_csv(raw)
     run("evaluate-scaling.py", raw, scratch)
@@ -61,12 +61,12 @@ def verify_scaling(scratch):
         "statistics.json", "scaling.json", "pareto.svg", "incremental_memory_bytes.svg",
         "python_heap_deployed_bytes.svg", "creation_seconds.svg",
     ])
-    source = EVIDENCE / "l0-factorial"
+    source = root / "l0-factorial"
     shutil.copyfile(source / "measurements.jsonl", scratch / "measurements.jsonl")
     run("calibrate-l0.py", scratch, "--reanalyze")
     run("plot-calibration.py", scratch)
     compare_files(source, scratch, ["evaluation.json", "predictions.svg"])
-    source = EVIDENCE / "idle-memory"
+    source = root / "idle-memory"
     study = load(source / "study.json")
     design = load(source / "manifest.json")["design"]
     raw = (source / "raw.jsonl").read_text("utf-8").splitlines()
@@ -519,6 +519,49 @@ def verify_guest_series(scratch):
     print("PASS: 40 KVM deployments, 150 guests, 12 concurrent guests rejected by CPU limit")
 
 
+def verify_linux(scratch):
+    root = EVIDENCE / "linux-92f9b06"
+    verify_scaling(scratch / "linux", root)
+    for arm in ("l1", "target"):
+        raw, = (root / arm).glob(f"{arm}-*.json")
+        rows = verify_csv(raw)["measurements"]
+        check(len(rows) == 10 and all(r["cleanup_complete"] for r in rows),
+              f"incomplete Linux benchmark: {arm}")
+    run("measure-client-limit.py", root / "client-limit")
+    endurance = load(root / "endurance/run.json")
+    check(endurance["completed"] == endurance["requested"] == 10_000
+          and endurance["status"] == "passed", "incomplete L0 endurance test")
+    manifest = load(root / "f04/manifest.json")
+    check(manifest["source"]["commit"] == "92f9b0622742cf252334d93cec0291cbbd3b619f"
+          and manifest["source"]["dirty"] is False and manifest["l2"] == "not_run",
+          "unexpected isolation study provenance")
+    run("compare-isolation.py", root / "f04", "--verify")
+    run("compare-classes.py", root / "paired", "--verify")
+    run("analyze-paired.py", root / "paired", scratch / "linux-paired")
+    compare_files(root / "paired/analysis", scratch / "linux-paired",
+                  ["summary.json", "saved_seconds.svg", "reduction_percent.svg",
+                   "pareto.json", "pareto.svg"])
+    run("compare-native.py", root / "native")
+    run("compare-placement.py", root / "placement")
+    check(load(root / "ns3.json")["runs"] == load(EVIDENCE / "ns3-echo/observations.json")["runs"],
+          "ns-3 observations differ between repetitions")
+    packages = load(root / "packages.json")
+    references = load(EVIDENCE / "reference-suite/runs.json")
+    suite = packages["identical_references"]
+    check(suite["definitions_sha256"] == references["definitions_sha256"]
+          and suite["passed"] == len(suite["runs"]) == 12, "invalid package references")
+    for row, expected in zip(suite["runs"], references["runs"], strict=True):
+        for field in ("id", "inputs", "expected", "observed", "cleanup_complete", "status"):
+            check(row[field] == expected[field], f"Linux {row['id']}: {field}")
+    checks = packages["checks"]
+    check({key: len(rows) for key, rows in checks.items()} == {
+        "local-backend.txt": 1, "deb-install-evidence.txt": 2, "rpm-install-evidence.txt": 2,
+    } and all(row["experiment_status"] == row["report_status"] == "succeeded"
+              and row["normal_stop_exit_code"] == 0 and row["reset"]["state"] == "reset"
+              for rows in checks.values() for row in rows), "incomplete Linux installation checks")
+    print("PASS: Linux comparisons, F04 isolation, repeated ns-3 pairs and package records")
+
+
 def verify_plans(scratch):
     paired = EVIDENCE / "paired-classes"
     study = runpy.run_path(str(ROOT / "scripts/compare-classes.py"))
@@ -562,6 +605,7 @@ if __name__ == "__main__":
         print("PASS: D01–D03 synthetic paired controls")
         verify_external()
         verify_namespace()
+        verify_linux(scratch)
         verify_packages()
         verify_candidate()
         verify_native()

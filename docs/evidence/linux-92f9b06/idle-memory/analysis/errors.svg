@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="752" viewBox="0 0 960 752" font-family="sans-serif" font-size="14" fill="#162536">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="28" font-size="19">Прогноз минус измерение, КиБ · контрольные запуски</text>
+<circle cx="26" cy="54" r="5" fill="#126bb0"/><text x="40" y="59">Без запаса</text>
+<rect x="163" y="49" width="10" height="10" fill="#ae4816"/><text x="181" y="59">С запасом</text>
+<text x="320" y="59">Слева от нуля — недооценка · * вне диапазона обучения</text>
+<path d="M245 95 V691" stroke="#cbd5df"/>
+<text x="245" y="84" text-anchor="middle">-4.001</text>
+<path d="M410 95 V691" stroke="#cbd5df"/>
+<text x="410" y="84" text-anchor="middle">-2</text>
+<path d="M575 95 V691" stroke="#162536"/>
+<text x="575" y="84" text-anchor="middle">0</text>
+<path d="M740 95 V691" stroke="#cbd5df"/>
+<text x="740" y="84" text-anchor="middle">2</text>
+<path d="M905 95 V691" stroke="#cbd5df"/>
+<text x="905" y="84" text-anchor="middle">4.001</text>
+<text x="20" y="115">idle-3</text>
+<path d="M355.054 110 H575.000" stroke="#607080"/>
+<circle cx="355.054" cy="110" r="6" fill="#126bb0"/>
+<rect x="571.000" y="106" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="144">idle-6 *</text>
+<path d="M684.973 139 H904.919" stroke="#607080"/>
+<circle cx="684.973" cy="139" r="6" fill="#126bb0"/>
+<rect x="900.919" y="135" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="173">idle-7</text>
+<path d="M355.054 168 H575.000" stroke="#607080"/>
+<circle cx="355.054" cy="168" r="6" fill="#126bb0"/>
+<rect x="571.000" y="164" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="202">idle-10 *</text>
+<path d="M684.973 197 H904.919" stroke="#607080"/>
+<circle cx="684.973" cy="197" r="6" fill="#126bb0"/>
+<rect x="900.919" y="193" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="231">idle-15</text>
+<path d="M355.054 226 H575.000" stroke="#607080"/>
+<circle cx="355.054" cy="226" r="6" fill="#126bb0"/>
+<rect x="571.000" y="222" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="260">idle-20</text>
+<path d="M355.054 255 H575.081" stroke="#607080"/>
+<circle cx="355.054" cy="255" r="6" fill="#126bb0"/>
+<rect x="571.081" y="251" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="289">idle-22</text>
+<path d="M355.054 284 H575.081" stroke="#607080"/>
+<circle cx="355.054" cy="284" r="6" fill="#126bb0"/>
+<rect x="571.081" y="280" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="318">idle-24</text>
+<path d="M355.054 313 H575.000" stroke="#607080"/>
+<circle cx="355.054" cy="313" r="6" fill="#126bb0"/>
+<rect x="571.000" y="309" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="347">idle-25 *</text>
+<path d="M684.973 342 H904.919" stroke="#607080"/>
+<circle cx="684.973" cy="342" r="6" fill="#126bb0"/>
+<rect x="900.919" y="338" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="376">idle-26 *</text>
+<path d="M684.973 371 H904.919" stroke="#607080"/>
+<circle cx="684.973" cy="371" r="6" fill="#126bb0"/>
+<rect x="900.919" y="367" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="405">idle-27 *</text>
+<path d="M684.973 400 H904.919" stroke="#607080"/>
+<circle cx="684.973" cy="400" r="6" fill="#126bb0"/>
+<rect x="900.919" y="396" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="434">idle-29</text>
+<path d="M355.054 429 H575.081" stroke="#607080"/>
+<circle cx="355.054" cy="429" r="6" fill="#126bb0"/>
+<rect x="571.081" y="425" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="463">idle-30 *</text>
+<path d="M684.973 458 H905.000" stroke="#607080"/>
+<circle cx="684.973" cy="458" r="6" fill="#126bb0"/>
+<rect x="901.000" y="454" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="492">idle-33</text>
+<path d="M355.054 487 H575.000" stroke="#607080"/>
+<circle cx="355.054" cy="487" r="6" fill="#126bb0"/>
+<rect x="571.000" y="483" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="521">idle-38</text>
+<path d="M355.054 516 H575.081" stroke="#607080"/>
+<circle cx="355.054" cy="516" r="6" fill="#126bb0"/>
+<rect x="571.081" y="512" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="550">idle-40</text>
+<path d="M355.054 545 H575.081" stroke="#607080"/>
+<circle cx="355.054" cy="545" r="6" fill="#126bb0"/>
+<rect x="571.081" y="541" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="579">idle-41 *</text>
+<path d="M684.973 574 H905.000" stroke="#607080"/>
+<circle cx="684.973" cy="574" r="6" fill="#126bb0"/>
+<rect x="901.000" y="570" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="608">idle-45 *</text>
+<path d="M684.973 603 H905.000" stroke="#607080"/>
+<circle cx="684.973" cy="603" r="6" fill="#126bb0"/>
+<rect x="901.000" y="599" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="637">idle-46 *</text>
+<path d="M684.973 632 H905.000" stroke="#607080"/>
+<circle cx="684.973" cy="632" r="6" fill="#126bb0"/>
+<rect x="901.000" y="628" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="666">idle-48 *</text>
+<path d="M684.973 661 H905.000" stroke="#607080"/>
+<circle cx="684.973" cy="661" r="6" fill="#126bb0"/>
+<rect x="901.000" y="657" width="8" height="8" fill="#ae4816"/>
+<text x="20" y="729">SHA-256: 3b7b2d4369116e73dadd5684a5d3487c2046d9990fba06d988a23a38ea989d9a</text></svg>

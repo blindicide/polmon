@@ -1,0 +1,20 @@
+{
+  "host": {
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "kernel": "6.8.0-151-generic",
+    "architecture": "x86_64",
+    "cpu_model": "AMD EPYC 9354 32-Core Processor",
+    "python": "3.12.3",
+    "logical_cpu_count": 4,
+    "total_memory_bytes": 8328306688,
+    "total_swap_bytes": 6311628800,
+    "available_memory_bytes_at_start": 4299902976,
+    "swap_used_bytes_at_start": 1936101376
+  },
+  "source": {
+    "commit": "92f9b0622742cf252334d93cec0291cbbd3b619f",
+    "dirty": false,
+    "python_tree_sha256": "fca766a9e980643ba220bd10e4afb4c55a840d711cce71f744d9d786d0573da0"
+  },
+  "seed": 51006
+}

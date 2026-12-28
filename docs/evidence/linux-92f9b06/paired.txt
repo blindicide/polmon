@@ -1,0 +1,2 @@
+{'l0': 10, 'l1': 10, 'l2': 0, 'manual': 10, 'optimized': 10}
+host network unchanged; no platform lab resources or processes remain

@@ -1,0 +1,400 @@
+{
+  "sha256": "e1f5d5c614d82f3eb470a134d212b7160f2024463de2a7b4bcaed86f806d46c1",
+  "runs": 120,
+  "evaluation": {
+    "interpolation": {
+      "endpoints_only": {
+        "training_sizes": [
+          10,
+          50,
+          250
+        ],
+        "training_count": 72,
+        "model": {
+          "metric": "incremental_memory_bytes",
+          "fixed": 287146.6667100907,
+          "coefficients": {
+            "l0": 3011.7161288254774
+          },
+          "margin": 323892.30108353996,
+          "ranges": {
+            "l0": [
+              10,
+              250
+            ]
+          }
+        },
+        "test_indices": [
+          1,
+          3,
+          7,
+          11,
+          16,
+          18,
+          22,
+          25,
+          29,
+          31,
+          32,
+          34,
+          35,
+          36,
+          38,
+          39,
+          43,
+          45,
+          46,
+          48,
+          52,
+          53,
+          55,
+          58,
+          61,
+          66,
+          67,
+          71,
+          72,
+          79,
+          81,
+          90,
+          94,
+          95,
+          96,
+          98,
+          99,
+          102,
+          103,
+          107,
+          108,
+          110,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118
+        ],
+        "predicted_bytes": {
+          "n": 48,
+          "bias": -3511.741904983656,
+          "mae": 299178.6666666667,
+          "rmse": 299833.5626131192,
+          "underestimates": 24,
+          "overestimates": 24,
+          "largest_shortfall": 333281.72040736163
+        },
+        "with_margin_bytes": {
+          "n": 48,
+          "bias": 320380.8333333333,
+          "mae": 322728.0833333333,
+          "rmse": 438784.3546730368,
+          "underestimates": 6,
+          "overestimates": 42,
+          "largest_shortfall": 9389
+        }
+      },
+      "joint": {
+        "training_sizes": [
+          10,
+          50,
+          250
+        ],
+        "training_count": 72,
+        "model": {
+          "metric": "incremental_memory_bytes",
+          "fixed": 0.0,
+          "coefficients": {
+            "l0": 2935.891406142883,
+            "monitor": 19095.170233098994,
+            "networks": 0.0,
+            "retained_frame_bytes": 1.0670821003523532
+          },
+          "margin": 28405.469619239215,
+          "ranges": {
+            "l0": [
+              10,
+              250
+            ],
+            "monitor": [
+              0,
+              1
+            ],
+            "networks": [
+              1,
+              4
+            ],
+            "retained_frame_bytes": [
+              4264,
+              545876
+            ]
+          }
+        },
+        "test_indices": [
+          1,
+          3,
+          7,
+          11,
+          16,
+          18,
+          22,
+          25,
+          29,
+          31,
+          32,
+          34,
+          35,
+          36,
+          38,
+          39,
+          43,
+          45,
+          46,
+          48,
+          52,
+          53,
+          55,
+          58,
+          61,
+          66,
+          67,
+          71,
+          72,
+          79,
+          81,
+          90,
+          94,
+          95,
+          96,
+          98,
+          99,
+          102,
+          103,
+          107,
+          108,
+          110,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118
+        ],
+        "predicted_bytes": {
+          "n": 48,
+          "bias": 7672.404677734813,
+          "mae": 17123.45417301202,
+          "rmse": 18802.578875564937,
+          "underestimates": 12,
+          "overestimates": 36,
+          "largest_shortfall": 26421.180540671572
+        },
+        "with_margin_bytes": {
+          "n": 48,
+          "bias": 36078.333333333336,
+          "mae": 36078.333333333336,
+          "rmse": 39953.87335624253,
+          "underestimates": 0,
+          "overestimates": 48,
+          "largest_shortfall": 0
+        }
+      }
+    },
+    "extrapolation": {
+      "endpoints_only": {
+        "training_sizes": [
+          10,
+          25,
+          50
+        ],
+        "training_count": 72,
+        "model": {
+          "metric": "incremental_memory_bytes",
+          "fixed": 293849.6871324777,
+          "coefficients": {
+            "l0": 2748.0816311336634
+          },
+          "margin": 322410.2313108391,
+          "ranges": {
+            "l0": [
+              10,
+              50
+            ]
+          }
+        },
+        "test_indices": [
+          0,
+          3,
+          4,
+          6,
+          8,
+          11,
+          13,
+          16,
+          18,
+          21,
+          23,
+          32,
+          34,
+          37,
+          39,
+          44,
+          46,
+          47,
+          48,
+          50,
+          51,
+          53,
+          54,
+          55,
+          58,
+          59,
+          62,
+          67,
+          68,
+          69,
+          70,
+          71,
+          78,
+          80,
+          90,
+          94,
+          96,
+          97,
+          98,
+          99,
+          100,
+          102,
+          104,
+          109,
+          110,
+          113,
+          115,
+          118
+        ],
+        "predicted_bytes": {
+          "n": 48,
+          "bias": -44094.6940857978,
+          "mae": 306688.0,
+          "rmse": 310739.29315705603,
+          "underestimates": 24,
+          "overestimates": 24,
+          "largest_shortfall": 383097.9050841064
+        },
+        "with_margin_bytes": {
+          "n": 48,
+          "bias": 278316.3333333333,
+          "mae": 307588.5833333333,
+          "rmse": 414818.6972702653,
+          "underestimates": 18,
+          "overestimates": 30,
+          "largest_shortfall": 60687
+        }
+      },
+      "joint": {
+        "training_sizes": [
+          10,
+          25,
+          50
+        ],
+        "training_count": 72,
+        "model": {
+          "metric": "incremental_memory_bytes",
+          "fixed": 0.0,
+          "coefficients": {
+            "l0": 2394.1036681713526,
+            "monitor": 28014.070521971258,
+            "networks": 0.0,
+            "retained_frame_bytes": 1.0661758542488666
+          },
+          "margin": 23944.935455506784,
+          "ranges": {
+            "l0": [
+              10,
+              50
+            ],
+            "monitor": [
+              0,
+              1
+            ],
+            "networks": [
+              1,
+              4
+            ],
+            "retained_frame_bytes": [
+              4264,
+              545876
+            ]
+          }
+        },
+        "test_indices": [
+          0,
+          3,
+          4,
+          6,
+          8,
+          11,
+          13,
+          16,
+          18,
+          21,
+          23,
+          32,
+          34,
+          37,
+          39,
+          44,
+          46,
+          47,
+          48,
+          50,
+          51,
+          53,
+          54,
+          55,
+          58,
+          59,
+          62,
+          67,
+          68,
+          69,
+          70,
+          71,
+          78,
+          80,
+          90,
+          94,
+          96,
+          97,
+          98,
+          99,
+          100,
+          102,
+          104,
+          109,
+          110,
+          113,
+          115,
+          118
+        ],
+        "predicted_bytes": {
+          "n": 48,
+          "bias": -92610.49724745857,
+          "mae": 92610.49724745857,
+          "rmse": 103629.08706767243,
+          "underestimates": 48,
+          "overestimates": 0,
+          "largest_shortfall": 155428.20182123617
+        },
+        "with_margin_bytes": {
+          "n": 48,
+          "bias": -68664.91666666667,
+          "mae": 68664.91666666667,
+          "rmse": 82928.63481381648,
+          "underestimates": 48,
+          "overestimates": 0,
+          "largest_shortfall": 131483
+        }
+      }
+    }
+  }
+}

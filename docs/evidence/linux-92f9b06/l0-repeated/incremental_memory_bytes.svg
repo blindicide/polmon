@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 345" width="840" font-family="sans-serif" font-size="14" fill="#162536">
+<title>l0 · incremental_memory_bytes · complete</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="26" font-size="18">l0 · incremental_memory_bytes · complete</text>
+<text x="20" y="51">Mean across runs · bars: 95% bootstrap CI when available</text>
+<path d="M185.0 68 V280" stroke="#cbd5df"/>
+<text x="185.0" y="301" text-anchor="middle">0</text>
+<path d="M290.0 68 V280" stroke="#cbd5df"/>
+<text x="290.0" y="301" text-anchor="middle">1.644e+05</text>
+<path d="M395.0 68 V280" stroke="#cbd5df"/>
+<text x="395.0" y="301" text-anchor="middle">3.287e+05</text>
+<path d="M500.0 68 V280" stroke="#cbd5df"/>
+<text x="500.0" y="301" text-anchor="middle">4.931e+05</text>
+<path d="M605.0 68 V280" stroke="#cbd5df"/>
+<text x="605.0" y="301" text-anchor="middle">6.574e+05</text>
+<text x="20" y="95">10 L0</text>
+<path d="M195.46728971962617 90 H195.46728971962617" stroke="#162536" stroke-width="3"/>
+<circle cx="195.46728971962617" cy="90" r="5" fill="#006d77"/>
+<text x="630" y="95">16384 (n=10)</text>
+<text x="20" y="135">25 L0</text>
+<path d="M205.93457943925233 130 H205.93457943925233" stroke="#162536" stroke-width="3"/>
+<circle cx="205.93457943925233" cy="130" r="5" fill="#006d77"/>
+<text x="630" y="135">32768 (n=10)</text>
+<text x="20" y="175">50 L0</text>
+<path d="M241.78504672897196 170 H242.57009345794393" stroke="#162536" stroke-width="3"/>
+<circle cx="242.30841121495325" cy="170" r="5" fill="#006d77"/>
+<text x="630" y="175">89702.4 (n=10)</text>
+<text x="20" y="215">100 L0</text>
+<path d="M329.97196261682245 210 H331.5420560747664" stroke="#162536" stroke-width="3"/>
+<circle cx="330.75700934579436" cy="210" r="5" fill="#006d77"/>
+<text x="630" y="215">228147 (n=10)</text>
+<text x="20" y="255">250 L0</text>
+<path d="M603.6915887850467 250 H605.0" stroke="#162536" stroke-width="3"/>
+<circle cx="604.214953271028" cy="250" r="5" fill="#006d77"/>
+<text x="630" y="255">656179 (n=10)</text>
+<text x="20" y="333">SHA-256: 90218bfb5d984a246860d8fddd6421d736714bb3fa772143934b27a38ed55b64</text></svg>

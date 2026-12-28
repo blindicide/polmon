@@ -1,0 +1,16 @@
+{
+  "binary_sha256": "ad1c285548f3e1399470ab31ecdac97dc91529861ac10f2afc0450dbe326ed4d",
+  "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "limits_mib": [
+    512,
+    384,
+    256,
+    192,
+    160,
+    128,
+    96,
+    64
+  ],
+  "repeats": 3,
+  "swap_max": 0
+}

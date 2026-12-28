@@ -1,0 +1,30 @@
+{
+  "model": "echo-observations-v1",
+  "source": "node-000",
+  "target": "node-003",
+  "source_port": {
+    "id": "eth0",
+    "network": "benchmark",
+    "mac": "02:00:00:01:00:00",
+    "ipv4": "192.168.239.1"
+  },
+  "target_port": {
+    "id": "eth0",
+    "network": "separate",
+    "mac": "02:00:00:01:00:03",
+    "ipv4": "192.168.238.4"
+  },
+  "observations": {
+    "l0": {
+      "origin": "synthetic",
+      "delivered": false,
+      "observed_at": 1798429575371912
+    },
+    "l1": {
+      "origin": "namespace",
+      "delivered": false,
+      "observed_at": 1798429574735895
+    }
+  },
+  "block": 1
+}

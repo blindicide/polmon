@@ -1,0 +1,50 @@
+{"block": 1, "arm": "l2", "status": "not_run", "reason": "disabled"}
+{"block": 1, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 7.620593532919884e-05, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 1, "arm": "manual", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.19174432894214988, "controller_rss_delta_bytes": 110592, "cleanup": true, "status": "measured"}
+{"block": 1, "arm": "l1", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.19368862314149737, "controller_rss_delta_bytes": 8192, "cleanup": true, "status": "measured"}
+{"block": 1, "arm": "optimized", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.0638883481733501, "controller_rss_delta_bytes": 102400, "cleanup": true, "status": "measured"}
+{"block": 2, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.00010007200762629509, "controller_rss_delta_bytes": 4096, "cleanup": true, "status": "measured"}
+{"block": 2, "arm": "manual", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.12056278716772795, "controller_rss_delta_bytes": 106496, "cleanup": true, "status": "measured"}
+{"block": 2, "arm": "l2", "status": "not_run", "reason": "disabled"}
+{"block": 2, "arm": "optimized", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.06339893210679293, "controller_rss_delta_bytes": 110592, "cleanup": true, "status": "measured"}
+{"block": 2, "arm": "l1", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.1965420451015234, "controller_rss_delta_bytes": 8192, "cleanup": true, "status": "measured"}
+{"block": 3, "arm": "l1", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.17572766076773405, "controller_rss_delta_bytes": 8192, "cleanup": true, "status": "measured"}
+{"block": 3, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 7.52052292227745e-05, "controller_rss_delta_bytes": 4096, "cleanup": true, "status": "measured"}
+{"block": 3, "arm": "l2", "status": "not_run", "reason": "disabled"}
+{"block": 3, "arm": "manual", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.12196940090507269, "controller_rss_delta_bytes": 106496, "cleanup": true, "status": "measured"}
+{"block": 3, "arm": "optimized", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.0940980832092464, "controller_rss_delta_bytes": 110592, "cleanup": true, "status": "measured"}
+{"block": 4, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 7.507484406232834e-05, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 4, "arm": "l1", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.16727639082819223, "controller_rss_delta_bytes": 8192, "cleanup": true, "status": "measured"}
+{"block": 4, "arm": "optimized", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.06318938313052058, "controller_rss_delta_bytes": 110592, "cleanup": true, "status": "measured"}
+{"block": 4, "arm": "l2", "status": "not_run", "reason": "disabled"}
+{"block": 4, "arm": "manual", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.1218630881048739, "controller_rss_delta_bytes": 106496, "cleanup": true, "status": "measured"}
+{"block": 5, "arm": "l2", "status": "not_run", "reason": "disabled"}
+{"block": 5, "arm": "manual", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.118621994741261, "controller_rss_delta_bytes": 110592, "cleanup": true, "status": "measured"}
+{"block": 5, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 7.189996540546417e-05, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 5, "arm": "optimized", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.0639548497274518, "controller_rss_delta_bytes": 102400, "cleanup": true, "status": "measured"}
+{"block": 5, "arm": "l1", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.1867977329529822, "controller_rss_delta_bytes": 8192, "cleanup": true, "status": "measured"}
+{"block": 6, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 7.225899025797844e-05, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 6, "arm": "l2", "status": "not_run", "reason": "disabled"}
+{"block": 6, "arm": "manual", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.12798356311395764, "controller_rss_delta_bytes": 106496, "cleanup": true, "status": "measured"}
+{"block": 6, "arm": "l1", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.16232637083157897, "controller_rss_delta_bytes": 8192, "cleanup": true, "status": "measured"}
+{"block": 6, "arm": "optimized", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.0798984169960022, "controller_rss_delta_bytes": 102400, "cleanup": true, "status": "measured"}
+{"block": 7, "arm": "l2", "status": "not_run", "reason": "disabled"}
+{"block": 7, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 7.905997335910797e-05, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 7, "arm": "manual", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.10465031675994396, "controller_rss_delta_bytes": 106496, "cleanup": true, "status": "measured"}
+{"block": 7, "arm": "l1", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.21122813411056995, "controller_rss_delta_bytes": 8192, "cleanup": true, "status": "measured"}
+{"block": 7, "arm": "optimized", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.07462056679651141, "controller_rss_delta_bytes": 102400, "cleanup": true, "status": "measured"}
+{"block": 8, "arm": "manual", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.11824408918619156, "controller_rss_delta_bytes": 110592, "cleanup": true, "status": "measured"}
+{"block": 8, "arm": "l1", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.1899190926924348, "controller_rss_delta_bytes": 8192, "cleanup": true, "status": "measured"}
+{"block": 8, "arm": "l2", "status": "not_run", "reason": "disabled"}
+{"block": 8, "arm": "optimized", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.0720047876238823, "controller_rss_delta_bytes": 102400, "cleanup": true, "status": "measured"}
+{"block": 8, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 7.58548267185688e-05, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 9, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.00010654283687472343, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 9, "arm": "manual", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.10562130715698004, "controller_rss_delta_bytes": 106496, "cleanup": true, "status": "measured"}
+{"block": 9, "arm": "l2", "status": "not_run", "reason": "disabled"}
+{"block": 9, "arm": "l1", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.16369658010080457, "controller_rss_delta_bytes": 8192, "cleanup": true, "status": "measured"}
+{"block": 9, "arm": "optimized", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.0699435630813241, "controller_rss_delta_bytes": 102400, "cleanup": true, "status": "measured"}
+{"block": 10, "arm": "optimized", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.06865698099136353, "controller_rss_delta_bytes": 102400, "cleanup": true, "status": "measured"}
+{"block": 10, "arm": "manual", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.12246126029640436, "controller_rss_delta_bytes": 106496, "cleanup": true, "status": "measured"}
+{"block": 10, "arm": "l0", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 7.780827581882477e-05, "controller_rss_delta_bytes": 0, "cleanup": true, "status": "measured"}
+{"block": 10, "arm": "l1", "answers": {"node-001": true, "node-002": true, "node-003": true}, "ready_seconds": 0.18371031386777759, "controller_rss_delta_bytes": 16384, "cleanup": true, "status": "measured"}
+{"block": 10, "arm": "l2", "status": "not_run", "reason": "disabled"}
