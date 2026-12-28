@@ -3,6 +3,7 @@ import json
 import pytest
 
 from polmon.client.i18n import tr
+from polmon.scenarios.verify_incident import verify_file
 
 
 @pytest.mark.parametrize("case", ["mail", "arp", "dhcp"])
@@ -28,13 +29,20 @@ def test_review_and_export(window, tmp_path, monkeypatch, case):
         assert not review.flag.isEnabled()
         review.next.click()
     assert review.scores.isVisible() and review.scores.rowCount() == 5
-    assert json.loads(review.report())["scores"]["operator"]["cost"] == 15
+    path = tmp_path / "report.json"
+    monkeypatch.setattr(page.context, "ask_save", lambda *_: path)
+    review.export.click()
+    assert verify_file(path)["operator"].cost == 15
     review.weight.setValue(0.5)
     scores = json.loads(review.report())["scores"]
     assert scores["accept_all"]["cost"] == 1.5 < scores["either"]["cost"]
+    path = tmp_path / "low-cost.json"
+    review.export.click()
+    checked = verify_file(path)
+    assert checked["operator"].cost == 1.5
+    assert checked["operator"].precision is None
     review.weight.setValue(1)
-    path = tmp_path / "report.json"
-    monkeypatch.setattr(page.context, "ask_save", lambda *_: path)
+    path = tmp_path / "unit-cost.json"
     review.export.click()
     report = json.loads(path.read_text())
     assert report["case"] == case and report["simulated"]
