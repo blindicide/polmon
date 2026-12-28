@@ -15,7 +15,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from polmon.api.vm import addon_command, addon_environment
 from polmon.client.errors import backend_message
 from polmon.client.i18n import Msg, bind_text, tr
 from polmon.client.pages.serial_console import ConsoleWindow
@@ -76,6 +75,8 @@ class LibraryDialog(QDialog):
                 or any(r["tty"] for r in self.rows.values()))
 
     def open_library(self, directory):
+        from polmon.api.vm import addon_command, addon_environment
+
         self.setWindowTitle(tr("vm.library"))
         self.show()
         self.raise_()

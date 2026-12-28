@@ -325,7 +325,7 @@ class VMPage(Page):
             "common.refresh", "quiet", tip="vm.refresh.tip", name="refreshVM"
         )
         self.refresh_button.clicked.connect(self.refresh)
-        host.add_action(self.refresh_button)
+        host.body.addWidget(self.refresh_button, 0, Qt.AlignmentFlag.AlignLeft)
         self.host_detail = label(name="muted", wrap=True)
         self.host_detail.setObjectName("vmHostDetail")
         host.add(self.host_detail)

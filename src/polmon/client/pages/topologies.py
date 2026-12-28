@@ -29,10 +29,7 @@ from polmon.client.errors import error_message, yaml_problem
 from polmon.client.formatting import format_mebibytes, format_millicores
 from polmon.client.i18n import Msg, bind_fn, bind_tip, tr
 from polmon.client.pages import Context, Page, default_folder, write_document
-from polmon.client.pages.echo_review import EchoReview
-from polmon.client.pages.incident_review import IncidentReview
 from polmon.client.pages.live_lab import LiveLab
-from polmon.client.pages.scenario_player import ScenarioPlayer
 from polmon.client.studio import TopologyStudio, TopologyStudioModel
 from polmon.client.widgets import (
     RAW_ROLE,
@@ -52,13 +49,17 @@ from polmon.client.widgets import (
 )
 from polmon.client.yamlmap import document_id, locate, reason_line
 from polmon.core.errors import PolmonError
-from polmon.scenarios.replay import parse_replay, read_replay
 
 MAX_DOCUMENT_BYTES = 2_000_000
 
 
 class TopologyEditorDialog(QDialog):
     def __init__(self, parent: QWidget) -> None:
+        # Автономные модели нужны только при открытии схемы.
+        from polmon.client.pages.echo_review import EchoReview
+        from polmon.client.pages.incident_review import IncidentReview
+        from polmon.client.pages.scenario_player import ScenarioPlayer
+
         super().__init__(parent)
         self.setObjectName("topologyEditorWindow")
         self.setWindowModality(Qt.WindowModality.WindowModal)
@@ -559,6 +560,8 @@ class TopologiesPage(Page):
             write_document(self, path, view.report(), "report")
 
     def _open_timeline(self):
+        from polmon.scenarios.replay import read_replay
+
         player = self.canvas_dialog.player
         player.stop()
         path = self.context.ask_open(self.canvas_dialog, "player.load", "simulations", "json")
@@ -580,6 +583,8 @@ class TopologiesPage(Page):
             write_document(self, path, review.report(), "report")
 
     def _save_timeline(self):
+        from polmon.scenarios.replay import parse_replay
+
         player = self.canvas_dialog.player
         try:
             text = player.report()

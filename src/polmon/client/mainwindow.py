@@ -811,10 +811,14 @@ class MainWindow(QMainWindow):
         }
         self.bar.url_box.setEnabled(editable and not local)
         self.bar.token.setEnabled(editable and not local)
-        for widget in self.bar.remote_actions:
-            widget.setVisible(not local)
-        for widget in self.bar.local_actions:
-            widget.setVisible(local)
+        # Сначала освободить место: Qt расширяет окно, если обе группы видны одновременно.
+        visible, hidden = self.bar.local_actions, self.bar.remote_actions
+        if not local:
+            visible, hidden = hidden, visible
+        for widget in hidden:
+            widget.hide()
+        for widget in visible:
+            widget.show()
         self.bar.timeout.setEnabled(editable)
         if editable:
             key = "connection.start" if local else "connection.connect"
