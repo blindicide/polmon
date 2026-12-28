@@ -5,6 +5,8 @@ import hashlib
 import json
 import random
 import runpy
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -19,7 +21,7 @@ from polmon.research.observations import Exchange
 from polmon.topology.io import dump_topology
 from polmon.topology.models import Topology
 
-SEED = 51004
+SEED = 51022
 ARMS = ("l0", "l1", "manual", "optimized")
 EXPECTED = {"node-001": True, "node-002": True, "node-003": False}
 
@@ -128,23 +130,44 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--isolated-lab", action="store_true")
     mode.add_argument("--verify", action="store_true")
+    parser.add_argument("--worker", choices=ARMS, help=argparse.SUPPRESS)
     args = parser.parse_args()
     root = args.directory
     topologies = design()
     raw = root / "raw.jsonl"
+    if args.worker:
+        if not args.isolated_lab:
+            parser.error("--isolated-lab")
+        print(json.dumps(measure(args.worker, topologies[args.worker])))
+        return 0
     if args.isolated_lab:
         root.mkdir(parents=True, exist_ok=False)
         manifest = {"seed": SEED, "source": source_revision(), "host": hardware(),
                     "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-                    "l2": "not_run"}
+                    "l2": "not_run", "order": order(), "expected": EXPECTED,
+                    "initial_state": "fresh_process_and_lab"}
         (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         for arm, topology in topologies.items():
             (root / f"{arm}.yml").write_text(dump_topology(topology))
         with raw.open("x") as stream:
             for block, arm in order():
-                row = {"block": block, "arm": arm, "cleanup": True,
-                       "answers": measure(arm, topologies[arm])}
+                run = subprocess.run(
+                    [sys.executable, __file__, str(root), "--isolated-lab", "--worker", arm],
+                    capture_output=True, text=True,
+                )
+                if run.returncode:
+                    (root / "failure.txt").write_text(f"{block} {arm}\n{run.stderr}")
+                    raise RuntimeError(f"{block} {arm}: {run.stderr}")
+                answers = json.loads(run.stdout)
+                row = {"block": block, "arm": arm, "cleanup": True, "answers": answers}
                 print(json.dumps(row), file=stream, flush=True)
+                if answers["node-003"]["delivered"]:
+                    raise RuntimeError("Нарушена изоляция")
+    manifest = json.loads((root / "manifest.json").read_text())
+    if (manifest["seed"] != SEED or manifest["expected"] != EXPECTED
+            or manifest["order"] != [list(pair) for pair in order()]
+            or manifest["initial_state"] != "fresh_process_and_lab"):
+        raise ValueError("Нарушен план исследования")
     rows = [json.loads(line) for line in raw.read_text().splitlines()]
     summary = analyze(rows)
     for arm, topology in topologies.items():
