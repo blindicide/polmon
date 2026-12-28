@@ -317,6 +317,19 @@ def test_packet_changes_use_guest_direction_and_skip_resets(qtbot):
     show(0, 0)
     assert len(lab.events) == 1
     assert lab.events[0][2:] == (1, 4)
+    show(2, 1)
+    report = lab.counter_report()
+    assert not report["individual_packets_available"]
+    assert report["origin"] == "host_tap" and report["perspective"] == "guest"
+    latest, reset, initial = report["intervals"]
+    assert reset["reset"] and reset["rx"] is None and reset["tx"] is None
+    assert (latest["rx"], latest["tx"]) == (1, 2)
+    assert (initial["rx"], initial["tx"]) == (1, 4)
+    show(None, None)
+    show(90, 90)
+    assert len(lab.counter_report()["intervals"]) == 3
+    lab.build({})
+    assert not lab.save_counters.isEnabled() and not lab.intervals
 
 
 def test_running_job_can_be_cancelled(window, qtbot, live_backend, tmp_path) -> None:

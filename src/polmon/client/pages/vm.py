@@ -215,6 +215,9 @@ class GuestViewer(QDialog):
 
     def update_job(self, job: dict) -> None:
         previous = self.job.get("live")
+        if self.job.get("job_id") != job.get("job_id"):
+            self.lab.build({})
+            previous = None
         self.job = job
         live = job.get("live") or {}
         if live != previous:
@@ -286,6 +289,7 @@ class VMPage(Page):
         # Последний ответ бэкенда: status, readiness и jobs; None, пока он не получен.
         self.snapshot: dict[str, object] | None = None
         self.viewer = GuestViewer(self)
+        self.viewer.lab.save_counters.clicked.connect(self._save_counters)
         self.library = LibraryDialog(self)
         self.library.changed.connect(self.refresh_actions)
         self.library_button = primary_button("vm.library", name="vmLibrary")
@@ -783,6 +787,12 @@ class VMPage(Page):
             self._watch_job()
         self.retranslate()
         self.refresh_actions()
+
+    def _save_counters(self):
+        report = self.viewer.lab.counter_report()
+        path = self.context.ask_save(self.viewer, "reports.save_json", "tap.json", "json")
+        if path:
+            write_document(self, path, json.dumps(report, indent=2), "report")
 
     def live_link(self, page: Page, key: str) -> None:
         link = button(key)

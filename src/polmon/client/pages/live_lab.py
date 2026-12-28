@@ -35,6 +35,8 @@ class LiveLab(QWidget):
         self.topology = None
         self.last = {}
         self.events = []
+        self.intervals = []
+        self.sample_times = {}
         self.path = []
         self.marker = None
         self.timer = QTimer(self)
@@ -51,6 +53,9 @@ class LiveLab(QWidget):
             stretch=0, name="liveGuestPorts",
         )
         panel.addWidget(self.ports)
+        self.save_counters = button("reports.save_json")
+        self.save_counters.setEnabled(False)
+        panel.addWidget(self.save_counters)
         self.tabs.addTab(measured, tr("vm.live.packets"))
         self.history = make_table(
             ("column.time", "column.node_interface", "vm.column.rx", "vm.column.tx"),
@@ -145,6 +150,9 @@ class LiveLab(QWidget):
         self.segments = {}
         self.last.clear()
         self.events.clear()
+        self.intervals.clear()
+        self.sample_times.clear()
+        self.save_counters.setEnabled(False)
         fill_table(self.history, [])
         for i, node in enumerate(topology.get("nodes", [])):
             name = node["id"]
@@ -196,6 +204,7 @@ class LiveLab(QWidget):
         sample = live.get("sample", {})
         guests = sample.get("nodes", {})
         rows = []
+        present = set()
         for node in topology.get("nodes", []):
             name = node["id"]
             if name not in guests:
@@ -218,11 +227,24 @@ class LiveLab(QWidget):
                 title = f"{name} / {port['id']} · {port['ipv4']}"
                 rows.append((title, port["network"], *totals))
                 if None in totals:
-                    self.last.pop(key, None)
+                    self.links[key].setPen(QPen(QColor(color), 2))
                     continue
+                present.add(key)
                 old = self.last.get(key, totals)
                 delta = tuple(a - b for a, b in zip(totals, old, strict=True))
                 active = min(delta) >= 0 and any(delta)
+                now = sample.get("sampled_at")
+                if now is None:
+                    present.discard(key)
+                    continue
+                if key in self.last and any(delta):
+                    reset = min(delta) < 0
+                    self.intervals.insert(0, {
+                        "node": name, "interface": port["id"], "network": port["network"],
+                        "start": self.sample_times[key], "end": now, "reset": reset,
+                        "rx": None if reset else delta[0], "tx": None if reset else delta[1],
+                    })
+                self.sample_times[key] = now
                 if active:
                     stamp = datetime.fromtimestamp(sample["sampled_at"]).strftime("%H:%M:%S")
                     self.events.insert(0, (stamp, title, *delta))
@@ -230,5 +252,20 @@ class LiveLab(QWidget):
                 self.links[key].setPen(QPen(QColor("#ffba42" if active else color),
                                              4 if active else 2))
         del self.events[200:]
+        del self.intervals[200:]
+        for key in self.last.keys() - present:
+            del self.last[key]
+            del self.sample_times[key]
+            self.links[key].setPen(QPen(QColor("#a3acbe"), 2))
+        self.save_counters.setEnabled(bool(self.last or self.intervals))
         fill_table(self.history, self.events)
         fill_table(self.ports, rows)
+
+    def counter_report(self):
+        return {
+            "model": "tap-intervals-v1", "level": "l2", "origin": "host_tap",
+            "perspective": "guest", "individual_packets_available": False,
+            "topology": self.topology["id"], "intervals": list(self.intervals),
+            "totals": [{"node": key[0], "interface": key[1], "sampled_at": self.sample_times[key],
+                        "rx": totals[0], "tx": totals[1]} for key, totals in self.last.items()],
+        }

@@ -29,6 +29,7 @@ from polmon.client.errors import error_message, yaml_problem
 from polmon.client.formatting import format_mebibytes, format_millicores
 from polmon.client.i18n import Msg, bind_fn, bind_tip, tr
 from polmon.client.pages import Context, Page, default_folder, write_document
+from polmon.client.pages.echo_review import EchoReview
 from polmon.client.pages.incident_review import IncidentReview
 from polmon.client.pages.live_lab import LiveLab
 from polmon.client.pages.scenario_player import ScenarioPlayer
@@ -50,6 +51,7 @@ from polmon.client.widgets import (
     tint,
 )
 from polmon.client.yamlmap import document_id, locate, reason_line
+from polmon.core.errors import PolmonError
 from polmon.scenarios.replay import parse_replay, read_replay
 
 MAX_DOCUMENT_BYTES = 2_000_000
@@ -104,6 +106,8 @@ class TopologyEditorDialog(QDialog):
         QVBoxLayout(self.preview).addWidget(self.model_view)
         self.model_view.tabs.setTabVisible(0, False)
         self.model_view.tabs.setTabVisible(1, False)
+        self.echo = EchoReview(self.model_view)
+        self.model_view.tabs.addTab(self.echo, tr("echo.title"))
         self.preview.finished.connect(self.model_view.reset)
         self.simulate.clicked.connect(self._simulate)
         self.retranslate()
@@ -137,12 +141,15 @@ class TopologyEditorDialog(QDialog):
 
     def _simulate(self) -> None:
         self.model_view.build(self.studio.model.document)
+        self.echo.build()
         self.preview.open()
 
     def retranslate(self) -> None:
         self.setWindowTitle(tr("studio.window"))
         self.preview.setWindowTitle(tr("vm.model"))
         self.model_view.retranslate()
+        self.model_view.tabs.setTabText(3, tr("echo.title"))
+        self.echo.render()
         self.player.retranslate()
         self.review.retranslate()
         self.studio.retranslate()
@@ -517,6 +524,8 @@ class TopologiesPage(Page):
             self.canvas_dialog.player.export.clicked.connect(self._save_timeline)
             self.canvas_dialog.player.load.clicked.connect(self._open_timeline)
             self.canvas_dialog.review.export_requested.connect(self._save_review)
+            self.canvas_dialog.echo.load.clicked.connect(self._load_echo)
+            self.canvas_dialog.echo.save.clicked.connect(self._save_echo)
         self.canvas_dialog.edit()
         current = self.source()
         if current != self._canvas_source:
@@ -533,6 +542,21 @@ class TopologiesPage(Page):
             self.canvas_dialog.open_centered()
         else:
             self.canvas_dialog.studio.fit()
+
+    def _load_echo(self):
+        view = self.canvas_dialog.echo
+        path = self.context.ask_open(view, "echo.load", "observations", "json")
+        if path:
+            try:
+                view.restore(path)
+            except (OSError, ValueError, RecursionError, PolmonError):
+                QMessageBox.warning(view, tr("echo.load"), tr("echo.invalid"))
+
+    def _save_echo(self):
+        view = self.canvas_dialog.echo
+        path = self.context.ask_save(view, "reports.save_json", "echo-observations.json", "json")
+        if path:
+            write_document(self, path, view.report(), "report")
 
     def _open_timeline(self):
         player = self.canvas_dialog.player
