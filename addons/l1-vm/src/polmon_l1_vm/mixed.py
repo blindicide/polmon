@@ -129,6 +129,8 @@ class MixedBackend(VMBackend):
         self.helper_launchers = []
 
     def validate(self, topology: Topology) -> None:
+        if topology.http_route:
+            raise VMError("vm.mixed_unsupported")
         # VMBackend.create/plan validate their already-selected VM subset again.
         if self.vm_topology is topology:
             return super().validate(topology)

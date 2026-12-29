@@ -739,6 +739,26 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "studio.group_hint": "Group ID (blank to ungroup)",
     "studio.address": "Edit IPv4 address",
     "studio.mixed": "L0 + L1 + L2 lab",
+    "studio.segments": "Two L1 segments",
+    "studio.segments.tip": (
+        "Client and HTTP server on separate segments. The L1 route allows only the selected "
+        "service on deployment. Requires Linux, nft and sysctl."
+    ),
+    "studio.route.client": "Client",
+    "studio.route.router": "Router",
+    "studio.route.server": "Server",
+    "studio.route": "Configure HTTP route…",
+    "studio.route.check": "Create test scenario",
+    "studio.route.isolated": "Check isolation without a route:",
+    "studio.route.replace": "Replace the current scenario? Unsaved edits will be lost.",
+    "studio.route.prompt": "Allow on the next deployment:",
+    "studio.route.choice": "{source} → {router} → {target} · {service} (TCP/{port})",
+    "studio.route.remove": "Remove HTTP route: {source} → {router} → {target} · {service}",
+    "backend.topology.invalid_http_route": (
+        "Use L1 nodes only: a single-interface client and HTTP server on separate segments "
+        "and a router with one interface on each segment."
+    ),
+    "backend.topology.routing_tools": "Install nftables and procps for L1 routing.",
     "studio.mixed.tip": (
         "One segment with an L0 model, an L1 Linux node and one Alpine L2 VM. "
         "L1 and L2 serve HTTP on port 8080. Deployment requires Linux with KVM."

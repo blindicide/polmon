@@ -48,6 +48,7 @@ from PySide6.QtWidgets import (
 
 from polmon.client.i18n import Msg, tr
 from polmon.client.widgets import confirm
+from polmon.core.routing import valid_http_route
 from polmon.core.yaml_loader import UniqueKeyLoader
 
 type DeviceKey = tuple[Literal["node", "network"], str]
@@ -191,6 +192,10 @@ class TopologyStudioModel(QWidget):
     def _change(self, label: str, mutate) -> None:  # noqa: ANN001
         before, after = deepcopy(self.document), deepcopy(self.document)
         mutate(after)
+        if after.get("http_route") and not valid_http_route(after, after["http_route"]):
+            if before.get("http_route") != after["http_route"]:
+                raise ValueError("backend.topology.invalid_http_route")
+            del after["http_route"]
         if before != after:
             self.undo_stack.push(_DocumentCommand(self, label, before, after))
 
@@ -225,7 +230,20 @@ class TopologyStudioModel(QWidget):
                     raise ValueError("studio.error.yaml")
                 IPv4Address(interface.get("ipv4"))
         raw.setdefault("address_space", "lab-profile")
+        if raw.get("http_route") is not None and not valid_http_route(raw, raw["http_route"]):
+            raise ValueError("backend.topology.invalid_http_route")
         return raw
+
+    def set_http_route(self, route: dict | None) -> None:
+        def mutate(document: dict) -> None:
+            if route is None:
+                document.pop("http_route", None)
+            elif valid_http_route(document, route):
+                document["http_route"] = route.copy()
+            else:
+                raise ValueError("backend.topology.invalid_http_route")
+
+        self._change(tr("studio.route"), mutate)
 
     def load(self, source: str) -> None:
         self.document = self.parse_document(source)
@@ -830,9 +848,21 @@ class TopologyStudio(QWidget):
         self.mixed.clicked.connect(self._add_mixed)
         starter.addWidget(self.mixed)
         self.translated.append((self.mixed, "studio.mixed"))
+        self.segments = QPushButton()
+        self.segments.clicked.connect(self._add_segments)
+        starter.addWidget(self.segments)
+        self.translated.append((self.segments, "studio.segments"))
         self.translated.extend([(intro, "studio.start"), (self.pair, "studio.pair")])
         root.addWidget(self.starter)
         root.addWidget(self.view, 1)
+        routing = QHBoxLayout()
+        self.route = QPushButton()
+        self.route.clicked.connect(self._route)
+        routing.addWidget(self.route)
+        self.route_check = QPushButton()
+        self.translated.append((self.route_check, "studio.route.check"))
+        routing.addWidget(self.route_check)
+        root.addLayout(routing)
 
         self.inspector = QWidget()
         details = QHBoxLayout(self.inspector)
@@ -878,6 +908,8 @@ class TopologyStudio(QWidget):
             action.setText(tr(key))
         self.name.setAccessibleName(tr("studio.name"))
         self.mixed.setToolTip(tr("studio.mixed.tip"))
+        self.segments.setToolTip(tr("studio.segments.tip"))
+        self._route_label()
         self._set_hint(self._hint_key)
         self._selection()
 
@@ -942,6 +974,83 @@ class TopologyStudio(QWidget):
         if kind == "png" and not device.save(output, "PNG"):
             return False
         return output.commit()
+
+    def _add_segments(self) -> None:
+        if self.items:
+            return
+        self.cancel_link()
+        self.model.undo_stack.beginMacro(tr("studio.segments"))
+        try:
+            left = self.model.add_network(x=-170, y=85)
+            right = self.model.add_network(x=170, y=85)
+            client = self.model.add_node("l1", x=-315, y=-70, name=tr("studio.route.client"))
+            router = self.model.add_node("l1", x=0, y=-70, name=tr("studio.route.router"))
+            server = self.model.add_node("l1", x=315, y=-70, name=tr("studio.route.server"))
+            for node, segment in ((client, left), (router, left), (router, right), (server, right)):
+                self.model.connect(node, segment)
+            self.model.set_http_services(server, [
+                {"id": "web", "protocol": "tcp", "port": 8080, "implementation": "static_http"}
+            ])
+        finally:
+            self.model.undo_stack.endMacro()
+        self.fit()
+
+    def _route_label(self) -> None:
+        doc = self.model.document
+        route = doc.get("http_route")
+        visible = bool(route) or any(
+            n["class"] == "l1" and len(n["interfaces"]) == 2 for n in doc["nodes"]
+        )
+        self.route.setVisible(visible)
+        self.route_check.setVisible(visible)
+        self.route.setText(tr("studio.route.remove", **route) if route else tr("studio.route"))
+        self.route.setToolTip(tr("studio.segments.tip"))
+
+    def _route(self) -> None:
+        doc = self.model.document
+        if doc.get("http_route"):
+            self.model.set_http_route(None)
+            return
+        route = self.choose_route()
+        if route:
+            self.model.set_http_route(route)
+            self._set_hint("")
+
+    def choose_route(self, *, check: bool = False) -> dict | None:
+        doc = self.model.document
+        if doc.get("http_route"):
+            return doc["http_route"]
+        nodes = doc["nodes"]
+        endpoints: dict[str, list[dict]] = {}
+        for node in nodes:
+            if node["class"] != "l1":
+                self._set_hint("backend.topology.invalid_http_route")
+                return None
+            if len(node["interfaces"]) == 1:
+                endpoints.setdefault(node["interfaces"][0]["network"], []).append(node)
+        options = {}
+        for router in nodes:
+            if len(router["interfaces"]) != 2:
+                continue
+            left, right = (nic["network"] for nic in router["interfaces"])
+            if left == right:
+                continue
+            for start, end in ((left, right), (right, left)):
+                for target in endpoints.get(end, []):
+                    for service in filter(_http, target["services"]):
+                        for source in endpoints.get(start, []):
+                            route = {"source": source["id"], "target": target["id"],
+                                     "router": router["id"], "service": service["id"]}
+                            port = service.get("port", 22)
+                            text = tr("studio.route.choice", **route, port=port)
+                            options[text] = route
+        if not options:
+            self._set_hint("backend.topology.invalid_http_route")
+            return None
+        title = tr("studio.route.check" if check else "studio.route")
+        prompt = tr("studio.route.isolated" if check else "studio.route.prompt")
+        choice, ok = QInputDialog.getItem(self, title, prompt, list(options), 0, False)
+        return options[choice] if ok else None
 
     def _add_mixed(self) -> None:
         if self.items:
@@ -1056,6 +1165,7 @@ class TopologyStudio(QWidget):
         self.scene.blockSignals(False)
         self.clear_button.setEnabled(bool(self.items))
         self.starter.setVisible(not self.items)
+        self._route_label()
         self._selection()
         self._highlight()
         if not self._loading:

@@ -12,6 +12,7 @@ from uuid import RFC_4122, UUID, uuid4
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from polmon.core.errors import CodedValueError
+from polmon.core.routing import valid_http_route
 
 IDENTIFIER = re.compile(r"^[a-z][a-z0-9-]{0,31}$")
 # Explicit compatibility address space. New documents default to the narrower eleven-/24 profile.
@@ -203,11 +204,19 @@ DEFAULT_RESOURCES = {
 }
 
 
+class HTTPRoute(StrictModel):
+    source: str
+    router: str
+    target: str
+    service: str
+
+
 class Topology(StrictModel):
     id: str
     address_space: AddressSpace = AddressSpace.LAB_PROFILE
     networks: list[Network]
     nodes: list[Node]
+    http_route: HTTPRoute | None = Field(default=None, exclude_if=lambda value: value is None)
 
     _validate_id = field_validator("id")(_identifier)
 
@@ -319,6 +328,12 @@ class Topology(StrictModel):
                     )
                 mac_owners[interface.mac] = owner
                 ip_owners[interface.ipv4] = owner
+        if self.http_route and not valid_http_route(
+            self.model_dump(by_alias=True), self.http_route.model_dump()
+        ):
+            raise CodedValueError(
+                "invalid L1 HTTP route", "topology.invalid_http_route"
+            )
         return self
 
     @property

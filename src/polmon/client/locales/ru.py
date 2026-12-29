@@ -791,6 +791,26 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "Имена и адреса назначаются автоматически.",
     "studio.pair": "Добавить две связанные ВМ",
     "studio.mixed": "Стенд L0 + L1 + L2",
+    "studio.segments": "Два сегмента L1",
+    "studio.segments.tip": (
+        "Клиент и HTTP-сервер в разных сегментах. Маршрут через узел L1 разрешает "
+        "только выбранную службу после развёртывания. Нужны Linux, nft и sysctl."
+    ),
+    "studio.route.client": "Клиент",
+    "studio.route.router": "Маршрутизатор",
+    "studio.route.server": "Сервер",
+    "studio.route": "Настроить маршрут HTTP…",
+    "studio.route.check": "Создать сценарий проверки",
+    "studio.route.isolated": "Проверить недоступность без маршрута:",
+    "studio.route.replace": "Заменить текущий сценарий? Несохранённые изменения будут потеряны.",
+    "studio.route.prompt": "Разрешить при следующем развёртывании:",
+    "studio.route.choice": "{source} → {router} → {target} · {service} (TCP/{port})",
+    "studio.route.remove": "Удалить маршрут HTTP: {source} → {router} → {target} · {service}",
+    "backend.topology.invalid_http_route": (
+        "Нужны только узлы L1: клиент и HTTP-сервер с одним интерфейсом в разных "
+        "сегментах и маршрутизатор с интерфейсом в каждом из них."
+    ),
+    "backend.topology.routing_tools": "Для маршрутизации L1 установите nftables и procps.",
     "studio.mixed.tip": (
         "Общий сегмент: модель L0, узел Linux L1 и одна ВМ Alpine L2. "
         "На L1 и L2 настроен HTTP на порту 8080. Для запуска нужен Linux с KVM."

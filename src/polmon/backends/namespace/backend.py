@@ -152,6 +152,10 @@ class NamespaceBackend:
             raise ValueError(f"namespace backend cannot create non-L1 nodes: {unsupported}")
         if any(not node.interfaces for node in topology.nodes):
             raise ValueError("every L1 node requires at least one interface")
+        if topology.http_route and not all(shutil.which(tool) for tool in ("nft", "sysctl")):
+            raise ConfigurationError(
+                "routing requires nft and sysctl", message_code="topology.routing_tools"
+            )
         for node in topology.nodes:
             for service in node.services:
                 if service.implementation not in {"static_http", "ssh"}:
@@ -232,10 +236,40 @@ class NamespaceBackend:
             self._ip_batch(host_lines)
             for namespace, lines in namespace_lines.items():
                 self._ip_batch(lines, namespace=namespace)
+            if topology.http_route:
+                self._configure_http_route(topology)
         except Exception:
             self.destroy()
             raise
         return resources
+
+    def _configure_http_route(self, topology: Topology) -> None:
+        route = topology.http_route
+        assert route and self.names
+        nodes = {node.id: node for node in topology.nodes}
+        router = nodes[route.router]
+        source = nodes[route.source].interfaces[0]
+        target = nodes[route.target].interfaces[0]
+        port = next(s.port for s in nodes[route.target].services if s.id == route.service)
+        sides = {nic.network: (idx, nic.ipv4) for idx, nic in enumerate(router.interfaces)}
+        left, gateway = sides[source.network]
+        right, reverse = sides[target.network]
+        # Фильтр ставим до включения пересылки и до добавления маршрутов.
+        prefix = ["ip", "netns", "exec", self.names.namespaces[router.id]]
+        rules = (
+            "table inet polmon {\n chain forward {\n"
+            "  type filter hook forward priority 0; policy drop;\n"
+            f'  iifname "eth{left}" oifname "eth{right}" ip saddr {source.ipv4} '
+            f"ip daddr {target.ipv4} tcp dport {port} ct state new,established accept\n"
+            f'  iifname "eth{right}" oifname "eth{left}" ip saddr {target.ipv4} '
+            f"ip daddr {source.ipv4} tcp sport {port} ct state established accept\n"
+            " }\n}\n"
+        )
+        self.runner.run([*prefix, "nft", "-f", "-"], privileged=True, input=rules)
+        self.runner.run([*prefix, "sysctl", "-w", "net.ipv4.ip_forward=1"], privileged=True)
+        for node, peer, via in ((route.source, target, gateway), (route.target, source, reverse)):
+            self._ip_batch([f"route add {peer.ipv4}/32 via {via} dev eth0"],
+                           namespace=self.names.namespaces[node])
 
     def _create_hostless_pair(self, topology: Topology, prefixes: dict[str, int]) -> set[str]:
         """Keep both veth ends inside owned namespaces; create no host link/bridge."""

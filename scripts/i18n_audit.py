@@ -60,6 +60,7 @@ KEPT_TERMS = {
     "MB", "ms", "s", "min", "m", "h", "B", "Ctrl", "Shift", "Esc", "Return", "Enter", "F1", "F5",
     "Qt",
     "PySide6", "LGPLv3", "Linux", "Windows", "sudo", "iproute2", "setpriv", "ping", "ip",
+    "nft", "sysctl", "nftables", "procps",
     "netns", "Wireshark", "ID", "SHA-256", "systemd", "journalctl", "POLMON_API_TOKEN",
     "SmartScreen", "veth", "chmod", "stdout", "stderr", "UTF-8", "unicast", "multicast",
     "loopback", "root", "true", "false", "tcp_probe", "icmp_probe", "self-test", "OK", "PNG",

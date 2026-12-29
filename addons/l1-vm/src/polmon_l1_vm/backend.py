@@ -186,6 +186,8 @@ class VMBackend(ExecutionBackend):
         self.restore_evidence: dict[str, dict] = {}
 
     def validate(self, topology: Topology) -> None:
+        if topology.http_route:
+            raise VMError("vm.mixed_unsupported")
         if topology.diagram_only:
             raise VMError("vm.diagram_only")
         if not 1 <= len(topology.nodes) <= self.limits.max_vms:

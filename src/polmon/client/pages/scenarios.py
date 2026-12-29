@@ -45,6 +45,7 @@ from polmon.client.widgets import (
     accessible,
     button,
     cell_text,
+    confirm,
     fill_table,
     label,
     make_table,
@@ -1226,7 +1227,19 @@ class ScenariosPage(Page):
         self.editor.setReadOnly(running)
 
     def activated(self, argument: object = None) -> None:
-        if argument == "references":
+        if isinstance(argument, dict) and "route_check" in argument:
+            if self.running_id:
+                return
+            if self.source().strip() and not confirm(
+                self, "studio.route.check", Msg("studio.route.replace"), "studio.route.check"
+            ):
+                return
+            self.restore_project(argument["route_check"], "route-check.yml")
+            self.saved_source = ""
+            self._update_label()
+            self.document_tabs.setCurrentIndex(1)
+            self.validate(quiet=True)
+        elif argument == "references":
             self.document_tabs.setCurrentIndex(2)
             self.evaluate.setFocus()
         elif isinstance(argument, Path):

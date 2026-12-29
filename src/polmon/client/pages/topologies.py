@@ -532,6 +532,7 @@ class TopologiesPage(Page):
             QShortcut(QKeySequence.StandardKey.Save, self.canvas_dialog, self.save)
             QShortcut(QKeySequence.StandardKey.New, self.canvas_dialog, self.new_topology)
             self.canvas_dialog.studio.source_changed.connect(self._studio_edited)
+            self.canvas_dialog.studio.route_check.clicked.connect(self._route_scenario)
             self.canvas_dialog.launch.clicked.connect(self._launch_canvas)
             self.canvas_dialog.catalog.clicked.connect(self.canvas_dialog.accept)
             self.canvas_dialog.catalog.clicked.connect(lambda: self.context.navigate("scenarios"))
@@ -617,6 +618,34 @@ class TopologiesPage(Page):
             has_nodes and self.session.connected and not self.context.busy
         )
         self.canvas_dialog.simulate.setEnabled(has_nodes)
+
+    def _route_scenario(self) -> None:
+        studio = self.canvas_dialog.studio
+        route = studio.choose_route(check=True)
+        if route is None:
+            return
+        doc = studio.model.document
+        probe = {"kind": "tcp_probe", "target": route["target"], "service": route["service"]}
+        scenario = {
+            "id": "route-check",
+            "required_topology": doc["id"],
+            "initial_conditions": ["topology_deployed", "services_started"],
+            "permitted_actions": ["tcp_probe"],
+            "sequence": [
+                dict(probe, id="server-ready", source=route["router"]),
+                dict(probe, id="client-access", source=route["source"]),
+            ],
+            "timeout_seconds": 20,
+            "success_conditions": [
+                {"action": "server-ready", "field": "success", "equals": True},
+                {"action": "client-access", "field": "success",
+                 "equals": bool(doc.get("http_route"))},
+            ],
+            "cleanup_policy": "always",
+        }
+        self.canvas_dialog.accept()
+        source = yaml.safe_dump(scenario, sort_keys=False)
+        self.context.navigate("scenarios", {"route_check": source})
 
     def _launch_canvas(self) -> None:
         self.canvas_dialog.accept()
