@@ -27,6 +27,10 @@ The v1.0.0 release shall constitute a completed, demonstrable system suitable fo
 - Local and client-server operating modes.
 - Russian and English interfaces, with Russian as the default.
 - Self-contained distribution packages.
+- The complete diploma demonstration, including L0/L1/L2, must run on one
+  KVM-capable Linux PC without a second computer or a remote server. Remote
+  operation remains optional. Resource predictions are evaluated on the
+  tested PC; transfer of calibration coefficients across hosts is out of scope.
 - Reproducible experiments within isolated laboratory environments.
 - Extensible, documented architecture.
 - Persistent storage of configurations and experimental results.

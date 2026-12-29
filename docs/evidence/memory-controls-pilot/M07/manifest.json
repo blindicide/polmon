@@ -1,0 +1,79 @@
+{
+  "study": "M07",
+  "blocks": 1,
+  "seed": 51022,
+  "order": [
+    {
+      "run": "run-0",
+      "block": 0,
+      "size": [
+        25,
+        1,
+        2
+      ],
+      "variant": "idle"
+    },
+    {
+      "run": "run-1",
+      "block": 0,
+      "size": [
+        25,
+        1,
+        1
+      ],
+      "variant": "idle"
+    },
+    {
+      "run": "run-2",
+      "block": 0,
+      "size": [
+        25,
+        1,
+        1
+      ],
+      "variant": "monitor"
+    },
+    {
+      "run": "run-3",
+      "block": 0,
+      "size": [
+        25,
+        1,
+        2
+      ],
+      "variant": "monitor"
+    }
+  ],
+  "started_at": "2026-12-29T18:57:39.055096+00:00",
+  "hardware": {
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "kernel": "7.0.0-56-generic",
+    "architecture": "x86_64",
+    "cpu_model": "Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz",
+    "python": "3.12.3",
+    "logical_cpu_count": 8,
+    "total_memory_bytes": 16535347200,
+    "total_swap_bytes": 8589926400,
+    "available_memory_bytes_at_start": 8943906816,
+    "swap_used_bytes_at_start": 24576
+  },
+  "source": {
+    "commit": "2b48e84cfcdcb43a5e8644496b9eb044bd742ee4",
+    "dirty": true,
+    "python_tree_sha256": "fca766a9e980643ba220bd10e4afb4c55a840d711cce71f744d9d786d0573da0"
+  },
+  "isolation": "userns",
+  "load": [
+    2.03173828125,
+    2.26123046875,
+    2.14013671875
+  ],
+  "disk_free_bytes": 79868751872,
+  "runner_sha256": "663561dc9dea4112cd0421391d9003cc85c072f8d826e3b383ffa0cac478c474",
+  "expected_image_sha256": "6e2e6fe0572b6632527f268d3659e8fccebda4e1ee470fafe2c4d7b85b6a4df6",
+  "window_seconds": 10,
+  "warmup": false,
+  "guest_ram_mib": 256,
+  "guest_disk_mib": 1536,
+  "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)"
+}

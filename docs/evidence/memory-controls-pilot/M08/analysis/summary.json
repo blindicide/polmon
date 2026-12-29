@@ -1,0 +1,188 @@
+{
+  "study": "M08",
+  "pilot": true,
+  "runs": [
+    {
+      "run": "run-0",
+      "block": 0,
+      "size": [
+        25,
+        1,
+        1
+      ],
+      "variant": "bare",
+      "metrics": {
+        "ready_rss_bytes": 276639744,
+        "ready_seconds": 15.63165892500001,
+        "rss_change_bytes": 4751360,
+        "cpu_seconds": 2.5700000000000003,
+        "correct": 0,
+        "telemetry_json_bytes": 0
+      }
+    },
+    {
+      "run": "run-1",
+      "block": 0,
+      "size": [
+        25,
+        1,
+        1
+      ],
+      "variant": "load",
+      "metrics": {
+        "ready_rss_bytes": 293126144,
+        "ready_seconds": 27.16592049099995,
+        "rss_change_bytes": 0,
+        "cpu_seconds": 0.07000000000000206,
+        "correct": 10,
+        "telemetry_json_bytes": 0
+      }
+    },
+    {
+      "run": "run-2",
+      "block": 0,
+      "size": [
+        25,
+        1,
+        1
+      ],
+      "variant": "idle",
+      "metrics": {
+        "ready_rss_bytes": 289320960,
+        "ready_seconds": 27.018012320000025,
+        "rss_change_bytes": 0,
+        "cpu_seconds": 0.09999999999999964,
+        "correct": 0,
+        "telemetry_json_bytes": 0
+      }
+    }
+  ],
+  "paired_effects": {
+    "1:idle-bare": {
+      "ready_rss_bytes": {
+        "n": 1,
+        "mean": 12681216.0,
+        "median": 12681216,
+        "stdev": null,
+        "minimum": 12681216,
+        "maximum": 12681216,
+        "p95": 12681216.0,
+        "p99": 12681216.0,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      },
+      "ready_seconds": {
+        "n": 1,
+        "mean": 11.386353395000015,
+        "median": 11.386353395000015,
+        "stdev": null,
+        "minimum": 11.386353395000015,
+        "maximum": 11.386353395000015,
+        "p95": 11.386353395000015,
+        "p99": 11.386353395000015,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      },
+      "rss_change_bytes": {
+        "n": 1,
+        "mean": -4751360.0,
+        "median": -4751360,
+        "stdev": null,
+        "minimum": -4751360,
+        "maximum": -4751360,
+        "p95": -4751360.0,
+        "p99": -4751360.0,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      },
+      "cpu_seconds": {
+        "n": 1,
+        "mean": -2.4700000000000006,
+        "median": -2.4700000000000006,
+        "stdev": null,
+        "minimum": -2.4700000000000006,
+        "maximum": -2.4700000000000006,
+        "p95": -2.4700000000000006,
+        "p99": -2.4700000000000006,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      },
+      "telemetry_json_bytes": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0,
+        "stdev": null,
+        "minimum": 0,
+        "maximum": 0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      }
+    },
+    "1:load-idle": {
+      "ready_rss_bytes": {
+        "n": 1,
+        "mean": 3805184.0,
+        "median": 3805184,
+        "stdev": null,
+        "minimum": 3805184,
+        "maximum": 3805184,
+        "p95": 3805184.0,
+        "p99": 3805184.0,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      },
+      "ready_seconds": {
+        "n": 1,
+        "mean": 0.14790817099992637,
+        "median": 0.14790817099992637,
+        "stdev": null,
+        "minimum": 0.14790817099992637,
+        "maximum": 0.14790817099992637,
+        "p95": 0.14790817099992637,
+        "p99": 0.14790817099992637,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      },
+      "rss_change_bytes": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0,
+        "stdev": null,
+        "minimum": 0,
+        "maximum": 0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      },
+      "cpu_seconds": {
+        "n": 1,
+        "mean": -0.029999999999997584,
+        "median": -0.029999999999997584,
+        "stdev": null,
+        "minimum": -0.029999999999997584,
+        "maximum": -0.029999999999997584,
+        "p95": -0.029999999999997584,
+        "p99": -0.029999999999997584,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      },
+      "telemetry_json_bytes": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0,
+        "stdev": null,
+        "minimum": 0,
+        "maximum": 0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "bootstrap_mean_ci95": null,
+        "bootstrap_seed": null
+      }
+    }
+  },
+  "correct": 10,
+  "expected": 10
+}

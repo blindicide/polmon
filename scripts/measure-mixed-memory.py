@@ -25,7 +25,7 @@ DESIGN = list(product((1, 25, 50), (1, 2), (1, 2)))
 RAM_DESIGN = list(product((25,), (1,), (1, 2), (256, 288, 320)))
 
 
-def topology(size):
+def topology(size, *, service=True):
     a, b, c = size[:3]
     data = build_topology(a + b + c).model_dump(mode="json", by_alias=True)
     data["id"] = f"mixed-{a}-{b}-{c}"
@@ -37,7 +37,7 @@ def topology(size):
         node["class"] = "l2" if i < c else "l1" if i < b + c else "l0"
     data["nodes"][0]["services"] = [
         {"id": "web", "protocol": "tcp", "port": 8080, "implementation": "static_http"}
-    ]
+    ] if service else []
     return Topology.model_validate(data)
 
 
@@ -49,7 +49,7 @@ def snapshot():
     return samples
 
 
-def measure(size, directory, *, observe=False):
+def backend(size, directory, lab, image):
     from polmon_l1_vm.backend import VMLimits, readiness
     from polmon_l1_vm.images import ImageManifest
     from polmon_l1_vm.mixed import MixedBackend
@@ -58,15 +58,19 @@ def measure(size, directory, *, observe=False):
     if not status["ready"] or not status["modes"]["userns"]:
         raise RuntimeError("NOT RUN: userns/KVM")
     manifest = ROOT / "examples/vm/alpine-3.24.1-manifest.json"
-    lab = topology(size)
     guests = [node.id for node in lab.nodes if node.node_class == "l2"]
-    vm = MixedBackend(
+    return MixedBackend(
         vm_nodes=guests, directory=directory, mode="userns",
-        base=ROOT / "packaging/vm-image" / IMAGE_NAME,
+        base=image,
         manifest=ImageManifest.model_validate_json(manifest.read_bytes()),
         limits=VMLimits(memory_mb=size[3] if len(size) == 4 else 256,
                         disk_mb=1536, memory_reserve_mb=1024, disk_reserve_mb=1024),
     )
+
+
+def measure(size, directory, *, observe=False, lab=None, image=None, experiment=None):
+    lab = lab or topology(size)
+    vm = backend(size, directory, lab, image or ROOT / "packaging/vm-image" / IMAGE_NAME)
     before = snapshot()
     start = time.monotonic()
     try:
@@ -80,6 +84,10 @@ def measure(size, directory, *, observe=False):
             raise RuntimeError("Нет отсчёта для гостя или процесса пространства имён")
         result = {"before": before, "after": after, "ready_seconds": elapsed,
                   "sample": vm.sample()}
+        if experiment is not None:
+            vm.lab.verify_isolated()
+            result.update(experiment(vm, lab))
+            vm.lab.verify_isolated()
         if observe:
             samples = []
             started = time.monotonic()
