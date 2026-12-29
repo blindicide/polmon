@@ -75,7 +75,10 @@ def mixed_server(backend_factory, tmp_path, qtbot, window, monkeypatch):
 
 
 @pytest.mark.skipif(os.getenv("POLMON_GUI_KVM") != "1", reason="NOT RUN: POLMON_GUI_KVM=1")
-def test_mixed_starter_from_blank_canvas(window, qtbot, mixed_server):
+@pytest.mark.parametrize("reopen", [False, True], ids=["direct", "project"])
+def test_mixed_starter_from_blank_canvas(
+    window, qtbot, mixed_server, reopen, tmp_path, monkeypatch
+):
     if not window.session.connected:
         connect(qtbot, window, mixed_server)
         wait_connected(qtbot, window)
@@ -85,6 +88,24 @@ def test_mixed_starter_from_blank_canvas(window, qtbot, mixed_server):
     dialog = editor.canvas_dialog
     qtbot.waitUntil(dialog.studio.mixed.isVisible)
     dialog.studio.mixed.click()
+    if reopen:
+        dialog.accept()
+        path = tmp_path / "mixed.polmon"
+        monkeypatch.setattr(window.context, "ask_save", lambda *_: path)
+        monkeypatch.setattr(window.context, "ask_open", lambda *_: path)
+        source = editor.source()
+        window.save_project()
+        assert path.is_file()
+        qtbot.waitUntil(window.new_project_action.isEnabled)
+        window.new_project_action.trigger()
+        dialog.accept()
+        assert editor.source() != source
+        qtbot.waitUntil(window.open_project_action.isEnabled)
+        window.open_project_action.trigger()
+        assert editor.source() == source
+        assert not window.session.client().vm_status()["running"]
+        editor.open_canvas()
+        assert dialog.studio.model.source() == source
     qtbot.waitUntil(dialog.launch.isEnabled)
     dialog.launch.click()
     page = window.pages["vm"]
