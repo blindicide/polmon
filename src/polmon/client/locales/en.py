@@ -716,6 +716,20 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "studio.group": "Group selection",
     "studio.group_hint": "Group ID (blank to ungroup)",
     "studio.address": "Edit IPv4 address",
+    "studio.services": "Configure static HTTP services",
+    "studio.services.count": "HTTP services ({count})",
+    "studio.services.title": "Services on {node}",
+    "studio.services.info": (
+        "First interface address: {address}. Up to four services per node. Changes take effect "
+        "on the next deployment. Other service types are read-only."
+    ),
+    "studio.services.unconnected": "connect this node before deployment",
+    "studio.services.add": "Add HTTP",
+    "studio.services.port": "Port for {service}",
+    "studio.error.service_limit": "The editor supports up to four services per node.",
+    "studio.error.service_port": "Choose a port between 1 and 65535.",
+    "studio.error.service_conflict": "Another service on this node already uses this TCP port.",
+    "studio.error.service_class": "HTTP services require an L1 or L2 node.",
     "studio.copy": "Copy nodes",
     "studio.paste": "Paste nodes",
     "studio.template": "Insert a pair of L0 nodes on a hub",

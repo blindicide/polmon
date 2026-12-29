@@ -27,6 +27,7 @@ from PySide6.QtGui import (
 from PySide6.QtSvg import QSvgGenerator
 from PySide6.QtWidgets import (
     QApplication,
+    QDialog,
     QFileDialog,
     QGraphicsItem,
     QGraphicsLineItem,
@@ -40,6 +41,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMenu,
     QPushButton,
+    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -58,6 +60,25 @@ DIAGRAM_ROLES = {
     "filter": "studio.filter",
     "monitor": "studio.monitor",
 }
+MAX_HTTP_SERVICES = 4
+
+
+def _http(service: dict) -> bool:
+    return service.get("implementation") == "static_http" and service.get("protocol") == "tcp"
+
+
+def _check_services(services: list[dict]) -> None:
+    if len(services) > MAX_HTTP_SERVICES:
+        raise ValueError("studio.error.service_limit")
+    ports = set()
+    for service in services:
+        port = service.get("port", 22)
+        if type(port) is not int or not 1 <= port <= 65535:
+            raise ValueError("studio.error.service_port")
+        if service.get("protocol") == "tcp":
+            if port in ports:
+                raise ValueError("studio.error.service_conflict")
+            ports.add(port)
 
 
 def _group_label(title: str, item: dict) -> str:
@@ -190,6 +211,10 @@ class TopologyStudioModel(QWidget):
             node.setdefault("uuid", str(uuid4()))
             node.setdefault("interfaces", [])
             node.setdefault("services", [])
+            for service in _read_items(node["services"]):
+                port = service.get("port", 22)
+                if type(port) is not int or not 1 <= port <= 65535:
+                    raise ValueError("studio.error.service_port")
             if not isinstance(node["uuid"], str):
                 raise ValueError("studio.error.yaml")
             for interface in _read_items(node["interfaces"]):
@@ -438,6 +463,20 @@ class TopologyStudioModel(QWidget):
 
         self._change(tr("studio.address"), mutate)
 
+    def set_http_services(self, node_id: str, services: list[dict]) -> None:
+        def mutate(document: dict) -> None:
+            node = next(n for n in document["nodes"] if n["id"] == node_id)
+            if node["class"] not in ("l1", "l2"):
+                raise ValueError("studio.error.service_class")
+            if ([s for s in services if not _http(s)]
+                    != [s for s in node["services"] if not _http(s)]):
+                raise ValueError("studio.error.yaml")
+            _read_items(services)
+            _check_services(services)
+            node["services"] = deepcopy(services)
+
+        self._change(tr("studio.services"), mutate)
+
     def copy_nodes(self, node_ids: set[str]) -> list[dict]:
         return [deepcopy(n) for n in self.document["nodes"] if n["id"] in node_ids]
 
@@ -588,6 +627,96 @@ class TopologyView(QGraphicsView):
         painter.drawPoints(points)
 
 
+class HTTPServicesDialog(QDialog):
+    """Правки применяются одной командой. Другие службы остаются без изменений."""
+
+    def __init__(self, parent: QWidget, node: dict) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(tr("studio.services.title", node=node["id"]))
+        self.setObjectName("httpServicesDialog")
+        self.resize(490, 260)
+        self.rows: list[tuple[dict, QWidget, QSpinBox]] = []
+        layout = QVBoxLayout(self)
+        address = (node["interfaces"][0]["ipv4"] if node["interfaces"]
+                   else tr("studio.services.unconnected"))
+        description = QLabel(tr("studio.services.info", address=address))
+        description.setTextFormat(Qt.TextFormat.PlainText)
+        description.setWordWrap(True)
+        layout.addWidget(description)
+        self.fields = QVBoxLayout()
+        layout.addLayout(self.fields)
+        self.error = QLabel()
+        self.error.setWordWrap(True)
+        layout.addWidget(self.error)
+        layout.addStretch()
+        actions = QHBoxLayout()
+        self.add = QPushButton(tr("studio.services.add"))
+        self.add.clicked.connect(self._add)
+        self.save = QPushButton(tr("vm.apply"))
+        self.save.clicked.connect(self.accept)
+        cancel = QPushButton(tr("common.cancel"))
+        cancel.clicked.connect(self.reject)
+        actions.addWidget(self.add)
+        actions.addStretch()
+        actions.addWidget(cancel)
+        actions.addWidget(self.save)
+        layout.addLayout(actions)
+        for service in node["services"]:
+            self._row(service)
+        self._validate()
+
+    def _row(self, service: dict) -> None:
+        row = QWidget()
+        line = QHBoxLayout(row)
+        line.setContentsMargins(0, 0, 0, 0)
+        label = QLabel(f"{service['id']} · {service.get('implementation', '')}")
+        label.setTextFormat(Qt.TextFormat.PlainText)
+        line.addWidget(label, 1)
+        port = QSpinBox()
+        port.setRange(1, 65535)
+        port.setValue(service.get("port", 22))
+        port.setAccessibleName(tr("studio.services.port", service=service["id"]))
+        port.setEnabled(_http(service))
+        port.valueChanged.connect(self._validate)
+        line.addWidget(port)
+        remove = QPushButton(tr("studio.delete"))
+        remove.setEnabled(_http(service))
+        remove.clicked.connect(lambda: self._remove(row))
+        line.addWidget(remove)
+        self.fields.addWidget(row)
+        self.rows.append((service, row, port))
+
+    def _add(self) -> None:
+        used = {port.value() for _, _, port in self.rows}
+        identifier = _slug("http", {s["id"] for s, _, _ in self.rows})
+        self._row({"id": identifier, "implementation": "static_http", "protocol": "tcp",
+                   "port": next(p for p in range(8080, 8085) if p not in used)})
+        self.rows[-1][2].setFocus()
+        self._validate()
+
+    def _remove(self, widget: QWidget) -> None:
+        self.rows = [row for row in self.rows if row[1] is not widget]
+        self.fields.removeWidget(widget)
+        widget.hide()
+        widget.deleteLater()
+        self._validate()
+
+    def values(self) -> list[dict]:
+        return [s | {"port": port.value()} if _http(s) and port.value() != s.get("port", 22)
+                else s for s, _, port in self.rows]
+
+    def _validate(self) -> None:
+        self.add.setEnabled(len(self.rows) < MAX_HTTP_SERVICES)
+        try:
+            _check_services(self.values())
+        except ValueError as exc:
+            self.error.setText(tr(str(exc)))
+            self.save.setEnabled(False)
+        else:
+            self.error.clear()
+            self.save.setEnabled(True)
+
+
 class TopologyStudio(QWidget):
     source_changed = Signal(str)
 
@@ -705,6 +834,10 @@ class TopologyStudio(QWidget):
         self.name = QLineEdit()
         self.name.setMaxLength(64)
         details.addWidget(self.name, 1)
+        self.services = QPushButton()
+        self.services.setObjectName("topologyHttpServices")
+        self.services.clicked.connect(self._services)
+        details.addWidget(self.services)
         self.copy_uuid = QPushButton()
         self.translated.append((self.copy_uuid, "studio.copy_uuid"))
         self.copy_uuid.clicked.connect(self._copy_uuid)
@@ -911,6 +1044,11 @@ class TopologyStudio(QWidget):
                 node = next(item for item in self.model.document["nodes"] if item["id"] == node_id)
                 self.selected_label.setText(identifier)
                 self.name.setText(str(node.get("name") or identifier))
+                count = sum(_http(s) for s in node["services"])
+                self.services.setText(tr("studio.services.count", count=count))
+                self.services.setEnabled(node["class"] in ("l1", "l2"))
+                self.services.setToolTip(tr("studio.services" if self.services.isEnabled()
+                                            else "studio.error.service_class"))
             else:
                 network = next(
                     item for item in self.model.document["networks"] if item["id"] == identifier
@@ -926,8 +1064,25 @@ class TopologyStudio(QWidget):
                                   loss=selected.get("diagram_loss_percent", "—"))
             self.selected_label.setText(text)
         self.name.setVisible(node_id is not None)
+        self.services.setVisible(node_id is not None)
         self.copy_uuid.setVisible(node_id is not None)
         self.name.setProperty("topologyNode", node_id)
+
+    def _services(self) -> None:
+        node_id = self.name.property("topologyNode")
+        node = next(n for n in self.model.document["nodes"] if n["id"] == node_id)
+        if len(node["services"]) > MAX_HTTP_SERVICES:
+            self._set_hint("studio.error.service_limit")
+            return
+        dialog = HTTPServicesDialog(self, node)
+        try:
+            if dialog.exec() == QDialog.DialogCode.Accepted:
+                self.model.set_http_services(node_id, dialog.values())
+                self._set_hint("")
+        except ValueError as error:
+            self._show_error(error)
+        finally:
+            dialog.deleteLater()
 
     def _rename(self) -> None:
         node_id = self.name.property("topologyNode")

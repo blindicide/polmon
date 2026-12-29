@@ -786,6 +786,20 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "studio.group": "Группировать выделенное",
     "studio.group_hint": "Код группы (пустая строка снимает группировку)",
     "studio.address": "Изменить адрес IPv4",
+    "studio.services": "Настроить статические службы HTTP",
+    "studio.services.count": "Службы HTTP ({count})",
+    "studio.services.title": "Службы узла {node}",
+    "studio.services.info": (
+        "Адрес первого интерфейса: {address}. До четырёх служб на узел. Изменения вступят "
+        "в силу при следующем развёртывании. Другие типы служб доступны только для просмотра."
+    ),
+    "studio.services.unconnected": "подключите узел перед запуском",
+    "studio.services.add": "Добавить HTTP",
+    "studio.services.port": "Порт службы {service}",
+    "studio.error.service_limit": "В редакторе поддерживается до четырёх служб на узел.",
+    "studio.error.service_port": "Укажите номер порта от 1 до 65535.",
+    "studio.error.service_conflict": "Этот порт TCP уже занят другой службой узла.",
+    "studio.error.service_class": "Службы HTTP доступны только на узлах L1 и L2.",
     "studio.copy": "Копировать узлы",
     "studio.paste": "Вставить узлы",
     "studio.template": "Вставить пару узлов L0 с концентратором",
