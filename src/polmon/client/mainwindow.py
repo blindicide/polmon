@@ -64,6 +64,7 @@ from polmon.client.pages.telemetry import TelemetryPage
 from polmon.client.pages.topologies import TopologiesPage
 from polmon.client.pages.traffic import TrafficPage
 from polmon.client.pages.vm import VMPage
+from polmon.client.projects import MAX_REPORTS, LabProject, ProjectError
 from polmon.client.state import ConnectionState, Session
 from polmon.client.tasks import CancelToken, TaskRunner
 from polmon.client.widgets import (
@@ -132,6 +133,7 @@ SHORTCUTS = (
     ("Ctrl+L", "shortcut.focus_url"),
     ("F5", "shortcut.refresh"),
     ("Ctrl+O / Ctrl+Shift+O", "shortcut.open"),
+    ("Ctrl+Alt+O / Ctrl+Shift+S", "shortcut.project"),
     ("Ctrl+S", "shortcut.save"),
     ("Ctrl+Shift+V", "shortcut.validate"),
     ("Ctrl+D / Ctrl+Shift+D", "shortcut.deploy_destroy"),
@@ -297,6 +299,9 @@ class MainWindow(QMainWindow):
         self.setObjectName("mainWindow")
         self.setWindowIcon(app_icon())
         self.settings = settings or QSettings("polmon", "polmon-client")
+        self.project_path: Path | None = None
+        self.project_saved: LabProject | None = None
+        self.project_reports: tuple[str, ...] = ()
         self.session = Session(self)
         self.runner = TaskRunner(self)
         self.progress = OperationProgress()
@@ -515,6 +520,18 @@ class MainWindow(QMainWindow):
         file_menu = self._menu("menu.file")
         topologies = self.pages["topologies"]
         scenarios = self.pages["scenarios"]
+        self.new_project_action = self._action(file_menu, "project.new", None, self.new_project)
+        self.open_project_action = self._action(
+            file_menu, "project.open", "Ctrl+Alt+O", self.open_project
+        )
+        self._action(file_menu, "project.save", "Ctrl+Shift+S", self.save_project)
+        self._action(file_menu, "project.save_as", None, lambda: self.save_project(copy=True))
+        self.project_menu = file_menu.addMenu("")
+        bind(self.project_menu, "setTitle", "project.reports")
+        self.project_menu.aboutToShow.connect(self._project_report_menu)
+        for page in (topologies, scenarios):
+            page.editor.document().contentsChanged.connect(self._project_changed)
+        file_menu.addSeparator()
         self._action(
             file_menu,
             "action.open_topology",
@@ -664,6 +681,123 @@ class MainWindow(QMainWindow):
         save = getattr(self.current_page, "save", None)
         if callable(save):
             save()
+
+    def _project(self) -> LabProject:
+        return LabProject(self.pages["topologies"].source(), self.pages["scenarios"].source(),
+                          self.project_reports)
+
+    def _project_changed(self) -> None:
+        if self.project_saved is not None:
+            self._update_status()
+
+    def _project_report_menu(self) -> None:
+        self.project_menu.clear()
+        page = self.pages["scenarios"]
+        last = page._last_id()
+        attach = self.project_menu.addAction(tr("project.attach"))
+        attach.setEnabled(bool(last and not page.running_id and page.run_source == page.source()
+                               and last not in self.project_reports
+                               and len(self.project_reports) < MAX_REPORTS))
+        if last:
+            attach.triggered.connect(lambda: self._toggle_report(last))
+        for key in self.project_reports:
+            menu = self.project_menu.addMenu(key)
+            show = menu.addAction(tr("project.view"))
+            show.setEnabled(self.session.connected)
+            show.triggered.connect(lambda checked=False, k=key: self.navigate("reports", k))
+            remove = menu.addAction(tr("project.detach"))
+            remove.triggered.connect(lambda checked=False, k=key: self._toggle_report(k))
+
+    def _toggle_report(self, key: str) -> None:
+        if key in self.project_reports:
+            self.project_reports = tuple(k for k in self.project_reports if k != key)
+        else:
+            self.project_reports += (key,)
+        self._project_changed()
+
+    def _replace_project(self, path: Path, project: LabProject) -> None:
+        self.project_path = path
+        self.project_reports = project.reports
+        self.pages["topologies"].restore_project(project.topology, path.name)
+        self.pages["scenarios"].restore_project(project.scenario, path.name)
+        self.project_saved = self._project()
+        self._project_changed()
+
+    def _can_replace_project(self, title: str) -> bool:
+        if self.project_saved is not None:
+            changed = self.project_saved != self._project()
+        else:
+            changed = bool(self.project_reports) or any(
+                self.pages[key].source() != self.pages[key].saved_source
+                for key in ("topologies", "scenarios")
+            )
+        return not changed or confirm(self, title, Msg("project.replace"), "project.discard")
+
+    def new_project(self) -> None:
+        if self.context.busy or not self._can_replace_project("project.new"):
+            return
+        self.project_path = None
+        self.project_reports = ()
+        self.pages["scenarios"].restore_project("", "")
+        self.navigate("topologies")
+        self.pages["topologies"].start_blank_topology()
+        self.project_saved = self._project()
+        self._project_changed()
+
+    def open_project(self) -> None:
+        if self.context.busy:
+            return
+        path = self.context.ask_open(self, "project.open", "projects", "project")
+        if path is None:
+            return
+        try:
+            project = LabProject.read(path)
+        except (OSError, ProjectError) as exc:
+            self.context.notify(Msg(str(exc) if isinstance(exc, ProjectError) else "project.io"),
+                                "danger")
+            return
+        if not self._can_replace_project("project.open"):
+            return
+        self._replace_project(path, project)
+        self.navigate("topologies")
+        self.context.notify(Msg("project.opened", name=path.name))
+
+    def save_project(self, *, copy: bool = False) -> None:
+        path = self.project_path
+        if path is None or copy:
+            path = self.context.ask_save(self, "project.save_as",
+                                         path.name if path else "lab.polmon", "project")
+            if path is None:
+                return
+            if not path.suffix:
+                path = path.with_suffix(".polmon")
+                if path.exists() and not confirm(
+                    self, "project.save", Msg("project.overwrite"), "project.save"
+                ):
+                    return
+        if path.suffix.lower() != ".polmon":
+            self.context.notify(Msg("project.extension"), "danger")
+            return
+        current = self._project()
+        try:
+            project = current.save(path)
+        except (OSError, ProjectError) as exc:
+            self.context.notify(Msg(str(exc) if isinstance(exc, ProjectError) else "project.io"),
+                                "danger")
+            return
+        self.project_path = path
+        self.project_reports = project.reports
+        for key, text in (("topologies", project.topology), ("scenarios", project.scenario)):
+            page = self.pages[key]
+            page.path = None
+            page.document_name = path.name
+            if page.source() != text:
+                page.restore_project(text, path.name)
+            page.saved_source = page.source()
+            page._update_label()
+        self.project_saved = self._project()
+        self._project_changed()
+        self.context.notify(Msg("project.saved", name=path.name), "success")
 
     def _page_changed(self, index: int) -> None:
         if index < 0:
@@ -1187,7 +1321,12 @@ class MainWindow(QMainWindow):
             if state is not ConnectionState.DISCONNECTED
             else ""
         )
-        self.setWindowTitle(f"polmon {__version__}{where}")
+        project = ""
+        if self.project_saved is not None:
+            marker = " •" if self.project_saved != self._project() else ""
+            name = self.project_path.name if self.project_path else tr("project.new")
+            project = f" — {name}{marker}"
+        self.setWindowTitle(f"polmon {__version__}{project}{where}")
 
     def _update_actions(self) -> None:
         connected = self.session.connected
@@ -1201,6 +1340,8 @@ class MainWindow(QMainWindow):
         for action in (self.deploy_action, self.destroy_action, self.reset_action, self.run_action):
             action.setEnabled(connected and not busy)
         self.cancel_action.setEnabled(busy)
+        self.open_project_action.setEnabled(not busy)
+        self.new_project_action.setEnabled(not busy)
 
     def _notified(self, tone: str, message: Msg | str) -> None:
         self._notice = (message, str(message))
@@ -1348,6 +1489,11 @@ class MainWindow(QMainWindow):
         return self.runner.wait(wait_ms)
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 - Qt override
+        if (not self._closing and self.project_saved is not None
+                and self._project() != self.project_saved
+                and not confirm(self, "project.close", Msg("project.replace"), "project.discard")):
+            event.ignore()
+            return
         if (
             self.context.busy
             and not self._closing

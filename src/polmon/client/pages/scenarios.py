@@ -234,13 +234,12 @@ class ScenarioStepEditor(QWidget):
         return sequence if isinstance(sequence, list) else []
 
     def _refresh_options(self) -> None:
-        if self._document is None:
-            return
+        document = self._document or {}
         self._loading = True
-        conditions = self._document.get("initial_conditions") or []
+        conditions = document.get("initial_conditions") or []
         self.initial_conditions.setText(", ".join(str(item) for item in conditions))
-        self.timeout.setValue(float(self._document.get("timeout_seconds", 60.0)))
-        index = self.cleanup_policy.findData(self._document.get("cleanup_policy", "always"))
+        self.timeout.setValue(float(document.get("timeout_seconds", 60.0)))
+        index = self.cleanup_policy.findData(document.get("cleanup_policy", "always"))
         self.cleanup_policy.setCurrentIndex(max(0, index))
         self._loading = False
 
@@ -262,6 +261,13 @@ class ScenarioStepEditor(QWidget):
             if isinstance(step, dict):
                 item = QListWidgetItem(f"{step.get('id', '')} · {step.get('kind', '')}")
                 self.steps.addItem(item)
+        if not self.steps.count():
+            for field in (self.step_id, self.source, self.target, self.service,
+                          self.command, self.parameters):
+                field.clear()
+            self.kind.setCurrentIndex(0)
+            self.expected_exit.setValue(0)
+            self.seconds.setValue(1.0)
         self._loading = False
         if self.steps.count():
             self.steps.setCurrentRow(min(max(row, 0), self.steps.count() - 1))
@@ -750,6 +756,27 @@ class ScenariosPage(Page):
         self._update_label()
         self.validate(quiet=True)
 
+    def restore_project(self, source: str, name: str) -> None:
+        """Открытие проекта не должно запускать опыт или показывать прошлый результат."""
+        self.path = None
+        self.saved_source = source
+        self.last_record = self.run_report = self.result = None
+        self.run_source = self.validated_source = self.current_action = None
+        self.run_statuses.clear()
+        self.problem_rows.clear()
+        for table in (self.problems, self.sequence, self.conditions):
+            table.setRowCount(0)
+        self.badge.set_status("")
+        self.outcome.set_status("")
+        self._set_run_line("")
+        self.experiment_id.setText(new_experiment_id())
+        self.document_name = name
+        self.step_editor.scope.setCurrentIndex(0)
+        self.editor.setPlainText(source)
+        self._auto.stop()
+        self.retranslate()
+        self.refresh_actions()
+
     def save_to_backend(self) -> None:
         if not self.session.connected or not self.source().strip():
             return
@@ -794,15 +821,14 @@ class ScenariosPage(Page):
 
     def _update_label(self) -> None:
         name = self.path.name if self.path else self.document_name
-        dirty = self.path is not None and self.source() != self.saved_source
+        dirty = self.source() != self.saved_source
         text = name or tr("scenarios.untitled")
         self.document_label.setText(f"{text} •" if dirty else text)
         self.document_label.setToolTip(tr("editor.unsaved") if dirty else str(self.path or text))
 
     def _edited(self) -> None:
         self.editor.set_error_line(None)
-        if self.path is not None:
-            self._update_label()
+        self._update_label()
         if self.validated_source is not None and self.source() != self.validated_source:
             self.badge.set_status("modified")
         if self.session.connected and self.source().strip():

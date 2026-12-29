@@ -194,7 +194,8 @@ class TopologyStudioModel(QWidget):
         if before != after:
             self.undo_stack.push(_DocumentCommand(self, label, before, after))
 
-    def load(self, source: str) -> None:
+    @staticmethod
+    def parse_document(source: str) -> dict:
         raw = yaml.load(source, Loader=UniqueKeyLoader)
         if not isinstance(raw, dict):
             raise ValueError("studio.error.yaml")
@@ -224,7 +225,10 @@ class TopologyStudioModel(QWidget):
                     raise ValueError("studio.error.yaml")
                 IPv4Address(interface.get("ipv4"))
         raw.setdefault("address_space", "lab-profile")
-        self.document = raw
+        return raw
+
+    def load(self, source: str) -> None:
+        self.document = self.parse_document(source)
         self.undo_stack.clear()
         self.changed.emit()
 

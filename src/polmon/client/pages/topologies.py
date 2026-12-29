@@ -490,11 +490,24 @@ class TopologiesPage(Page):
         self._update_label()
         self.validate(quiet=True)
 
+    def restore_project(self, source: str, name: str) -> None:
+        self.path = None
+        self.saved_source = source
+        self.document_name = name
+        self._canvas_source = None
+        self.editor.setPlainText(source)
+        self._auto.stop()
+        self._show_result(None, None)
+        self._update_label()
+
     def new_topology(self) -> None:
         parent = self._dialog_parent()
         if (self.source().strip() and self.source() != self.saved_source
                 and not confirm(parent, "studio.new", Msg("studio.replace"), "studio.new")):
             return
+        self.start_blank_topology()
+
+    def start_blank_topology(self) -> None:
         self.path = None
         identifier = f"lab-{uuid4().hex[:8]}"
         draft = TopologyStudioModel.empty_document(identifier)

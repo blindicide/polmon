@@ -26,6 +26,8 @@ def test_client_imports_no_backend_modules() -> None:
     script = (
         "import json, sys\n"
         "import polmon.client.app, polmon.client.mainwindow, polmon.client.selftest\n"
+        "from polmon.client.projects import LabProject\n"
+        "LabProject('id: lab\\nnetworks: []\\nnodes: []').checked()\n"
         "print(json.dumps(sorted(sys.modules)))\n"
     )
     loaded = json.loads(

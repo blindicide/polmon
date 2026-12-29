@@ -182,6 +182,7 @@ class Context(QObject):
 
 # File-dialog filters: a localized description with machine patterns.
 FILE_PATTERNS = {
+    "project": "*.polmon",
     "yaml": "*.yml *.yaml",
     "json": "*.json",
     "markdown": "*.md",
