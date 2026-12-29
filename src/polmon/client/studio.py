@@ -560,9 +560,16 @@ class DeviceItem(QGraphicsRectItem):
         label.setBrush(QColor("white"))
         label.setPos(-70, -20)
         kind_label = QGraphicsSimpleTextItem(kind, self)
+        self.kind = kind
         self.caption = kind_label
         kind_label.setBrush(QColor("#b7d4e6"))
         kind_label.setPos(-70, 2)
+
+    def show_state(self, state: str) -> None:
+        text = f"{self.kind} · {state}" if state else self.kind
+        self.caption.setText(
+            QFontMetrics(self.caption.font()).elidedText(text, Qt.TextElideMode.ElideRight, 139)
+        )
 
     def itemChange(self, change, value):  # noqa: ANN001, N802
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged:

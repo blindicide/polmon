@@ -156,6 +156,44 @@ def test_direct_guests_without_services(window, qtbot, mixed_server):
 
 
 @pytest.mark.skipif(os.getenv("POLMON_GUI_KVM") != "1", reason="NOT RUN: POLMON_GUI_KVM=1")
+def test_canvas_controls_mixed_lab(window, qtbot, mixed_server):
+    if not window.session.connected:
+        connect(qtbot, window, mixed_server)
+        wait_connected(qtbot, window)
+    window.navigate("topologies")
+    editor = window.pages["topologies"]
+    editor.new_button.click()
+    dialog = editor.canvas_dialog
+    dialog.studio.mixed.click()
+    dialog.launch.click()
+    page = window.pages["vm"]
+    qtbot.waitUntil(lambda: page.lab_topology.currentData() == "@draft", timeout=20000)
+    qtbot.waitUntil(page.run_button.isEnabled, timeout=30000)
+    page.hold.setValue(120)
+    page.run_button.click()
+    qtbot.waitUntil(lambda: bool(page.current_job.get("live")), timeout=150000)
+    page.viewer.close()
+    window.navigate("topologies", "canvas")
+    runtime = dialog.runtime
+    qtbot.waitUntil(runtime.stop.isEnabled, timeout=15000)
+    assert runtime.job == page.job_id
+    dialog.studio.items["node", "l2-1"].setSelected(True)
+    assert runtime.console.isEnabled()
+    runtime.console.click()
+    qtbot.waitUntil(page.viewer.isVisible)
+    assert page.viewer.nodes.currentText() == "l2-1"
+    if window.session.connection_kind == "lab":
+        qtbot.waitUntil(lambda: page.viewer.terminal.sock is not None, timeout=10000)
+    page.viewer.close()
+    editor.open_canvas()
+    qtbot.waitUntil(runtime.stop.isEnabled, timeout=15000)
+    runtime.stop.click()
+    qtbot.waitUntil(lambda: page.job_badge.status == "cancelled", timeout=60000)
+    assert not runtime.stop.isEnabled() and not window.session.client().vm_status()["running"]
+    dialog.reject()
+
+
+@pytest.mark.skipif(os.getenv("POLMON_GUI_KVM") != "1", reason="NOT RUN: POLMON_GUI_KVM=1")
 def test_live_guest_power_and_stop(window, qtbot, mixed_server):
     if not window.session.connected:
         connect(qtbot, window, mixed_server)

@@ -39,6 +39,25 @@ def test_api_validates_loads_deploys_and_resets_l0(tmp_path) -> None:
     assert reset.json()["state"] == "destroyed"
 
 
+def test_canvas_can_only_stop_the_original_deployment(tmp_path) -> None:
+    client = TestClient(create_app(ControlPlane(tmp_path)))
+    path = "/v1/deployments/hybrid-small"
+    source = client.post("/v1/topologies/validate", json={"yaml": l0_source()}).json()
+    payload = {"yaml": source["normalized_yaml"]}
+    first = client.post(path + "/start", json=payload).json()
+    assert first["topology_key"] == source["topology_key"]
+    assert client.post(path + "/start", json=payload).status_code == 422
+    change = {"yaml": payload["yaml"].replace("name: sensor-1", "name: edited")}
+    assert client.post("/v1/topologies", json=change).status_code == 422
+    stop = f"{path}/instances/{first['instance']}"
+    assert client.delete(stop).json()["state"] == "destroyed"
+    second = client.post(path + "/start", json=payload).json()
+    assert second["instance"] != first["instance"]
+    assert client.delete(stop).status_code == 422
+    assert client.get(path).json()["instance"] == second["instance"]
+    assert client.delete(path).status_code == 200
+
+
 def test_api_returns_consistent_validation_error(tmp_path) -> None:
     client = TestClient(create_app(ControlPlane(tmp_path)))
     response = client.post("/v1/topologies/validate", json={"yaml": "nodes: nope"})

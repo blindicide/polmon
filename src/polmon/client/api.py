@@ -244,6 +244,14 @@ class ApiClient:
     def deployment(self, topology_id: str) -> dict[str, object]:
         return self._dict("GET", f"/v1/deployments/{_segment(topology_id)}")
 
+    def start_canvas(self, topology_id: str, source: str) -> dict[str, object]:
+        path = f"/v1/deployments/{_segment(topology_id)}/start"
+        return self._dict("POST", path, {"yaml": source}, timeout=max(DEPLOY_TIMEOUT, self.timeout))
+
+    def stop_canvas(self, topology_id: str, instance: str) -> dict[str, object]:
+        path = f"/v1/deployments/{_segment(topology_id)}/instances/{_segment(instance)}"
+        return self._dict("DELETE", path, timeout=max(DEPLOY_TIMEOUT, self.timeout))
+
     def destroy(self, topology_id: str) -> dict[str, object]:
         path = f"/v1/deployments/{_segment(topology_id)}"
         return self._dict("DELETE", path, timeout=max(DEPLOY_TIMEOUT, self.timeout))

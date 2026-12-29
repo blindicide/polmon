@@ -7,7 +7,7 @@ import contextlib
 import json
 from datetime import UTC, datetime
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -281,6 +281,7 @@ class GuestViewer(QDialog):
 
 class VMPage(Page):
     key = "vm"
+    job_changed = Signal()
 
     def __init__(self, context: Context, parent: QWidget | None = None) -> None:
         super().__init__(context, parent)
@@ -836,6 +837,18 @@ class VMPage(Page):
             on_success=lambda _: None, banner=self.banner,
         )
 
+    def show_canvas_guest(self, job_id: str, node: str) -> None:
+        if self.job_id != job_id or node not in self.current_job["live"]["sample"]["nodes"]:
+            return
+        self.viewer.update_job(self.current_job)
+        self.viewer.update_views({"guests": self.viewer.views})
+        self.viewer.nodes.setCurrentText(node)
+        self._open_display()
+
+    def stop_canvas_job(self, job_id: str) -> None:
+        if self.job_id == job_id and self.cancel_button.isEnabled():
+            self._request_cancel()
+
     def _open_display(self, *, console: bool = True, panel: int = 0, screen: bool = False) -> None:
         tab = 2 if screen or not self.viewer.directory else 1
         self.viewer.tabs.setCurrentIndex(tab if console else 0)
@@ -964,6 +977,7 @@ class VMPage(Page):
         self.viewer.close()
         self.job_id = None
         self.job_badge.set_status("cancelled" if isinstance(error, Cancelled) else "error")
+        self.job_changed.emit()
         self.refresh()
 
     def _progress(self, update: ProgressUpdate) -> None:
@@ -993,6 +1007,7 @@ class VMPage(Page):
             elapsed=duration(job.get("elapsed_seconds")),
         )
         self.job_detail.setText(str(self.job_line))
+        self.job_changed.emit()
 
     def _request_cancel(self) -> None:
         job_id = self.job_id
@@ -1002,6 +1017,7 @@ class VMPage(Page):
             return
         client = self.session.client()
         self.job_badge.set_status("cancelling")
+        self.job_changed.emit()
         self.refresh_actions()
         self.context.run(
             Msg("operation.vm_cancel", job=Msg.raw(job_id)),
@@ -1014,6 +1030,7 @@ class VMPage(Page):
     def _cancel_failed(self, job_id: str) -> None:
         if self.job_id == job_id:
             self.job_badge.set_status("running")
+            self.job_changed.emit()
             self.refresh_actions()
 
     def _finished(self, job: object) -> None:
@@ -1026,6 +1043,7 @@ class VMPage(Page):
         self.job_id = None
         self.refresh_actions()
         self.job_badge.set_status(state)
+        self.job_changed.emit()
         parts: list[object] = [
             Msg("vm.job.finished", job=Msg.raw(str(job.get("job_id"))), state=status_msg(state))
         ]

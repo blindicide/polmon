@@ -178,6 +178,7 @@ class ConsolePage(Page):
         nodes = topology.get("nodes")
         if not isinstance(nodes, list):
             return
+        current = self.node.currentData()
         self.node.clear()
         self.node_documents = {}
         for raw in nodes:
@@ -186,6 +187,8 @@ class ConsolePage(Page):
             node_id = str(raw.get("id"))
             self.node_documents[node_id] = raw
             self.node.addItem(str(raw.get("name") or node_id), node_id)
+        if current in self.node_documents:
+            self.node.setCurrentIndex(self.node.findData(current))
         self.refresh_actions()
 
     def current_tab(self) -> ConsoleTab | None:
@@ -338,5 +341,11 @@ class ConsolePage(Page):
         self.vnc_button.setEnabled(connected and selected)
 
     def activated(self, argument: object = None) -> None:
-        del argument
         self._refresh_targets()
+        if not isinstance(argument, dict) or "canvas_node" not in argument:
+            return
+        topology_id = argument["topology_id"]
+        node_id = argument["canvas_node"]
+        self.topology.setCurrentIndex(self.topology.findData(topology_id))
+        self._set_nodes(topology_id, {"topology": argument["topology"]})
+        self.node.setCurrentIndex(self.node.findData(node_id))

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import hashlib
 import json
 import os
 import re
@@ -156,6 +157,7 @@ class ControlPlane:
             self.limits, snapshot=self._snapshot, profile=memory_profile
         )
         self.deployment_seconds: dict[str, float] = {}
+        self.deployment_ids: dict[str, str] = {}
         self.progress: dict[str, dict[str, object]] = {}
         self.experiment_threads: dict[str, Thread] = {}
         self._lock = RLock()
@@ -243,9 +245,14 @@ class ControlPlane:
             topology_deployment_seconds=seconds,
         )
 
+    @staticmethod
+    def _topology_key(topology: Topology) -> str:
+        return hashlib.sha256(topology.model_dump_json(by_alias=True).encode()).hexdigest()
+
     def _describe(self, topology: Topology) -> dict[str, object]:
         return {
             "valid": True,
+            "topology_key": self._topology_key(topology),
             "diagram_only": topology.diagram_only,
             "memory_prediction": self.admission.prediction(topology),
             "reserved_memory_mb": self.admission.reserved_memory_mb(topology),
@@ -261,8 +268,15 @@ class ControlPlane:
     def load_topology(self, source: str, topology_id: str | None = None) -> dict[str, object]:
         topology = parse_topology(source)
         requested_id = topology_id or topology.id
-        self.topology_library.put(requested_id, topology)
         with self._lock:
+            active = self.deployments.get(topology.id)
+            if active and active.topology != topology:
+                raise ConfigurationError(
+                    "deployment differs from the submitted topology",
+                    message_code="topology.deployed_destroy_first",
+                    params={"topology_id": topology.id},
+                )
+            self.topology_library.put(requested_id, topology)
             self.topologies[topology.id] = topology
         return {**self._describe(topology), "persisted": True}
 
@@ -435,6 +449,16 @@ class ControlPlane:
             message_code="topology.unsupported_backend_combination",
         )
 
+    def start_canvas(self, topology_id: str, source: str) -> dict[str, object]:
+        with self._lock:
+            if topology_id in self.deployments:
+                raise ConfigurationError(
+                    "deployment already exists", message_code="topology.deployed_destroy_first",
+                    params={"topology_id": topology_id},
+                )
+            self.load_topology(source, topology_id)
+            return self.deploy(topology_id)
+
     def deploy(self, topology_id: str) -> dict[str, object]:
         with self._lock:
             if topology_id in self.deployments:
@@ -475,6 +499,7 @@ class ControlPlane:
                 self.lab_journal.settle(topology_id)
                 raise
             self.deployment_seconds[topology_id] = time.perf_counter() - started
+            self.deployment_ids[topology_id] = secrets.token_hex(12)
             self.deployments[topology_id] = control
             for node in topology.nodes:
                 self._log(
@@ -509,7 +534,9 @@ class ControlPlane:
             return self.deployment(topology_id)
 
     def deployment(self, topology_id: str) -> dict[str, object]:
-        control = self.deployments.get(topology_id)
+        with self._lock:
+            control = self.deployments.get(topology_id)
+            instance = self.deployment_ids.get(topology_id)
         if control is None:
             raise ConfigurationError(
                 f"topology '{topology_id}' is not deployed",
@@ -520,6 +547,8 @@ class ControlPlane:
         return {
             "topology_id": topology_id,
             "state": inspection.state,
+            "instance": instance,
+            "topology_key": self._topology_key(control.topology),
             "backend": inspection.backend.backend,
             "resources": sorted(inspection.owned_resources),
             "deployment_seconds": self.deployment_seconds.get(topology_id),
@@ -578,6 +607,14 @@ class ControlPlane:
                 **result,
             }
 
+    def stop_canvas(self, topology_id: str, instance: str) -> dict[str, object]:
+        with self._lock:
+            if self.deployment_ids.get(topology_id) != instance:
+                raise ConfigurationError(
+                    "deployment changed", message_code="topology.instance_changed"
+                )
+            return self.destroy(topology_id)
+
     def destroy(self, topology_id: str) -> dict[str, object]:
         topology = self.topologies.get(topology_id)
         self._log("INFO", "lab.teardown.start", "tearing down topology", topology_id=topology_id)
@@ -591,6 +628,7 @@ class ControlPlane:
                 control.destroy()
                 self.deployments.pop(topology_id, None)
                 self.deployment_seconds.pop(topology_id, None)
+                self.deployment_ids.pop(topology_id, None)
                 self.lab_journal.settle(topology_id)
         if topology is not None:
             for node in topology.nodes:

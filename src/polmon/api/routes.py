@@ -168,6 +168,21 @@ def deploy(topology_id: TopologyId, request: Request) -> dict[str, object]:
     return control(request).deploy(topology_id)
 
 
+@router.post("/deployments/{topology_id}/start")
+def start_canvas(
+    topology_id: TopologyId, document: YamlDocument, request: Request
+) -> dict[str, object]:
+    return control(request).start_canvas(topology_id, document.yaml)
+
+
+@router.delete("/deployments/{topology_id}/instances/{instance}")
+def stop_canvas(
+    topology_id: TopologyId, instance: Annotated[str, Path(pattern=r"^[a-f0-9]{24}$")],
+    request: Request,
+) -> dict[str, object]:
+    return control(request).stop_canvas(topology_id, instance)
+
+
 @router.get("/deployments/{topology_id}")
 def deployment(topology_id: TopologyId, request: Request) -> dict[str, object]:
     return control(request).deployment(topology_id)

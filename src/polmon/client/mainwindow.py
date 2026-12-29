@@ -425,6 +425,7 @@ class MainWindow(QMainWindow):
         vm.live_link(self.pages["traffic"], "vm.live.packets")
         vm.live_link(self.pages["scenarios"], "vm.model")
         vm.live_link(self.pages["topologies"], "vm.live")
+        self.pages["topologies"].vm_page = vm
         vm.live_link(self.dashboard, "vm.live")
         self.dashboard.local_requested.connect(self._launch_local)
         self.dashboard.remote_requested.connect(self._focus_url)

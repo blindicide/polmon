@@ -29,6 +29,7 @@ from polmon.client.errors import error_message, yaml_problem
 from polmon.client.formatting import format_mebibytes, format_millicores
 from polmon.client.i18n import Msg, bind_fn, bind_tip, tr
 from polmon.client.pages import Context, Page, default_folder, write_document
+from polmon.client.pages.canvas_runtime import CanvasRuntime
 from polmon.client.pages.live_lab import LiveLab
 from polmon.client.studio import TopologyStudio, TopologyStudioModel
 from polmon.client.widgets import (
@@ -54,7 +55,7 @@ MAX_DOCUMENT_BYTES = 2_000_000
 
 
 class TopologyEditorDialog(QDialog):
-    def __init__(self, parent: QWidget) -> None:
+    def __init__(self, parent: QWidget, page: TopologiesPage) -> None:
         # Автономные модели нужны только при открытии схемы.
         from polmon.client.pages.echo_review import EchoReview
         from polmon.client.pages.incident_review import IncidentReview
@@ -87,6 +88,8 @@ class TopologyEditorDialog(QDialog):
         bar.addWidget(self.scenarios)
         bar.addWidget(self.catalog)
         layout.addLayout(bar)
+        self.runtime = CanvasRuntime(page, self, page.vm_page)
+        layout.addWidget(self.runtime)
         layout.addWidget(self.studio)
         self.player = ScenarioPlayer()
         self.review = IncidentReview(self)
@@ -114,6 +117,7 @@ class TopologyEditorDialog(QDialog):
         self.retranslate()
 
     def _playback(self):
+        self.runtime.hide()
         self.studio.cancel_link()
         self.studio.hide()
         self.save.hide()
@@ -130,6 +134,7 @@ class TopologyEditorDialog(QDialog):
         self.review_button.setEnabled(bool(self.player.network))
 
     def edit(self):
+        self.runtime.show()
         self.player.stop()
         self.player.hide()
         self.back.hide()
@@ -154,6 +159,7 @@ class TopologyEditorDialog(QDialog):
         self.player.retranslate()
         self.review.retranslate()
         self.studio.retranslate()
+        self.runtime.refresh()
 
     def open_centered(self) -> None:
         parent = self.parentWidget()
@@ -285,6 +291,7 @@ class TopologiesPage(Page):
         self.validated_source: str | None = None
         self.problem_rows: list[tuple[object, object, object]] = []
         self._canvas_source: str | None = None
+        self.vm_page = None
         self._auto = QTimer(self)
         self._auto.setSingleShot(True)
         self._auto.setInterval(700)
@@ -526,7 +533,7 @@ class TopologiesPage(Page):
             self.new_topology()
             return
         if self.canvas_dialog is None:
-            self.canvas_dialog = TopologyEditorDialog(self.window())
+            self.canvas_dialog = TopologyEditorDialog(self.window(), self)
             self.canvas_dialog.new.clicked.connect(self.new_topology)
             self.canvas_dialog.save.clicked.connect(self.save_as)
             QShortcut(QKeySequence.StandardKey.Save, self.canvas_dialog, self.save)
@@ -553,6 +560,7 @@ class TopologiesPage(Page):
                 return
             self._canvas_source = current
         self._canvas_actions()
+        self.canvas_dialog.runtime.opened()
         if not self.canvas_dialog.isVisible():
             self.canvas_dialog.open_centered()
         else:
@@ -614,8 +622,10 @@ class TopologiesPage(Page):
         if self.canvas_dialog is None:
             return
         has_nodes = bool(self.canvas_dialog.studio.model.document["nodes"])
+        self.canvas_dialog.runtime.refresh()
         self.canvas_dialog.launch.setEnabled(
             has_nodes and self.session.connected and not self.context.busy
+            and not self.canvas_dialog.runtime.instance and not self.canvas_dialog.runtime.job
         )
         self.canvas_dialog.simulate.setEnabled(has_nodes)
 
@@ -647,7 +657,14 @@ class TopologiesPage(Page):
         source = yaml.safe_dump(scenario, sort_keys=False)
         self.context.navigate("scenarios", {"route_check": source})
 
+    def ensure_canvas_ids(self) -> None:
+        model = self.canvas_dialog.studio.model
+        raw = yaml.safe_load(self.source())
+        if any("uuid" not in node for node in raw["nodes"]):
+            self._studio_edited(model.source())
+
     def _launch_canvas(self) -> None:
+        self.ensure_canvas_ids()
         self.canvas_dialog.accept()
         source = self.source()
         if not source.strip() or not self.session.connected or self.context.busy:
@@ -750,6 +767,7 @@ class TopologiesPage(Page):
         self.refresh_actions()
 
     def _studio_edited(self, source: str) -> None:
+        self.canvas_dialog.runtime.error = None
         self._canvas_source = source
         if source != self.source():
             self.editor.setPlainText(source)
