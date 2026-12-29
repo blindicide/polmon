@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="2" time="100.430" timestamp="2026-12-29T21:47:38.961576+03:00"><testcase classname="tests.gui.test_vm_library_hardware" name="test_console_after_power_cycle[iperf3-poweroff]" time="51.834" /><testcase classname="tests.gui.test_vm_library_hardware" name="test_console_after_power_cycle[iperf3-stop]" time="48.363" /></testsuite></testsuites>
