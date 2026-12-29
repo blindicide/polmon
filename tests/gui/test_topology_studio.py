@@ -92,6 +92,26 @@ def test_template_group_copy_address_and_diagram_limits(qtbot):
     assert parse_topology(model.source()).diagram_only
 
 
+def test_mixed_starter_is_one_edit(window, qtbot):
+    window.navigate("topologies")
+    page = window.pages["topologies"]
+    page.new_button.click()
+    studio = page.canvas_dialog.studio
+    qtbot.waitUntil(studio.mixed.isVisible)
+    studio.mixed.click()
+    topology = parse_topology(page.source())
+    assert [n.node_class for n in topology.nodes] == ["l0", "l1", "l2"]
+    assert len(topology.networks) == 1 and not topology.diagram_only
+    assert {n.interfaces[0].network for n in topology.nodes} == {topology.networks[0].id}
+    assert [[s.port for s in n.services] for n in topology.nodes] == [[], [8080], [8080]]
+    assert not studio.mixed.isVisible()
+    studio.model.undo_stack.undo()
+    assert studio.mixed.isVisible() and not studio.items
+    studio.model.undo_stack.redo()
+    assert parse_topology(page.source()) == topology
+    page.canvas_dialog.reject()
+
+
 def test_direct_vm_links_leave_room_for_lab_checks(qtbot) -> None:
     model = TopologyStudioModel()
     qtbot.addWidget(model)

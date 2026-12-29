@@ -716,6 +716,11 @@ MESSAGES: dict[str, str | dict[str, str]] = {
     "studio.group": "Group selection",
     "studio.group_hint": "Group ID (blank to ungroup)",
     "studio.address": "Edit IPv4 address",
+    "studio.mixed": "L0 + L1 + L2 lab",
+    "studio.mixed.tip": (
+        "One segment with an L0 model, an L1 Linux node and one Alpine L2 VM. "
+        "L1 and L2 serve HTTP on port 8080. Deployment requires Linux with KVM."
+    ),
     "studio.services": "Configure static HTTP services",
     "studio.services.count": "HTTP services ({count})",
     "studio.services.title": "Services on {node}",

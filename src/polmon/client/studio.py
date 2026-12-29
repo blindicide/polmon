@@ -821,6 +821,11 @@ class TopologyStudio(QWidget):
         self.pair.setObjectName("addConnectedVMs")
         self.pair.clicked.connect(self._add_pair)
         starter.addWidget(self.pair)
+        self.mixed = QPushButton()
+        self.mixed.setObjectName("addMixedLab")
+        self.mixed.clicked.connect(self._add_mixed)
+        starter.addWidget(self.mixed)
+        self.translated.append((self.mixed, "studio.mixed"))
         self.translated.extend([(intro, "studio.start"), (self.pair, "studio.pair")])
         root.addWidget(self.starter)
         root.addWidget(self.view, 1)
@@ -868,6 +873,7 @@ class TopologyStudio(QWidget):
         for action, key in self.actions:
             action.setText(tr(key))
         self.name.setAccessibleName(tr("studio.name"))
+        self.mixed.setToolTip(tr("studio.mixed.tip"))
         self._set_hint(self._hint_key)
         self._selection()
 
@@ -932,6 +938,25 @@ class TopologyStudio(QWidget):
         if kind == "png" and not device.save(output, "PNG"):
             return False
         return output.commit()
+
+    def _add_mixed(self) -> None:
+        if self.items:
+            return
+        self.cancel_link()
+        self.model.undo_stack.beginMacro(tr("studio.mixed"))
+        try:
+            hub = self.model.add_network(x=0, y=100)
+            for kind, x in (("l0", -220), ("l1", 0), ("l2", 220)):
+                node = self.model.add_node(kind, x=x, y=-80)
+                self.model.connect(node, hub)
+                if kind != "l0":
+                    self.model.set_http_services(node, [
+                        {"id": "web", "protocol": "tcp", "port": 8080,
+                         "implementation": "static_http"}
+                    ])
+        finally:
+            self.model.undo_stack.endMacro()
+        self.fit()
 
     def _add_pair(self) -> None:
         self.cancel_link()

@@ -75,6 +75,35 @@ def mixed_server(backend_factory, tmp_path, qtbot, window, monkeypatch):
 
 
 @pytest.mark.skipif(os.getenv("POLMON_GUI_KVM") != "1", reason="NOT RUN: POLMON_GUI_KVM=1")
+def test_mixed_starter_from_blank_canvas(window, qtbot, mixed_server):
+    if not window.session.connected:
+        connect(qtbot, window, mixed_server)
+        wait_connected(qtbot, window)
+    window.navigate("topologies")
+    editor = window.pages["topologies"]
+    editor.new_button.click()
+    dialog = editor.canvas_dialog
+    qtbot.waitUntil(dialog.studio.mixed.isVisible)
+    dialog.studio.mixed.click()
+    qtbot.waitUntil(dialog.launch.isEnabled)
+    dialog.launch.click()
+    page = window.pages["vm"]
+    qtbot.waitUntil(lambda: page.lab_topology.currentData() == "@draft", timeout=20000)
+    qtbot.waitUntil(page.run_button.isEnabled, timeout=30000)
+    page.hold.setValue(0)
+    page.run_button.click()
+    qtbot.waitUntil(lambda: page.job_badge.status in {"succeeded", "failed", "error"},
+                    timeout=240000)
+    assert page.job_badge.status == "succeeded", page.job_detail.text()
+    qtbot.waitUntil(lambda: page.jobs.rowCount() == 1, timeout=15000)
+    page.jobs.selectRow(0)
+    result = page._selected_record()["result"]
+    assert result["probes"] == {"l0-1": [], "l1-1": [True], "l2-1": [True]}
+    assert result["sample"]["mixed"]["l0"]["running"]
+    assert not window.session.client().vm_status()["running"]
+
+
+@pytest.mark.skipif(os.getenv("POLMON_GUI_KVM") != "1", reason="NOT RUN: POLMON_GUI_KVM=1")
 def test_direct_guests_without_services(window, qtbot, mixed_server):
     from polmon.client.studio import TopologyStudioModel
     from polmon.topology import parse_topology
